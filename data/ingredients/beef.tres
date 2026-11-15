@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="IngredientDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/core/data/ingredient_definition.gd" id="1_definition"]
+[ext_resource type="Script" path="res://game/core/data/design_value.gd" id="2_value"]
+
+[sub_resource type="Resource" id="base_amount"]
+script = ExtResource("2_value")
+value = 100.0
+unit = &"game_units"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[sub_resource type="Resource" id="cost"]
+script = ExtResource("2_value")
+value = 50.0
+unit = &"money_units"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[sub_resource type="Resource" id="price"]
+script = ExtResource("2_value")
+value = 110.0
+unit = &"money_units"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[sub_resource type="Resource" id="stock"]
+script = ExtResource("2_value")
+value = 5.0
+unit = &"portion"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[resource]
+script = ExtResource("1_definition")
+id = &"beef"
+display_name = "Говядина"
+category = "meat"
+unlimited = false
+definition_status = "approved"
+source = "docs/game_design.md#3-заказ-и-состав-блюда"
+base_amount = SubResource("base_amount")
+cost_per_portion = SubResource("cost")
+price_addition = SubResource("price")
+initial_stock = SubResource("stock")

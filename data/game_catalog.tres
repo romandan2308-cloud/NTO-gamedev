@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GameDataCatalog" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://game/core/data/game_data_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://game/core/data/ingredient_definition.gd" id="2_ingredient_type"]
+[ext_resource type="Script" path="res://game/core/data/portion_size_definition.gd" id="3_size_type"]
+[ext_resource type="Resource" path="res://data/ingredients/chicken.tres" id="chicken"]
+[ext_resource type="Resource" path="res://data/ingredients/beef.tres" id="beef"]
+[ext_resource type="Resource" path="res://data/ingredients/mystery_filling.tres" id="mystery_filling"]
+[ext_resource type="Resource" path="res://data/ingredients/cucumber.tres" id="cucumber"]
+[ext_resource type="Resource" path="res://data/ingredients/pickled_cucumber.tres" id="pickled_cucumber"]
+[ext_resource type="Resource" path="res://data/ingredients/carrot.tres" id="carrot"]
+[ext_resource type="Resource" path="res://data/ingredients/fries.tres" id="fries"]
+[ext_resource type="Resource" path="res://data/ingredients/basic_sauce.tres" id="basic_sauce"]
+[ext_resource type="Resource" path="res://data/ingredients/cheese_sauce.tres" id="cheese_sauce"]
+[ext_resource type="Resource" path="res://data/ingredients/garlic_sauce.tres" id="garlic_sauce"]
+[ext_resource type="Resource" path="res://data/ingredients/plain_lavash.tres" id="plain_lavash"]
+[ext_resource type="Resource" path="res://data/ingredients/cheese_lavash.tres" id="cheese_lavash"]
+[ext_resource type="Resource" path="res://data/balance/sizes/small.tres" id="small"]
+[ext_resource type="Resource" path="res://data/balance/sizes/medium.tres" id="medium"]
+[ext_resource type="Resource" path="res://data/balance/sizes/large.tres" id="large"]
+[ext_resource type="Resource" path="res://data/balance/demo_balance.tres" id="balance"]
+
+[resource]
+script = ExtResource("1_catalog")
+ingredients = Array[ExtResource("2_ingredient_type")]([ExtResource("chicken"), ExtResource("beef"), ExtResource("mystery_filling"), ExtResource("cucumber"), ExtResource("pickled_cucumber"), ExtResource("carrot"), ExtResource("fries"), ExtResource("basic_sauce"), ExtResource("cheese_sauce"), ExtResource("garlic_sauce"), ExtResource("plain_lavash"), ExtResource("cheese_lavash")])
+sizes = Array[ExtResource("3_size_type")]([ExtResource("small"), ExtResource("medium"), ExtResource("large")])
+balance = ExtResource("balance")
