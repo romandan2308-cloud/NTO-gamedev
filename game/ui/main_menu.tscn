@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://gi6kxcsy0ns5"]
 
-[ext_resource type="Script" path="res://game/ui/main_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://belypijtm4tq3" path="res://game/ui/main_menu.gd" id="1_script"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=356966358]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=264952298]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +21,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.075, 0.095, 0.12, 1)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=215589122]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,31 +29,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Menu" type="VBoxContainer" parent="Center"]
+[node name="Menu" type="VBoxContainer" parent="Center" unique_id=666060565]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Title" type="Label" parent="Center/Menu"]
+[node name="Title" type="Label" parent="Center/Menu" unique_id=1867622972]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
 theme_override_font_sizes/font_size = 40
 text = "Шаурма на районе"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center/Menu"]
+[node name="Subtitle" type="Label" parent="Center/Menu" unique_id=745326791]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Первая самостоятельная смена"
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="Center/Menu"]
+[node name="StartButton" type="Button" parent="Center/Menu" unique_id=1237611106]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Начать"
 
-[node name="ExitButton" type="Button" parent="Center/Menu"]
+[node name="ExitButton" type="Button" parent="Center/Menu" unique_id=783211083]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
