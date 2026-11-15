@@ -14,5 +14,18 @@ if [[ "$godot_version" != 4.6.3.stable.* ]]; then
     exit 1
 fi
 
-"$godot_bin" --headless --path . --editor --quit
-"$godot_bin" --headless --path . --script tests/integration/startup_smoke.gd
+check_log="$(mktemp)"
+trap 'rm -f "$check_log"' EXIT
+
+run_godot_check() {
+    timeout 30s "$godot_bin" "$@" 2>&1 | tee "$check_log"
+    if grep -Eq '^(SCRIPT )?ERROR:' "$check_log"; then
+        echo "Проверка обнаружила ошибки Godot." >&2
+        return 1
+    fi
+}
+
+run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/startup_smoke.gd
+grep -Fxq 'PASS: 3 цикла меню → 3D-сцена → меню через нажатия мыши' "$check_log"
+grep -Fxq 'PASS: кнопка «Выйти» завершила приложение' "$check_log"
