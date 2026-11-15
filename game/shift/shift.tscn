@@ -1,0 +1,78 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/shift/shift.gd" id="1_script"]
+
+[sub_resource type="Environment" id="Environment_kitchen"]
+background_mode = 1
+background_color = Color(0.075, 0.095, 0.12, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.88, 0.72, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.32, 0.35, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="Mesh_floor"]
+material = SubResource("Material_floor")
+size = Vector2(8, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(8, 0.2, 8)
+
+[node name="Shift" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_kitchen")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 3.5, 5)
+rotation_degrees = Vector3(-32, 0, 0)
+current = true
+fov = 55.0
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+light_color = Color(1, 0.87, 0.68, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Mesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("Shape_floor")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="Overlay"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 364.0
+offset_bottom = 144.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Controls" type="VBoxContainer" parent="Overlay/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Overlay/Margin/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Шаурма на районе"
+
+[node name="BackButton" type="Button" parent="Overlay/Margin/Controls"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "В меню"
+
+[connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
