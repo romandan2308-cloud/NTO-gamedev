@@ -24,36 +24,39 @@ size = Vector3(8, 0.2, 8)
 [node name="Shift" type="Node3D"]
 script = ExtResource("1_script")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="World" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("Environment_kitchen")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="World"]
 position = Vector3(0, 3.5, 5)
 rotation_degrees = Vector3(-32, 0, 0)
 current = true
 fov = 55.0
 
-[node name="KeyLight" type="DirectionalLight3D" parent="."]
+[node name="KeyLight" type="DirectionalLight3D" parent="World"]
 rotation_degrees = Vector3(-55, -30, 0)
 light_color = Color(1, 0.87, 0.68, 1)
 light_energy = 1.2
 shadow_enabled = true
 
-[node name="Floor" type="StaticBody3D" parent="."]
+[node name="Floor" type="StaticBody3D" parent="World"]
 
-[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+[node name="Mesh" type="MeshInstance3D" parent="World/Floor"]
 mesh = SubResource("Mesh_floor")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor"]
 position = Vector3(0, -0.1, 0)
 shape = SubResource("Shape_floor")
 
 [node name="Overlay" type="CanvasLayer" parent="."]
+process_mode = 3
 
 [node name="Margin" type="MarginContainer" parent="Overlay"]
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 364.0
+offset_right = 404.0
 offset_bottom = 144.0
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
@@ -69,10 +72,88 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Шаурма на районе"
 
+[node name="Clock" type="Label" parent="Overlay/Margin/Controls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_override_font_sizes/font_size = 26
+text = "Смена: 00:00"
+
+[node name="Status" type="Label" parent="Overlay/Margin/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Подготовка к смене"
+
+[node name="StartShiftButton" type="Button" parent="Overlay/Margin/Controls"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Начать смену"
+
+[node name="PauseButton" type="Button" parent="Overlay/Margin/Controls"]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Пауза"
+
 [node name="BackButton" type="Button" parent="Overlay/Margin/Controls"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "В меню"
 
+[node name="PauseScreen" type="Control" parent="Overlay"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="Overlay/PauseScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.065, 0.08, 1)
+
+[node name="Center" type="CenterContainer" parent="Overlay/PauseScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Buttons" type="VBoxContainer" parent="Overlay/PauseScreen/Center"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Overlay/PauseScreen/Center/Buttons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_override_font_sizes/font_size = 36
+text = "Пауза"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Продолжить"
+
+[node name="MenuButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "В меню"
+
 [connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]
+[connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/ResumeButton" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/MenuButton" to="." method="_on_back_pressed"]

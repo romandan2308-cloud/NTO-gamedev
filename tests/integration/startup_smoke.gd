@@ -33,24 +33,108 @@ func _run() -> void:
 		if current_scene == null or current_scene.scene_file_path != SHIFT_PATH:
 			_fail("Нажатие «Начать» не открывает 3D-сцену")
 			return
-		var camera: Camera3D = current_scene.get_node("Camera3D")
-		if not camera.is_current() or current_scene.get_node_or_null("Floor/CollisionShape3D") == null:
+		var camera: Camera3D = current_scene.get_node("World/Camera3D")
+		if not camera.is_current() or current_scene.get_node_or_null("World/Floor/CollisionShape3D") == null:
 			_fail("В стартовой 3D-сцене отсутствует камера или коллизия пола")
 			return
-		var back_button := current_scene.get_node_or_null("Overlay/Margin/Controls/BackButton") as Button
+		var shift := current_scene as ShiftController
+		if not _check(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0, "Новое открытие смены не очищает состояние"):
+			return
+		if cycle == 0 and not await _verify_shift_and_pause(shift):
+			return
+		var back_button := shift.get_node("Overlay/Margin/Controls/BackButton") as Button
+		if cycle == 1:
+			if not await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button):
+				return
+			if not await _click(shift.get_node("Overlay/Margin/Controls/PauseButton") as Button):
+				return
+			back_button = shift.get_node("Overlay/PauseScreen/Center/Buttons/MenuButton") as Button
 		if not await _click(back_button):
+			return
+		if not _check(not paused, "Возврат из смены оставил всё приложение на паузе"):
 			return
 
 	if current_scene == null or current_scene.scene_file_path != MENU_PATH:
 		_fail("Возврат в главное меню не выполнен")
 		return
 	print("PASS: 3 цикла меню → 3D-сцена → меню через нажатия мыши")
+	print("PASS: начало смены, пауза, физика, границы и возврат в меню")
 	_waiting_for_exit = true
 	var exit_button := current_scene.get_node_or_null("Center/Menu/ExitButton") as Button
 	if not _send_click(exit_button):
 		return
 	# После запроса выхода не оставляем корутину ждать следующего кадра.
 	create_timer(0.5).timeout.connect(_on_exit_not_closed)
+
+
+func _verify_shift_and_pause(shift: ShiftController) -> bool:
+	if not _check(shift.session.advance(100.0) == 0.0, "Таймер идёт до явного начала смены"):
+		return false
+	if not await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button):
+		return false
+	if not _check(shift.session.phase == ShiftSession.Phase.SHIFT and shift.session.shift_elapsed_seconds > 0.0, "Обработка кадров не продвигает игровое время"):
+		return false
+	# Дальше время подаётся моделью, без ожидания десяти реальных минут.
+	shift.set_process(false)
+	shift.session.advance(3.0 - shift.session.shift_elapsed_seconds)
+	var clock_label := shift.get_node("Overlay/Margin/Controls/Clock") as Label
+	if not _check(clock_label.text.contains("00:03"), "UI не показывает время модели"):
+		return false
+	var probe := RigidBody3D.new()
+	probe.position = Vector3(0, 2, 0)
+	probe.can_sleep = false
+	var collision := CollisionShape3D.new()
+	collision.shape = SphereShape3D.new()
+	probe.add_child(collision)
+	shift.get_node("World").add_child(probe)
+	for frame: int in range(3):
+		await physics_frame
+	await process_frame
+	if not _check(probe.position.y < 2.0, "Проверочный объект не участвует в физической симуляции"):
+		return false
+	if not await _click(shift.get_node("Overlay/Margin/Controls/PauseButton") as Button):
+		return false
+	if not _check(paused and shift.session.clock.paused and not shift.get_node("World").visible and shift.get_node("Overlay/PauseScreen").visible, "Пауза не скрывает кухню и не останавливает дерево"):
+		return false
+	var frozen_position: Vector3 = probe.position
+	for frame: int in range(3):
+		await physics_frame
+	await process_frame
+	if not _check(probe.position.is_equal_approx(frozen_position), "Физический объект двигается во время паузы"):
+		return false
+	if not _check(shift.session.advance(100.0) == 0.0 and shift.session.shift_elapsed_seconds == 3.0, "Модель времени изменилась на паузе"):
+		return false
+	if not await _click(shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton") as Button):
+		return false
+	if not _check(not paused and shift.get_node("World").visible and not shift.get_node("Overlay/PauseScreen").visible, "Продолжение не восстанавливает кухню"):
+		return false
+	for frame: int in range(3):
+		await physics_frame
+	await process_frame
+	if not _check(probe.position.y < frozen_position.y, "Физика не возобновилась после паузы"):
+		return false
+	shift.session.advance(537.0)
+	if not _check(shift.session.phase == ShiftSession.Phase.CLOSING and clock_label.text.contains("09:00"), "Нет состояния закрытия на 9 минутах"):
+		return false
+	shift.session.advance(1000.0)
+	if not _check(shift.session.phase == ShiftSession.Phase.REPORT and clock_label.text.contains("10:00"), "Конец смены не зафиксирован на 10 минутах"):
+		return false
+	if not _check(not (shift.get_node("Overlay/Margin/Controls/PauseButton") as Button).visible and shift.session.advance(20.0) == 0.0, "После завершения смена продолжает работать"):
+		return false
+	var final_position: Vector3 = probe.position
+	for frame: int in range(3):
+		await physics_frame
+	await process_frame
+	if not _check(paused and probe.position.is_equal_approx(final_position), "Физика продолжает работать после завершения смены"):
+		return false
+	probe.queue_free()
+	return true
+
+
+func _check(condition: bool, message: String) -> bool:
+	if not condition:
+		_fail(message)
+	return condition
 
 
 func _click(button: Button) -> bool:
