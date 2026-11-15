@@ -1,0 +1,55 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/interaction/kitchen_camera_rig.gd" id="1_rig"]
+
+[node name="CameraRig" type="Node3D"]
+script = ExtResource("1_rig")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+near = 0.03
+far = 80.0
+
+[node name="Views" type="Node3D" parent="."]
+
+[node name="overview" type="Marker3D" parent="Views"]
+position = Vector3(0, 3.45, 6.5)
+metadata/target = Vector3(0, 1.3, -0.4)
+metadata/display_name = "Общий вид"
+metadata/fov = 55.0
+
+[node name="preparation" type="Marker3D" parent="Views"]
+position = Vector3(-0.5, 3.9, 3.4)
+metadata/target = Vector3(-0.8, 1.08, 0.45)
+metadata/display_name = "Сборка"
+metadata/fov = 62.0
+
+[node name="grill" type="Marker3D" parent="Views"]
+position = Vector3(3.3, 2.7, 2.9)
+metadata/target = Vector3(2.85, 1.3, 0.05)
+metadata/display_name = "Гриль"
+metadata/fov = 48.0
+
+[node name="delivery" type="Marker3D" parent="Views"]
+position = Vector3(0.3, 2.5, 0.7)
+metadata/target = Vector3(0.4, 1.45, -1.7)
+metadata/display_name = "Выдача"
+metadata/fov = 65.0
+
+[node name="orders" type="Marker3D" parent="Views"]
+position = Vector3(-0.5, 2.5, 0.8)
+metadata/target = Vector3(-0.7, 2.4, -2.35)
+metadata/display_name = "Чеки"
+metadata/fov = 52.0
+
+[node name="phone" type="Marker3D" parent="Views"]
+position = Vector3(-2.6, 2.4, 1.6)
+metadata/target = Vector3(-4.05, 1.8, -0.9)
+metadata/display_name = "Телефон"
+metadata/fov = 52.0
+
+[node name="cleaning" type="Marker3D" parent="Views"]
+position = Vector3(0, 2.6, 7.0)
+metadata/target = Vector3(0, 0.9, 1.8)
+metadata/display_name = "Уборка"
+metadata/fov = 62.0

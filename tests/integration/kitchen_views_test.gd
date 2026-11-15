@@ -1,0 +1,112 @@
+extends SceneTree
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	create_timer(15.0).timeout.connect(_on_timeout)
+	if change_scene_to_file("res://game/shift/shift.tscn") != OK:
+		quit(1)
+		return
+	await process_frame
+	await process_frame
+	await physics_frame
+	var shift := current_scene as ShiftController
+	var rig: KitchenCameraRig = shift.get_node("World/CameraRig")
+	var kitchen: Node3D = shift.get_node("World/Kitchen")
+	var camera_id: int = rig.camera.get_instance_id()
+	var kitchen_id: int = kitchen.get_instance_id()
+	var node_count: int = kitchen.find_children("*", "", true, false).size()
+	var ids: Dictionary[StringName, int] = {}
+	var transforms: Dictionary[StringName, Transform3D] = {}
+	var areas: Dictionary[StringName, KitchenFocusArea] = {}
+	for node: Node in kitchen.find_children("*", "Area3D", true, false):
+		var area := node as KitchenFocusArea
+		_expect(area != null and not area.station_id.is_empty(), "У рабочей зоны отсутствует ID")
+		if area == null:
+			continue
+		_expect(not ids.has(area.station_id), "Повторный ID рабочей зоны: %s" % area.station_id)
+		ids[area.station_id] = area.get_instance_id()
+		transforms[area.station_id] = area.global_transform
+		areas[area.station_id] = area
+	_expect(areas.size() == 22, "Неполный набор рабочих зон")
+	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"cash_register", &"receipts", &"phone", &"trash", &"mystery_filling"]:
+		_expect(areas.has(id), "Отсутствует обязательная зона %s" % id)
+	var loaded: GameDataCatalog.LoadResult = GameDataCatalog.load_checked()
+	_expect(loaded.is_valid(), "Не загружен ассортимент для проверки контейнеров")
+	if loaded.is_valid():
+		for ingredient: IngredientDefinition in loaded.catalog.ingredients:
+			_expect(areas.has(ingredient.id), "У продукта нет контейнера: %s" % ingredient.id)
+	_expect(rig.view_ids().size() == 7 and rig.current_view == &"overview", "Нет семи ракурсов или общего вида по умолчанию")
+	for view_id: StringName in rig.view_ids():
+		await _click(shift.get_node("Overlay/Navigation/Buttons/" + String(view_id)) as Button)
+		_expect(rig.current_view == view_id, "Кнопка не переключает ракурс %s" % view_id)
+		_expect(root.get_camera_3d() == rig.camera and rig.camera.get_instance_id() == camera_id, "Переключение создаёт или теряет камеру")
+		_expect(kitchen.get_instance_id() == kitchen_id and kitchen.find_children("*", "", true, false).size() == node_count, "Переключение создаёт новые объекты кухни")
+		for id: StringName in areas:
+			_expect(areas[id].get_instance_id() == ids[id] and areas[id].global_transform == transforms[id], "Переключение меняет объект %s" % id)
+		_expect(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0, "Камера изменила состояние смены")
+	_expect(not rig.select_view(&"unknown") and rig.current_view != &"unknown", "Неизвестный ракурс не отклонён")
+	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"phone", &"receipts", &"cash_register", &"trash", &"mystery_filling"]:
+		await _click(shift.get_node("Overlay/Navigation/Buttons/overview") as Button)
+		var area: KitchenFocusArea = areas[id]
+		var position: Vector2 = rig.camera.unproject_position(area.global_position)
+		_expect(not rig.camera.is_position_behind(area.global_position) and root.get_visible_rect().has_point(position), "Рабочая зона вне общего кадра: %s" % id)
+		_send_click(position)
+		await physics_frame
+		await physics_frame
+		await process_frame
+		_expect(rig.current_view == area.view_id, "Нажатие на 3D-зону не открывает её ракурс: %s" % id)
+	await _click(shift.get_node("Overlay/Navigation/Buttons/grill") as Button)
+	await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button)
+	await _click(shift.get_node("Overlay/Margin/Controls/PauseButton") as Button)
+	_expect(paused and not kitchen.is_visible_in_tree(), "Кухня не скрывается на паузе")
+	_expect((shift.get_node("Overlay/Navigation/Buttons/overview") as Button).disabled, "Ракурсы доступны на паузе")
+	await _click(shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton") as Button)
+	_expect(not paused and kitchen.is_visible_in_tree() and rig.current_view == &"grill", "Продолжение теряет кухню или выбранный ракурс")
+	await _click(shift.get_node("Overlay/Navigation/Buttons/overview") as Button)
+	_expect(rig.current_view == &"overview", "Нет возврата к общему виду после паузы")
+	if _failures == 0:
+		print("PASS: планировка кухни и ракурсы (%d проверок)" % _checks)
+	quit(0 if _failures == 0 else 1)
+
+
+func _click(button: Button) -> void:
+	if button == null or button.disabled or not button.is_visible_in_tree():
+		_expect(false, "Кнопка ракурса или управления недоступна")
+		return
+	_send_click(button.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+
+
+func _send_click(position: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	motion.global_position = position
+	root.push_input(motion, true)
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.position = position
+		click.global_position = position
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		click.pressed = pressed
+		root.push_input(click, true)
+
+
+func _on_timeout() -> void:
+	push_error("Проверка кухни не завершилась за 15 секунд")
+	quit(1)
+
+
+func _expect(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		push_error(message)

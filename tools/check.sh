@@ -30,6 +30,8 @@ run_godot_check --headless --path . --script tests/integration/startup_smoke.gd
 grep -Fxq 'PASS: 3 цикла меню → 3D-сцена → меню через нажатия мыши' "$check_log"
 grep -Fxq 'PASS: кнопка «Выйти» завершила приложение' "$check_log"
 grep -Fxq 'PASS: начало смены, пауза, физика, границы и возврат в меню' "$check_log"
+run_godot_check --headless --path . --script tests/integration/kitchen_views_test.gd
+grep -Eq '^PASS: планировка кухни и ракурсы \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/unit/shift_session_test.gd
 grep -Eq '^PASS: время и состояния смены \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/unit/game_data_test.gd

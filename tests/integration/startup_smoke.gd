@@ -33,7 +33,7 @@ func _run() -> void:
 		if current_scene == null or current_scene.scene_file_path != SHIFT_PATH:
 			_fail("Нажатие «Начать» не открывает 3D-сцену")
 			return
-		var camera: Camera3D = current_scene.get_node("World/Camera3D")
+		var camera: Camera3D = current_scene.get_node("World/CameraRig/Camera3D")
 		if not camera.is_current() or current_scene.get_node_or_null("World/Floor/CollisionShape3D") == null:
 			_fail("В стартовой 3D-сцене отсутствует камера или коллизия пола")
 			return

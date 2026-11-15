@@ -1,13 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/shift/shift.gd" id="1_script"]
+
+[ext_resource type="PackedScene" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
+[ext_resource type="PackedScene" path="res://game/interaction/kitchen_camera_rig.tscn" id="3_camera"]
 
 [sub_resource type="Environment" id="Environment_kitchen"]
 background_mode = 1
 background_color = Color(0.075, 0.095, 0.12, 1)
-ambient_light_source = 3
+ambient_light_source = 2
 ambient_light_color = Color(1, 0.88, 0.72, 1)
-ambient_light_energy = 0.6
+ambient_light_energy = 0.45
 tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Material_floor"]
@@ -16,10 +19,21 @@ roughness = 0.9
 
 [sub_resource type="PlaneMesh" id="Mesh_floor"]
 material = SubResource("Material_floor")
-size = Vector2(8, 8)
+size = Vector2(10, 10)
 
 [sub_resource type="BoxShape3D" id="Shape_floor"]
-size = Vector3(8, 0.2, 8)
+size = Vector3(10, 0.2, 10)
+
+[sub_resource type="StyleBoxFlat" id="Style_hud"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.035, 0.045, 0.06, 0.96)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
 
 [node name="Shift" type="Node3D"]
 script = ExtResource("1_script")
@@ -29,11 +43,9 @@ script = ExtResource("1_script")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("Environment_kitchen")
 
-[node name="Camera3D" type="Camera3D" parent="World"]
-position = Vector3(0, 3.5, 5)
-rotation_degrees = Vector3(-32, 0, 0)
-current = true
-fov = 55.0
+[node name="CameraRig" parent="World" instance=ExtResource("3_camera")]
+
+[node name="Kitchen" parent="World" instance=ExtResource("2_kitchen")]
 
 [node name="KeyLight" type="DirectionalLight3D" parent="World"]
 rotation_degrees = Vector3(-55, -30, 0)
@@ -53,54 +65,152 @@ shape = SubResource("Shape_floor")
 [node name="Overlay" type="CanvasLayer" parent="."]
 process_mode = 3
 
-[node name="Margin" type="MarginContainer" parent="Overlay"]
+[node name="Margin" type="PanelContainer" parent="Overlay"]
+theme_override_styles/panel = SubResource("Style_hud")
 offset_left = 24.0
-offset_top = 24.0
-offset_right = 404.0
-offset_bottom = 144.0
+offset_top = 16.0
+offset_right = 1256.0
+offset_bottom = 110.0
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="Controls" type="VBoxContainer" parent="Overlay/Margin"]
+[node name="Controls" type="HFlowContainer" parent="Overlay/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 10
 
 [node name="Title" type="Label" parent="Overlay/Margin/Controls"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 20
 text = "Шаурма на районе"
 
 [node name="Clock" type="Label" parent="Overlay/Margin/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 text = "Смена: 00:00"
 
 [node name="Status" type="Label" parent="Overlay/Margin/Controls"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Подготовка к смене"
+custom_minimum_size = Vector2(210, 0)
 
 [node name="StartShiftButton" type="Button" parent="Overlay/Margin/Controls"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(145, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Начать смену"
 
 [node name="PauseButton" type="Button" parent="Overlay/Margin/Controls"]
 visible = false
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(145, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Пауза"
 
 [node name="BackButton" type="Button" parent="Overlay/Margin/Controls"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(145, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "В меню"
+
+[node name="Navigation" type="Control" parent="Overlay"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -104.0
+offset_right = -24.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Background" type="Panel" parent="Overlay/Navigation"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_hud")
+
+[node name="Buttons" type="HBoxContainer" parent="Overlay/Navigation"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 34.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="ViewName" type="Label" parent="Overlay/Navigation"]
+layout_mode = 0
+offset_right = 1232.0
+offset_bottom = 28.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+text = "Общий вид"
+mouse_filter = 2
+
+[node name="overview" type="Button" parent="Overlay/Navigation/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 48)
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Общий вид"
+
+[node name="preparation" type="Button" parent="Overlay/Navigation/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 48)
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Сборка"
+
+[node name="grill" type="Button" parent="Overlay/Navigation/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 48)
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Гриль"
+
+[node name="delivery" type="Button" parent="Overlay/Navigation/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 48)
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Выдача"
+
+[node name="orders" type="Button" parent="Overlay/Navigation/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 48)
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Чеки"
+
+[node name="phone" type="Button" parent="Overlay/Navigation/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 48)
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Телефон"
+
+[node name="cleaning" type="Button" parent="Overlay/Navigation/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(130, 48)
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Уборка"
 
 [node name="PauseScreen" type="Control" parent="Overlay"]
 visible = false
