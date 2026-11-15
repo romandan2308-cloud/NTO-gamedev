@@ -92,6 +92,7 @@ docs/              дизайн, решения, задачи, передача 
 ## Документы проекта
 
 - [Описание игры v0.2](docs/game_design.md).
+- [Визуальные ориентиры и планировка кухни](docs/art_direction.md).
 - [Презентация v0.2](docs/reference/Shaurma_Gamedesign_v02.pptx), 24 слайда.
 - [Предложенный регламент ИИ-агента v0.1](docs/reference/Shaurma_AI_Agent_Rules_v01.md).
 - [План T01–T42 с обязательными остановками](docs/reference/Shaurma_AI_Tasks_With_Checkpoints_v01.md).
