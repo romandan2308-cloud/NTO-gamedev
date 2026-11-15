@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BalanceDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/core/data/balance_definition.gd" id="1_definition"]
+[ext_resource type="Script" path="res://game/core/data/design_value.gd" id="2_value"]
+
+[sub_resource type="Resource" id="base_work_price"]
+script = ExtResource("2_value")
+value = 40.0
+unit = &"money_units"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[sub_resource type="Resource" id="ingredient_application_seconds"]
+script = ExtResource("2_value")
+value = 3.0
+unit = &"seconds"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[sub_resource type="Resource" id="sauce_application_seconds"]
+script = ExtResource("2_value")
+value = 2.0
+unit = &"seconds"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[sub_resource type="Resource" id="recovered_meat_amount"]
+script = ExtResource("2_value")
+value = 100.0
+unit = &"game_units"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[resource]
+script = ExtResource("1_definition")
+base_size_id = &"medium"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+base_work_price = SubResource("base_work_price")
+ingredient_application_seconds = SubResource("ingredient_application_seconds")
+sauce_application_seconds = SubResource("sauce_application_seconds")
+recovered_meat_amount = SubResource("recovered_meat_amount")
