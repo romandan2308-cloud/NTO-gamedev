@@ -14,7 +14,9 @@ func _ready() -> void:
 	tutorial.add_theme_font_size_override("font_size", 22)
 	box.add_child(tutorial)
 	box.move_child(tutorial, 3)
-	tutorial.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://game/tutorial/tutorial.tscn"))
+	tutorial.pressed.connect(func() -> void:
+		TutorialController.checkpoint = 1
+		get_tree().change_scene_to_file("res://game/tutorial/tutorial.tscn"))
 	var label := Label.new()
 	label.text = "Громкость"
 	box.add_child(label)

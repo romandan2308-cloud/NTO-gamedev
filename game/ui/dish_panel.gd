@@ -146,7 +146,7 @@ func _action(id: StringName) -> void:
 
 
 func _can_open() -> bool:
-	return _shift.session != null and not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.READY, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
+	return _shift.session != null and not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.READY, ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
 
 
 func _can_act() -> bool:

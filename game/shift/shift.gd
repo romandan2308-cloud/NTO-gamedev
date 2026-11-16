@@ -4,6 +4,7 @@ extends Node3D
 const MAIN_MENU_PATH: String = "res://game/ui/main_menu.tscn"
 const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.tres")
 
+var tutorial_mode: bool = false
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
@@ -73,12 +74,15 @@ func _ready() -> void:
 	session.phase_changed.connect(_on_phase_changed)
 	session.pause_changed.connect(_on_pause_changed)
 	session.simulation_advanced.connect(_on_simulation_advanced)
-	session.prepare_shift()
+	if tutorial_mode: session.begin_tutorial()
+	else: session.prepare_shift()
 	orders = OrderService.new()
 	menu = MenuService.new(loaded.catalog)
 	generator = OrderGenerator.new(loaded.catalog, orders, menu, randi())
 	# Детерминированные заказы сохранены только для прежних сценарных фикстур.
-	if "--fixture-orders" in OS.get_cmdline_user_args():
+	if tutorial_mode:
+		orders.create_order(&"1", loaded.catalog, &"medium", [&"plain_lavash", &"chicken", &"cucumber", &"basic_sauce"])
+	elif "--fixture-orders" in OS.get_cmdline_user_args():
 		# Два фиксированных заказа T22; случайный генератор относится к T23.
 		if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
 			push_error(orders.last_error)
