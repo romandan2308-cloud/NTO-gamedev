@@ -43,7 +43,7 @@ func configure(shift: ShiftController) -> void:
 		check.toggled.connect(func(value: bool) -> void: _shift.menu.set_enabled(ingredient.id, value))
 	var generate := Button.new()
 	generate.name = "Generate"
-	generate.visible = _shift.queue == null
+	generate.visible = not _shift.tutorial_mode and "--fixture-orders" in OS.get_cmdline_user_args()
 	generate.text = "Создать следующий чек"
 	box.add_child(generate)
 	generate.pressed.connect(func() -> void:

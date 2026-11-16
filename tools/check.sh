@@ -27,7 +27,7 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
-run_godot_check --headless --disable-render-loop --fixed-fps 1000 --path . --script tools/performance_probe.gd -- --soak
+run_godot_check --headless --disable-render-loop --fixed-fps 1000 --path . --script tools/performance_probe.gd -- --soak --ci
 grep -Fq 'VALID: 3 полные ускоренные смены после прогрева, ресурсы не накапливаются' "$check_log"
 run_godot_check --headless --path . --script tests/integration/audio_test.gd
 grep -Eq '^PASS: звук субтитры и пауза' "$check_log"

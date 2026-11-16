@@ -4,6 +4,9 @@ const SHIFT_SCENE: PackedScene = preload("res://game/shift/shift.tscn")
 
 
 func _ready() -> void:
+	if OS.has_feature("playtest") and "--qa-smoke" in OS.get_cmdline_user_args() and not get_tree().root.has_meta("qa_running"):
+		get_tree().root.set_meta("qa_running",true)
+		get_tree().root.call_deferred("add_child",load("res://game/qa/standalone_smoke.gd").new())
 	SoundSettings.apply(SoundSettings.load_volume())
 	var box: VBoxContainer = $Center/Menu
 	$Center/Menu/StartButton.text = "Сразу смена"
