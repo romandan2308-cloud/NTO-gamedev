@@ -1,0 +1,113 @@
+class_name PreparationController
+extends Node
+
+var model: PreparationService
+var _shift: ShiftController
+var _boards: Dictionary[StringName, KitchenFocusArea] = {}
+var _views: Dictionary[StringName, DraftView] = {}
+var _painting_board: StringName = &""
+var _step: int = 0
+var _hud: PanelContainer
+var _readout: Label
+var _message: String = "Начните смену и привяжите заказ через чек."
+
+
+func configure(shift: ShiftController, preparation: PreparationService) -> void:
+	_shift = shift
+	model = preparation
+	for number: int in [1, 2]:
+		var id: StringName = StringName("board_%d" % number)
+		_boards[id] = shift.get_node("World/Kitchen/Stations/Board%d" % number)
+		var view := DraftView.new()
+		view.name = "DraftView"
+		view.position.y = 0.055
+		_boards[id].add_child(view)
+		_views[id] = view
+	_hud = PanelContainer.new()
+	_hud.name = "PreparationStatus"
+	_hud.position = Vector2(900, 130)
+	_hud.custom_minimum_size = Vector2(356, 0)
+	_hud.add_theme_stylebox_override("panel", shift.get_node("Overlay/Margin").get_theme_stylebox("panel"))
+	_readout = Label.new()
+	_readout.name = "Readout"
+	_readout.custom_minimum_size.x = 324
+	_readout.add_theme_font_size_override("font_size", 17)
+	_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hud.add_child(_readout)
+	shift.get_node("Overlay").add_child(_hud)
+	shift.interaction.world_pressed.connect(_on_world_pressed)
+	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
+	shift.interaction.gesture_cancelled.connect(_stop_painting)
+	shift.interaction.selection_changed.connect(refresh)
+	shift.session.simulation_advanced.connect(_advance)
+	refresh()
+
+
+func refresh() -> void:
+	if _hud == null:
+		return
+	_hud.visible = not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
+	for id: StringName in _boards:
+		var state: Dictionary = model.draft(id)
+		if not state.is_empty():
+			lines.append("№%s · курица %.1f / %.0f ед." % [state.order_id, state.meat_amount, state.target_amount])
+			lines.append("Покрытие: %.0f%%" % (100.0 * state.occupied_cells / (PreparationService.COLUMNS * PreparationService.ROWS)))
+	lines.append("Запас: %.1f ед. · расходы: %.2f" % [_shift.inventory.stock(PreparationService.MEAT_ID).remaining, _shift.economy.expenses])
+	lines.append(_message)
+	_readout.text = "\n".join(lines)
+
+
+func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
+	_stop_painting()
+	if not _boards.has(target.station_id):
+		return
+	if not _can_work():
+		_message = "Сначала начните смену."
+	elif _shift.interaction.tool_mode == InteractionController.ToolMode.LAVASH:
+		if model.place_lavash(target.station_id, _shift.interaction.selected_ingredient_id):
+			_views[target.station_id].sync(model.draft(target.station_id))
+			_message = "Лист оплачен. Выберите курицу."
+		else:
+			_message = model.last_error
+	elif _shift.interaction.selected_ingredient_id == PreparationService.MEAT_ID:
+		_painting_board = target.station_id
+		_message = "Удерживайте ЛКМ над лавашем."
+	else:
+		_message = "Выберите лаваш или курицу."
+	refresh()
+
+
+func _advance(delta: float, _elapsed: float) -> void:
+	if _can_work() and not _painting_board.is_empty() and _shift.interaction.selected_ingredient_id == PreparationService.MEAT_ID:
+		var hit: Dictionary = _shift.interaction.gesture_hit()
+		var area := hit.get("collider") as KitchenFocusArea
+		if area != null and area.station_id == _painting_board:
+			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var board: KitchenFocusArea = _boards[_painting_board]
+			var plane := Plane(Vector3.UP, board.global_position.y + 0.064)
+			var point: Variant = plane.intersects_ray(camera.project_ray_origin(_shift.interaction.pointer_position), camera.project_ray_normal(_shift.interaction.pointer_position))
+			if point != null:
+				var local: Vector3 = board.to_local(point)
+				var uv := Vector2(local.x / PreparationService.LAVASH_SIZE.x + 0.5, local.z / PreparationService.LAVASH_SIZE.y + 0.5)
+				if Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
+					_step += 1
+					var amount: float = model.apply_meat(StringName("prep:meat:%d" % _step), _painting_board, uv, delta)
+					if amount > 0.0:
+						_views[_painting_board].sync(model.draft(_painting_board))
+						_message = "Отпустите ЛКМ, чтобы остановиться."
+					elif not model.last_error.is_empty():
+						_message = model.last_error
+						_stop_painting()
+	refresh()
+
+
+func _can_work() -> bool:
+	return not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+
+
+func _stop_painting() -> void:
+	_painting_board = &""
+	if _message == "Отпустите ЛКМ, чтобы остановиться.":
+		_message = "Нанесение остановлено."
+		refresh()
