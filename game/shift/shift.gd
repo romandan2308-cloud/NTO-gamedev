@@ -7,6 +7,8 @@ const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.t
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
+var orders: OrderService
+var receipt: OrderReceipt
 var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
 
@@ -55,6 +57,17 @@ func _ready() -> void:
 	session.pause_changed.connect(_on_pause_changed)
 	session.simulation_advanced.connect(_on_simulation_advanced)
 	session.prepare_shift()
+	orders = OrderService.new()
+	# Только фиксированный заказ T08; случайный генератор относится к T23.
+	if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
+		push_error(orders.last_error)
+		return
+	receipt = OrderReceipt.new()
+	receipt.name = "OrderReceipt"
+	$Overlay.add_child(receipt)
+	receipt.configure(orders, session)
+	receipt.modal_changed.connect(_sync_interaction_state)
+	receipt.binding_changed.connect(_refresh_order_boards)
 
 
 func _process(delta: float) -> void:
@@ -84,6 +97,10 @@ func _on_resume_pressed() -> void:
 
 
 func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
+	if receipt != null:
+		if _phase == ShiftSession.Phase.REPORT:
+			receipt.close_receipt()
+		receipt.refresh()
 	var labels: Dictionary = {
 		ShiftSession.Phase.MENU: "Главное меню",
 		ShiftSession.Phase.TUTORIAL: "Обучение",
@@ -106,6 +123,10 @@ func _on_simulation_advanced(_delta: float, _elapsed: float) -> void:
 
 
 func _on_pause_changed(paused: bool) -> void:
+	if receipt != null:
+		if paused:
+			receipt.close_receipt()
+		receipt.refresh()
 	_world.visible = not paused
 	_pause_screen.visible = paused
 	_sync_tree_pause()
@@ -131,7 +152,17 @@ func _on_help_closed() -> void:
 
 func _sync_interaction_state() -> void:
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
-	interaction.set_ui_blocked(_help_screen.visible)
+	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()))
+
+
+func _refresh_order_boards() -> void:
+	for number: int in [1, 2]:
+		var id: StringName = orders.board_order(StringName("board_%d" % number))
+		var label: Label3D = get_node("World/Kitchen/Stations/Board%d/Label" % number)
+		label.text = "Доска %d" % number
+		if not id.is_empty():
+			var order: Dictionary = orders.snapshot(id)
+			label.text += "\nЗаготовка №%s%s" % [id, " · отменена" if order.state == "cancelled" else ""]
 
 
 func _on_view_requested(view_id: StringName) -> void:

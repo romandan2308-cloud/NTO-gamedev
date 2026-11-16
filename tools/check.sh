@@ -9,8 +9,9 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$PWD/.godot/config}"
 mkdir -p "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME"
 
 godot_version="$("$godot_bin" --version)"
-if [[ "$godot_version" != 4.6.3.stable.* ]]; then
-    echo "Требуется Godot 4.6.3 stable; установлен: $godot_version" >&2
+required_version="${GODOT_REQUIRED_VERSION:-4.6.3}"
+if [[ "$godot_version" != "$required_version".stable.* ]]; then
+    echo "Требуется Godot $required_version stable; установлен: $godot_version" >&2
     exit 1
 fi
 
@@ -26,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/order_receipt_test.gd
+grep -Eq '^PASS: заказ, чек и отмена \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/startup_smoke.gd
 grep -Fxq 'PASS: 3 цикла меню → 3D-сцена → меню через нажатия мыши' "$check_log"
 grep -Fxq 'PASS: кнопка «Выйти» завершила приложение' "$check_log"
