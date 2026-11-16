@@ -18,6 +18,8 @@ T09 добавляет ручную сборку начала блюда: пос
 
 В T08 добавлен фиксированный заказ №1: нажмите «Чек №1», прочитайте состав, размер, поджарку и цену, затем привяжите к доске 1 или 2. После закрытия состав не показывается. Отмена даёт оценку 0 без оплаты и сохраняет номер заготовки на доске. Это проверка заказа без очереди и приготовления. [Результат T08](docs/tasks/T08-order-and-receipt.md).
 
+T10 добавляет отдельную модель довольства с численной оценкой и причинами штрафов. Контрольные примеры: `godot --headless --path . --script tools/show_satisfaction_demo.gd`. Подмена мяса — 80, соседке — 70; при исчерпании терпения итог не выше 30. Это модельные проверки: выдача блюда и отзывы в игре пока не подключены. [T10 и временные формулы](docs/tasks/T10-satisfaction.md).
+
 ## Инструменты
 
 - **Godot 4.6.3 stable, standard**, GDScript; версия закреплена для каркаса и проверяется скриптом.
@@ -72,6 +74,8 @@ GODOT_BIN=/path/to/godot bash tools/check.sh
 
 ```text
 godot --headless --path . --editor --quit
+godot --headless --path . --script tests/unit/satisfaction_test.gd
+godot --headless --path . --script tools/show_satisfaction_demo.gd
 godot --headless --path . --script tests/integration/order_receipt_test.gd
 godot --headless --path . --script tests/integration/preparation_test.gd
 godot --headless --path . --script tests/integration/startup_smoke.gd
