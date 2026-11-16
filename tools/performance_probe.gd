@@ -95,5 +95,5 @@ func soak() -> void:
 	else: print("VALID: 3 полные ускоренные смены после прогрева, ресурсы не накапливаются")
 
 func write_json(label: String, data: Dictionary) -> void:
-	var file := FileAccess.open("res://docs/test_reports/t39/%s.json" % label,FileAccess.WRITE)
+	var file := FileAccess.open("user://performance_%s.json" % label if "--ci" in OS.get_cmdline_user_args() else "res://docs/test_reports/t39/%s.json" % label,FileAccess.WRITE)
 	file.store_string(JSON.stringify(data,"\t")+"\n")

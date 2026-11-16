@@ -12,7 +12,7 @@ config_version=5
 
 config/name="NTO-gamedev"
 run/main_scene="res://game/ui/main_menu.tscn"
-config/features=PackedStringArray("4.6", "Forward Plus")
+config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [display]
@@ -30,5 +30,8 @@ theme/custom="res://assets/ui/kitchen_theme.tres"
 3d/physics_engine="Jolt Physics"
 
 [rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 
 rendering_device/driver.windows="d3d12"
