@@ -23,6 +23,7 @@ func configure(shift: ShiftController) -> void:
 		box.add_child(label)
 		_labels.append(label)
 		var choice := OptionButton.new()
+		choice.allow_reselect = true
 		choice.name = "Mode%d" % (index + 1)
 		choice.add_item("Обычный")
 		choice.add_item("Хрустящий")

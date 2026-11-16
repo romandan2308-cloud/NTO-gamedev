@@ -6,6 +6,7 @@ signal modal_changed
 var _shift: ShiftController
 var _summaries: Dictionary[StringName, Button] = {}
 var order_id: StringName = &"1"
+var _numbers: HBoxContainer
 var _title: Label
 var _modal: ColorRect
 var _status: Label
@@ -31,6 +32,12 @@ func configure(shift: ShiftController) -> void:
 	content.custom_minimum_size.x = 760
 	content.add_theme_constant_override("separation", 12)
 	center.add_child(content)
+	_numbers = HBoxContainer.new()
+	_numbers.name = "OrderNumbers"
+	content.add_child(_numbers)
+	_shift.interaction.world_pressed.connect(func(target: KitchenFocusArea, _point: Vector3) -> void:
+		if target.station_id == &"cash_register" and _shift.fulfillment.held_order.is_empty() and not _shift.orders.snapshots().is_empty():
+			open_panel(_shift.orders.snapshots()[0].id))
 	_title = _label(content, "", 26)
 	_label(content, "Сгибы: левый, правый, нижний, скручивание.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
 	_status = _label(content, "", 20)
@@ -191,6 +198,14 @@ func _sync_summaries() -> void:
 			move_child(summary, 0)
 			summary.pressed.connect(open_panel.bind(order.id))
 			_summaries[order.id] = summary
+		if _numbers != null and not _numbers.has_node("Number" + String(order.id)):
+			var number := Button.new()
+			number.name = "Number" + String(order.id)
+			number.text = "№" + String(order.id)
+			number.custom_minimum_size = Vector2(70, 40)
+			_numbers.add_child(number)
+			number.pressed.connect(open_panel.bind(order.id))
+		if _numbers != null: _numbers.get_node("Number" + String(order.id)).visible = order.id in shown
 		var button: Button = _summaries[order.id]
 		button.visible = order.id in shown
 		button.position = Vector2(24 + shown.find(order.id) * 120, 186)

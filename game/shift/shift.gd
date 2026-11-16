@@ -100,6 +100,7 @@ func _ready() -> void:
 	receipt.binding_changed.connect(_refresh_order_boards)
 	var preparation_model := PreparationService.new(orders, inventory, loaded.catalog)
 	fulfillment = OrderFulfillmentService.new(orders, preparation_model, economy, loaded.catalog)
+	fulfillment.ignore_wait_time = tutorial_mode
 	preparation = PreparationController.new()
 	preparation.name = "Preparation"
 	add_child(preparation)

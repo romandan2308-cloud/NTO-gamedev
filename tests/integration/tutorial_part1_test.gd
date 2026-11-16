@@ -2,6 +2,11 @@ extends "res://tests/integration/menu_generation_test.gd"
 var kitchen: TutorialController
 
 func run() -> void:
+	await part1()
+	if failures == 0: print("PASS: обучение кухня и уборка (%d проверок)" % checks)
+	quit(0 if failures == 0 else 1)
+
+func part1() -> void:
 	TutorialController.checkpoint = 1
 	change_scene_to_file("res://game/tutorial/tutorial.tscn")
 	await settle()
@@ -72,13 +77,11 @@ func run() -> void:
 	kitchen.observe()
 	expect(kitchen.step == 7 and kitchen.explaining and kitchen.preparation.model.recycling.charges == 2, "Уборка/переработка не завершили часть 1")
 	expect(kitchen.session.shift_elapsed_seconds == 0.0 and kitchen.phone.model.state == &"idle", "Учебные процессы создали время/события смены")
-	if "--capture" in OS.get_cmdline_user_args():
+	if "--capture-part1" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t31"))
 		await RenderingServer.frame_post_draw
 		expect(root.get_texture().get_image().save_png("res://docs/test_reports/t31/part1.png") == OK, "Кадр не записан")
 	TutorialController.checkpoint = 1
-	if failures == 0: print("PASS: обучение кухня и уборка (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
 
 func lesson() -> void:
 	await click(kitchen._continue)
