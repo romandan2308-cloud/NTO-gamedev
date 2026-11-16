@@ -7,6 +7,7 @@ script = ExtResource("1")
 status = "provisional"
 colors = {
 &"chicken": Color(0.26, 0.10, 0.025, 1),
+&"mystery_filling": Color(0.32, 0.16, 0.29, 1),
 &"cucumber": Color(0.25, 0.75, 0.10, 1),
 &"pickled_cucumber": Color(0.40, 0.40, 0.07, 1),
 &"carrot": Color(1, 0.30, 0.02, 1),

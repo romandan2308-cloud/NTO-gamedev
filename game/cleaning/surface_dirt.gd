@@ -7,6 +7,7 @@ var _cells: Dictionary[Vector2i, Dictionary] = {}
 var _spatula: Dictionary[StringName, float] = {}
 var _held_pile: int = -1
 var _next_pile: int = 0
+var _ineligible: Dictionary[int, bool] = {}
 var last_error: String = ""
 
 var blocked: bool:
@@ -33,6 +34,9 @@ func deposit(ingredient: StringName, amount: float, position: Vector3) -> void:
 	else:
 		joined.sort()
 		pile = joined[0]
+		for id: int in joined:
+			if _ineligible.has(id):
+				_ineligible[pile] = true
 		# Слияние и последующее разделение не создают новые идентичности.
 		for cell: Dictionary in _cells.values():
 			if joined.has(cell.pile_id):
@@ -89,9 +93,26 @@ func dump_to_trash() -> bool:
 	last_error = ""
 	if _spatula.is_empty():
 		return false
+	# Частично выброшенная кучка уже не является полностью собранной.
+	_ineligible[_held_pile] = true
 	_spatula.clear()
 	_held_pile = -1
 	return true
+
+
+func recyclable_pile() -> int:
+	if _spatula.is_empty() or _ineligible.has(_held_pile):
+		return -1
+	for cell: Dictionary in _cells.values():
+		if cell.pile_id == _held_pile:
+			return -1
+	return _held_pile
+
+
+func finish_recycling(pile: int) -> bool:
+	if pile < 0 or recyclable_pile() != pile:
+		return false
+	return dump_to_trash() # Закрывает идентичность и освобождает только лопатку.
 
 
 func _total(amounts: Dictionary) -> float:
