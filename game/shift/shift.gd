@@ -15,6 +15,7 @@ var carry: CarryController
 var preparation: PreparationController
 var fulfillment: OrderFulfillmentService
 var fulfillment_panel: FirstOrderPanel
+var grill: GrillController
 var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
 
@@ -98,6 +99,9 @@ func _ready() -> void:
 	carry.name = "Carry"
 	add_child(carry)
 	carry.configure(self)
+	grill = GrillController.new()
+	add_child(grill)
+	grill.configure(self)
 
 
 func _process(delta: float) -> void:
@@ -195,6 +199,8 @@ func _on_help_closed() -> void:
 
 
 func _sync_interaction_state() -> void:
+	if grill != null:
+		grill.refresh()
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
 	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()) or (fulfillment_panel != null and fulfillment_panel.is_open()))
 	if preparation != null:

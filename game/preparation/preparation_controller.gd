@@ -100,7 +100,7 @@ func refresh() -> void:
 			state = _shift.fulfillment.for_board(id)
 			if not state.is_empty():
 				lines[0] = "Блюдо №%s: %s" % [state.order_id, "падает" if state.location_id == &"falling" else "на полу" if state.location_id == &"floor" else "в руках" if state.location_id == &"held" else "на гриле" if state.location_id in [&"grill_1", &"grill_2"] else "на выдаче"]
-				lines.append("Нагрев: %.1f / %.0f с" % [state.heat_seconds, state.required_heat_seconds])
+				lines.append("Нагрев: %.1f / %.0f H" % [state.heat, state.heat_target])
 				hint = "Готово: откройте «Блюдо» слева."
 				if state.readiness == DishModel.Readiness.FOLDED:
 					hint = "Дождитесь готовности." if state.location_id == &"grill_1" else "Недоготовлено: верните на гриль."
