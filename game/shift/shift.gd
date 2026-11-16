@@ -14,7 +14,7 @@ var falls: FallController
 var carry: CarryController
 var preparation: PreparationController
 var fulfillment: OrderFulfillmentService
-var fulfillment_panel: FirstOrderPanel
+var fulfillment_panel: DishPanel
 var surface: SurfaceController
 var grill: GrillController
 var _owns_tree_pause: bool = false
@@ -66,8 +66,11 @@ func _ready() -> void:
 	session.simulation_advanced.connect(_on_simulation_advanced)
 	session.prepare_shift()
 	orders = OrderService.new()
-	# Только фиксированный заказ T08; случайный генератор относится к T23.
+	# Два фиксированных заказа T22; случайный генератор относится к T23.
 	if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
+		push_error(orders.last_error)
+		return
+	if not orders.create_order(&"2", loaded.catalog, &"large", [&"beef", &"cheese_lavash", &"pickled_cucumber", &"fries", &"garlic_sauce"], &"crispy"):
 		push_error(orders.last_error)
 		return
 	receipt = OrderReceipt.new()
@@ -82,8 +85,8 @@ func _ready() -> void:
 	preparation.name = "Preparation"
 	add_child(preparation)
 	preparation.configure(self, preparation_model)
-	fulfillment_panel = FirstOrderPanel.new()
-	fulfillment_panel.name = "FirstOrderPanel"
+	fulfillment_panel = DishPanel.new()
+	fulfillment_panel.name = "DishPanel"
 	$Overlay.add_child(fulfillment_panel)
 	fulfillment_panel.configure(self)
 	fulfillment_panel.modal_changed.connect(_sync_interaction_state)

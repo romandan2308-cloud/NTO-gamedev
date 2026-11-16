@@ -77,7 +77,7 @@ func apply_meat(operation_id: StringName, board_id: StringName, position: Vector
 
 
 func can_apply(ingredient_id: StringName) -> bool:
-	return _sources.has(ingredient_id) and (ingredient_id in [MEAT_ID, InventoryService.RECOVERED_INGREDIENT] or _sources[ingredient_id].category in [&"addon", &"sauce"])
+	return _sources.has(ingredient_id) and _sources[ingredient_id].category in [&"meat", &"addon", &"sauce"]
 
 
 func source(ingredient_id: StringName) -> Dictionary:

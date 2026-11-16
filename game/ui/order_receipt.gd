@@ -9,7 +9,7 @@ var session: ShiftSession
 var order_id: StringName = &"1"
 var _panel: ColorRect
 var _text: Label
-var _summary: Button
+var _summaries: Dictionary[StringName, Button] = {}
 var _message: Label
 var _actions: Array[Button] = []
 
@@ -19,13 +19,17 @@ func configure(model: OrderService, shift_session: ShiftSession) -> void:
 	session = shift_session
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_summary = Button.new()
-	_summary.name = "ReceiptButton"
-	_summary.position = Vector2(24, 130)
-	_summary.size = Vector2(235, 48)
-	_summary.add_theme_font_size_override("font_size", 22)
-	add_child(_summary)
-	_summary.pressed.connect(open_receipt)
+	var index: int = 0
+	for order: Dictionary in orders.snapshots():
+		var summary := Button.new()
+		summary.name = "ReceiptButton" if index == 0 else "ReceiptButton" + String(order.id)
+		summary.position = Vector2(24 + index * 120, 130)
+		summary.size = Vector2(115, 48)
+		summary.add_theme_font_size_override("font_size", 18)
+		add_child(summary)
+		summary.pressed.connect(open_receipt.bind(order.id))
+		_summaries[order.id] = summary
+		index += 1
 	_panel = ColorRect.new()
 	_panel.name = "Modal"
 	_panel.color = Color(0.02, 0.03, 0.04, 0.98)
@@ -63,10 +67,13 @@ func is_open() -> bool:
 	return _panel != null and _panel.visible
 
 
-func open_receipt() -> void:
+func open_receipt(id: StringName = &"1") -> void:
 	if not _can_act():
 		return
 	get_viewport().set_input_as_handled()
+	if orders.snapshot(id).is_empty():
+		return
+	order_id = id
 	_message.text = ""
 	_panel.show()
 	refresh()
@@ -84,9 +91,10 @@ func close_receipt() -> void:
 
 func refresh() -> void:
 	var order: Dictionary = orders.snapshot(order_id)
-	var suffix: String = " · отменён" if order.state == "cancelled" else (" · выдан" if order.state == "served" else "")
-	_summary.text = "Чек №%s%s" % [order_id, suffix]
-	_summary.disabled = not _can_act()
+	for id: StringName in _summaries:
+		var state: String = orders.snapshot(id).state
+		_summaries[id].text = "Чек №%s%s" % [id, " ×" if state == "cancelled" else " ✓" if state == "served" else ""]
+		_summaries[id].disabled = not _can_act()
 	if not is_open():
 		return
 	var lines: PackedStringArray = ["ЗАКАЗ №%s · %s" % [order_id, order.size_name]]

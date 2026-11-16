@@ -19,8 +19,8 @@ metadata/display_name = "Общий вид"
 metadata/fov = 55.0
 
 [node name="preparation" type="Marker3D" parent="Views"]
-position = Vector3(-0.5, 3.9, 3.4)
-metadata/target = Vector3(-0.8, 1.08, 0.45)
+position = Vector3(0, 4.4, 4.5)
+metadata/target = Vector3(0, 1.08, 0.45)
 metadata/display_name = "Сборка"
 metadata/fov = 62.0
 

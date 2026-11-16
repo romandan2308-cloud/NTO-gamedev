@@ -87,7 +87,7 @@ if loaded.is_valid():
 | --- | --- |
 | `inventory.stock(id)` / `stocks()` | Копии остатков; `remaining` только для конечных источников, `unit` = game_units/sheet |
 | `inventory.consume(operation_id, id, amount)` | Фактические `amount`, `recovered_amount`, `paid_amount`, `expense`; сверхзапрос ограничен остатком |
-| `inventory.restore_recovered(operation_id, amount)` | Добавляет резерв таинственной начинки без новой стоимости; модельная команда для будущей T21 |
+| `inventory.restore_recovered(operation_id, amount)` | Добавляет резерв таинственной начинки без новой стоимости; внутренняя команда; право на переработку и заряды проверяет RecyclingService (T21) |
 | `economy.record_revenue(operation_id, amount)` | Начисляет модельную фиксированную сумму один раз на ID |
 | `economy.entries()` | Копия журнала успешных операций, включая бесплатные восстановления/расход резерва |
 | `economy.expenses` / `revenue` / `profit` | Итоги без промежуточного денежного округления |

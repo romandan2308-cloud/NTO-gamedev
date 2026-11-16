@@ -33,6 +33,8 @@ run_godot_check --headless --path . --script tests/integration/cleaning_test.gd
 grep -Eq '^PASS: уборка лопаткой и мусор' "$check_log"
 run_godot_check --headless --path . --script tests/integration/recycling_test.gd
 grep -Eq '^PASS: три переработки и резерв' "$check_log"
+run_godot_check --headless --path . --script tests/integration/parallel_cooking_test.gd
+grep -Eq '^PASS: ассортимент и параллельная готовка' "$check_log"
 run_godot_check --headless --path . --script tests/integration/grill_test.gd
 grep -Eq '^PASS: два гриля и накопленный нагрев' "$check_log"
 run_godot_check --headless --path . --script tests/integration/thermal_test.gd
