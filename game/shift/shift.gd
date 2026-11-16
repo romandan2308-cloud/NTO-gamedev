@@ -44,6 +44,10 @@ var _previous_picking: bool = false
 
 func _ready() -> void:
 	SoundSettings.apply(SoundSettings.load_volume())
+	var art := KitchenArtSample.new()
+	art.name = "ArtSample"
+	$World.add_child(art)
+	art.configure($World/Kitchen)
 	_previous_picking = get_viewport().physics_object_picking
 	# Весь ввод мира проходит через InteractionController, без второго
 	# обработчика object picking на каждой Area3D.
