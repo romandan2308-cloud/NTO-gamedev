@@ -38,5 +38,9 @@ run_godot_check --headless --path . --script tests/unit/shift_session_test.gd
 grep -Eq '^PASS: время и состояния смены \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/unit/game_data_test.gd
 grep -Eq '^PASS: данные продуктов и баланс \([1-9][0-9]* проверок\)$' "$check_log"
+run_godot_check --headless --path . --script tests/integration/inventory_economy_test.gd
+grep -Eq '^PASS: остатки и финансовый журнал \([1-9][0-9]* проверок\)$' "$check_log"
+run_godot_check --headless --path . --script tools/show_inventory_demo.gd
+grep -Fxq 'VALID: модель запасов и финансового журнала проверена' "$check_log"
 run_godot_check --headless --path . --script tools/show_game_data.gd
 grep -Fxq 'VALID: каталог загружен, ошибок данных нет' "$check_log"
