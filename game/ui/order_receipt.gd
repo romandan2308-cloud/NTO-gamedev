@@ -93,6 +93,7 @@ func refresh() -> void:
 		_summaries[id].text = "Чек №%s%s" % [id, " ×" if state == "cancelled" else " ✓" if state == "served" else ""]
 		_summaries[id].disabled = not _can_act()
 		var patience: ProgressBar = _summaries[id].get_node("Patience")
+		patience.size = Vector2(115,6)
 		var order_state: Dictionary = orders.snapshot(id)
 		patience.visible = order_state.state == "active"
 		patience.value = maxf(0.0, 100.0 * (1.0 - maxf(0.0, session.shift_elapsed_seconds - order_state.arrived_at) / order_state.patience_seconds))
@@ -172,10 +173,12 @@ func _sync_summaries() -> void:
 				var style := StyleBoxFlat.new()
 				style.bg_color = Color(0.13,0.19,0.21) if kind == "background" else Color(0.84,0.61,0.27)
 				bar.add_theme_stylebox_override(kind,style)
+			bar.size = Vector2(115,6)
 			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			summary.add_child(bar)
 			add_child(summary)
 			move_child(summary, 0)
+			bar.size = Vector2(115,6)
 			summary.pressed.connect(open_receipt.bind(order.id))
 			_summaries[order.id] = summary
 		var button: Button = _summaries[order.id]

@@ -1,0 +1,79 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: звук субтитры и пауза (12 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: читаемость интерфейса (15 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: персонажи и визуальные состояния (9 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: полное обучение и чистая смена (47 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: обучение кухня и уборка (22 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: повтор смены и настройки (25 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: отчёт и независимые оценки (8 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: закрытие смены и неизменяемый итог (11 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: телефон и задержка поставки (10 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: постоянные гости (11 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: расписание и закрытие приёма (18 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: очередь и терпение (13 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: меню и генератор (304 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: загрязнение и общая блокировка (14 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: уборка лопаткой и мусор (62 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: три переработки и резерв (51 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: ассортимент и параллельная готовка (290 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: два гриля и накопленный нагрев (14 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: подгорание и остывание (14 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: падения, подбор и защита от потери (97 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: захват, перенос и занятость мест (45 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: последовательность сгибов и исправление (81 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: добавки, соусы и покрытие (74 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: геометрия начинки и лопатка (27 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: первый заказ от сборки до выдачи (95 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+VALID: первый заказ выдан и оплачен один раз
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: довольство и причины оценки (91 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+VALID: контрольные примеры довольства проверены
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: заказ, чек и отмена (57 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: лаваш и ручное нанесение мяса (78 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: 3 цикла меню → 3D-сцена → меню через нажатия мыши
+PASS: начало смены, пауза, физика, границы и возврат в меню
+PASS: кнопка «Выйти» завершила приложение
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: планировка кухни и ракурсы (280 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: маршрутизация мыши и приоритет UI (79 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: время и состояния смены (57 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: данные продуктов и баланс (175 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+PASS: остатки и финансовый журнал (137 проверок)
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+VALID: модель запасов и финансового журнала проверена
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+VALID: каталог загружен, ошибок данных нет

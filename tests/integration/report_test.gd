@@ -5,6 +5,7 @@ func run() -> void:
 	expect(good_service.money == ReportModel.RULES.lines.money_low and good_service.service == ReportModel.RULES.lines.service_high, "Реакции объединены в общую оценку")
 	expect(good_money.money == ReportModel.RULES.lines.money_high and good_money.service == ReportModel.RULES.lines.service_low, "Прибыль заменила обслуживание")
 	expect(ReportModel.reactions({"profit": 0.0, "service_rating": null}).service.contains("Недостаточно"), "Пустая смена получила оценку/деление на ноль")
+	expect(not ReportModel.reactions({"profit":0.0,"service_rating":null}).money.contains("в плюсе"), "Нулевой итог назван положительной прибылью")
 	change_scene_to_file("res://game/shift/shift.tscn")
 	await process_frame
 	await process_frame
