@@ -10,6 +10,10 @@ var _results: Dictionary[StringName, Dictionary] = {}
 var _categories: Dictionary[StringName, StringName] = {}
 var _names: Dictionary[StringName, String] = {}
 var _elapsed: float = 0.0
+const FOLD_EDGES: Array[StringName] = [&"left", &"right", &"bottom", &"roll"]
+var elapsed: float:
+	get:
+		return _elapsed
 
 
 func _init(orders: OrderService, preparation: PreparationService, economy: EconomyService, catalog: GameDataCatalog) -> void:
@@ -41,14 +45,31 @@ func ingredient_name(id: StringName) -> String:
 	return _names.get(id, String(id))
 
 
-func fold(order_id: StringName) -> bool:
+func fold_edge(order_id: StringName, edge: StringName) -> bool:
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
-	if model.readiness != DishModel.Readiness.ASSEMBLING:
-		return _reject("Блюдо уже свёрнуто")
-	model.untidy_fold = model.geometry().untidy
-	model.readiness = DishModel.Readiness.FOLDED
+	if model.readiness != DishModel.Readiness.ASSEMBLING or model.fold_remaining > 0.0 or model.fold_step >= FOLD_EDGES.size():
+		return _reject("Дождитесь окончания сгиба")
+	if edge != FOLD_EDGES[model.fold_step]:
+		return _reject("Сначала %s край" % {&"left": "левый", &"right": "правый", &"bottom": "нижний", &"roll": "заключительный"}[FOLD_EDGES[model.fold_step]])
+	model.fold_remaining = DishModel.GEOMETRY.fold_seconds
+	last_error = ""
+	return true
+
+
+func unfold(order_id: StringName) -> bool:
+	var model: DishModel = _active_dish(order_id)
+	if model == null:
+		return false
+	if model.heat_seconds > 0.0 or model.location_id not in [&"board_1", &"board_2"] or model.fold_remaining > 0.0:
+		return _reject("Разворачивать можно на доске до начала нагрева")
+	if model.readiness != DishModel.Readiness.FOLDED and model.fold_step == 0:
+		return _reject("Блюдо ещё не сворачивали")
+	model.fold_step = 0
+	model.fold_remaining = 0.0
+	model.readiness = DishModel.Readiness.ASSEMBLING
+	model.untidy_fold = false
 	last_error = ""
 	return true
 
@@ -97,6 +118,21 @@ func advance(delta: float, elapsed: float) -> void:
 		return
 	var step: float = minf(delta, elapsed - _elapsed)
 	_elapsed = elapsed
+	# На доске сгиб анимируется тем же временем симуляции, что и гриль.
+	for board: StringName in [&"board_1", &"board_2"]:
+		var draft: DishModel = _preparation._dish(board)
+		if draft == null or draft.fold_remaining <= 0.0:
+			continue
+		if _orders.snapshot(draft.order_id).state != "active":
+			draft.fold_remaining = 0.0
+			continue
+		draft.fold_remaining = maxf(0.0, draft.fold_remaining - step)
+		if draft.fold_remaining <= 1e-9:
+			draft.fold_remaining = 0.0
+			draft.fold_step += 1
+			if draft.fold_step == FOLD_EDGES.size():
+				draft.untidy_fold = draft.geometry().untidy
+				draft.readiness = DishModel.Readiness.FOLDED
 	for model: DishModel in _dishes.values():
 		if model.location_id == &"grill_1" and model.readiness != DishModel.Readiness.BURNT:
 			model.heat_seconds += step
@@ -120,6 +156,7 @@ func serve(order_id: StringName) -> bool:
 		sample.expected[line.id] = line.amount
 	sample.actual = model.actual_amounts()
 	sample.untidy_fold = model.untidy_fold
+	sample.falls = model.falls
 	for line: Dictionary in order.lines:
 		if _categories[line.id] == &"sauce":
 			sample.sauce_uniformity = model.sauce_coverage(line.id)

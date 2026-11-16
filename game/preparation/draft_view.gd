@@ -5,6 +5,7 @@ var _sheet: MeshInstance3D
 var _portions: MultiMeshInstance3D
 var _sheet_material := StandardMaterial3D.new()
 var _rolled: MeshInstance3D
+var _flaps: Array[Node3D] = []
 var _number: Label3D
 var _layers: Dictionary[StringName, MultiMeshInstance3D] = {}
 const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
@@ -51,6 +52,18 @@ func _init() -> void:
 	_number.font_size = 32
 	_number.position.y = 0.36
 	add_child(_number)
+	for index: int in range(3):
+		var hinge := Node3D.new()
+		hinge.position = Vector3(-0.62 if index == 0 else 0.62 if index == 1 else 0.0, 0.012, 0.37 if index == 2 else 0.0)
+		var flap := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.30, 0.012, 0.74) if index < 2 else Vector3(0.64, 0.012, 0.25)
+		flap.mesh = mesh
+		flap.material_override = _sheet_material
+		flap.position = Vector3(0.15 if index == 0 else -0.15 if index == 1 else 0.0, 0.0, -0.125 if index == 2 else 0.0)
+		hinge.add_child(flap)
+		add_child(hinge)
+		_flaps.append(hinge)
 	visible = false
 
 
@@ -60,9 +73,15 @@ func sync(state: Dictionary) -> void:
 		return
 	_sheet_material.albedo_color = Color(0.70, 0.55, 0.32) if state.lavash_id == &"plain_lavash" else Color(0.75, 0.46, 0.10)
 	var rolled: bool = state.readiness != DishModel.Readiness.ASSEMBLING
+	var progress: float = 1.0 - state.fold_remaining / DishModel.GEOMETRY.fold_seconds if state.fold_remaining > 0.0 else 0.0
+	for index: int in range(_flaps.size()):
+		var fraction: float = 1.0 if state.fold_step > index else progress if state.fold_step == index else 0.0
+		_flaps[index].visible = not rolled and fraction > 0.0
+		_flaps[index].rotation = Vector3(fraction * PI * 0.85 if index == 2 else 0.0, 0.0, fraction * PI * 0.85 * (1.0 if index == 0 else -1.0) if index < 2 else 0.0)
 	_sheet.visible = not rolled
 	_portions.visible = not rolled
-	_rolled.visible = rolled
+	_rolled.visible = rolled or (state.fold_step == 3 and state.fold_remaining > 0.0)
+	_rolled.scale = Vector3(1.0, 1.0 if rolled else maxf(0.1, progress), 1.15 if state.untidy_fold else 1.0)
 	_number.visible = rolled
 	_number.text = "№%s" % state.order_id
 	if state.readiness == DishModel.Readiness.COOKED:

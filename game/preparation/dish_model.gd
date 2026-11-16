@@ -23,6 +23,9 @@ var seconds_after_ready: float = 0.0
 var seconds_since_removed: float = 0.0
 var reached_target: bool = false
 var untidy_fold: bool = false
+var fold_step: int = 0
+var fold_remaining: float = 0.0
+var falls: int = 0
 var waste_amount: float = 0.0
 
 
@@ -151,4 +154,5 @@ func snapshot() -> Dictionary:
 		"seconds_after_ready": seconds_after_ready, "seconds_since_removed": seconds_since_removed,
 		"actual": actual_amounts(), "layers": _layer_snapshots(), "categories": categories.duplicate(),
 		"sauce_coverage": _coverage_snapshots(), "waste_by_ingredient": waste_by_ingredient.duplicate(),
+		"fold_step": fold_step, "fold_remaining": fold_remaining, "falls": falls,
 		"geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount}

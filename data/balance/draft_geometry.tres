@@ -12,3 +12,4 @@ height_per_unit = 0.004
 max_height = 0.16
 spatula_units_per_second = 60.0
 sauce_visible_minimum = 0.05
+fold_seconds = 0.45

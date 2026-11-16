@@ -12,3 +12,6 @@ extends Resource
 
 # Минимум в ячейке для видимого следа соуса, game_units (provisional).
 @export var sauce_visible_minimum: float = 0.05
+
+# Длительность одного сгиба, seconds (provisional).
+@export var fold_seconds: float = 0.45

@@ -9,6 +9,7 @@ var inventory: InventoryService
 var economy: EconomyService
 var orders: OrderService
 var receipt: OrderReceipt
+var folding: FoldingController
 var preparation: PreparationController
 var fulfillment: OrderFulfillmentService
 var fulfillment_panel: FirstOrderPanel
@@ -83,6 +84,10 @@ func _ready() -> void:
 	fulfillment_panel.configure(self)
 	fulfillment_panel.modal_changed.connect(_sync_interaction_state)
 	session.simulation_advanced.connect(_on_fulfillment_advanced)
+	folding = FoldingController.new()
+	folding.name = "Folding"
+	add_child(folding)
+	folding.configure(self)
 
 
 func _process(delta: float) -> void:
@@ -217,6 +222,7 @@ func _refresh_view_caption() -> void:
 		InteractionController.ToolMode.LAVASH: "Лаваш",
 		InteractionController.ToolMode.SPATULA: "Лопатка",
 		InteractionController.ToolMode.CARRY: "Перенос",
+		InteractionController.ToolMode.FOLD: "Сворачивание",
 	}
 	var ingredient: IngredientDefinition = interaction.selected_ingredient()
 	var tool_name: String = ingredient.display_name if ingredient != null else names[interaction.tool_mode]
