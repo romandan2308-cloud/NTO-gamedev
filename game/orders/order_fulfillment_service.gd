@@ -1,6 +1,20 @@
 class_name OrderFulfillmentService
 extends RefCounted
 
+signal grill_ready(order_id: StringName)
+
+var _grill_modes: Dictionary[StringName, StringName] = {&"grill_1": &"normal", &"grill_2": &"crispy"}
+
+func grill_mode(slot: StringName) -> StringName:
+	return _grill_modes.get(slot, &"")
+
+func set_grill_mode(slot: StringName, mode: StringName) -> bool:
+	if not _grill_modes.has(slot) or mode not in [&"normal", &"crispy"] or _occupied(slot):
+		return _reject("Режим можно менять только на пустом гриле")
+	_grill_modes[slot] = mode
+	last_error = ""
+	return true
+
 var last_error: String = ""
 var _orders: OrderService
 var _preparation: PreparationService
@@ -200,12 +214,21 @@ func advance(delta: float, elapsed: float) -> void:
 				draft.untidy_fold = draft.geometry().untidy
 				draft.readiness = DishModel.Readiness.FOLDED
 	for model: DishModel in _all_models():
-		if model.location_id in [&"grill_1", &"grill_2"] and model.readiness != DishModel.Readiness.BURNT:
+		if model.location_id in [&"grill_1", &"grill_2"]:
+			if model.readiness == DishModel.Readiness.BURNT:
+				continue
+			var rate: float = 1.0 if grill_mode(model.location_id) == &"normal" else 4.0 / 3.0
+			var before: float = model.heat
+			model.heat += step * rate
 			model.heat_seconds += step
-			if model.heat_seconds >= model.required_heat_seconds:
+			if model.heat >= model.heat_target - 1e-9:
+				var extra: float = step if model.reached_target else maxf(0.0, step - (model.heat_target - before) / rate)
+				var first: bool = not model.reached_target
 				model.reached_target = true
-				model.seconds_after_ready = model.heat_seconds - model.required_heat_seconds
+				model.seconds_after_ready += extra
 				model.readiness = DishModel.Readiness.BURNT if model.seconds_after_ready >= SatisfactionModel.DEFAULT_RULES.burn_window.value else DishModel.Readiness.COOKED
+				if first:
+					grill_ready.emit(model.order_id)
 		elif model.reached_target:
 			model.seconds_since_removed += step
 
@@ -227,7 +250,7 @@ func serve(order_id: StringName) -> bool:
 		if _categories[line.id] == &"sauce":
 			sample.sauce_uniformity = model.sauce_coverage(line.id)
 	sample.categories = _categories.duplicate()
-	sample.heat_ratio = model.heat_seconds / model.required_heat_seconds
+	sample.heat_ratio = model.heat / model.heat_target
 	sample.seconds_after_ready = model.seconds_after_ready
 	sample.seconds_since_removed = model.seconds_since_removed
 	sample.waited_seconds = _elapsed
