@@ -5,6 +5,7 @@ extends RefCounted
 # не меняет принятый заказ. Привязка одной заготовки — provisional (T08).
 var _orders: Dictionary[StringName, Dictionary] = {}
 var _boards: Dictionary[StringName, StringName] = {}
+var _dish_orders: Dictionary[StringName, bool] = {}
 var last_error: String = ""
 
 
@@ -68,6 +69,8 @@ func bind_board(order_id: StringName, board_id: StringName) -> bool:
 	if order.board_id == board_id:
 		last_error = ""
 		return true
+	if has_dish(order_id):
+		return _reject("У заказа уже есть блюдо: перенесите его на доску")
 	if not StringName(order.board_id).is_empty() or _boards.has(board_id):
 		return _reject("Одна заготовка на заказ; доска должна быть свободна")
 	order.board_id = board_id
@@ -107,11 +110,44 @@ func complete(order_id: StringName, rating: float) -> bool:
 	_boards.erase(order.board_id)
 	order.board_id = &""
 	order.state = "served"
+	_dish_orders.erase(order_id)
 	order.rating = rating
 	last_error = ""
 	return true
 
 
+func has_dish(order_id: StringName) -> bool:
+	return _dish_orders.has(order_id)
+
+
+func _set_dish(order_id: StringName, present: bool) -> void:
+	if present:
+		_dish_orders[order_id] = true
+	else:
+		_dish_orders.erase(order_id)
+
+
 func _reject(message: String) -> bool:
 	last_error = message
 	return false
+
+
+# Только протокол физического местоположения существующего блюда.
+func _release_board(order_id: StringName) -> void:
+	if not _orders.has(order_id):
+		return
+	var board: StringName = _orders[order_id].board_id
+	if _boards.get(board, &"") == order_id:
+		_boards.erase(board)
+	_orders[order_id].board_id = &""
+
+
+func _relocate_board(order_id: StringName, board_id: StringName) -> bool:
+	if not _orders.has(order_id) or _orders[order_id].state == "served" or board_id not in [&"board_1", &"board_2"]:
+		return _reject("Недопустимая привязка переносимого блюда")
+	if _boards.has(board_id) and _boards[board_id] != order_id:
+		return _reject("Доска занята")
+	_release_board(order_id)
+	_boards[board_id] = order_id
+	_orders[order_id].board_id = board_id
+	return true

@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/carry_test.gd
+grep -Eq '^PASS: захват, перенос и занятость мест \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/folding_test.gd
 grep -Eq '^PASS: последовательность сгибов и исправление \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/ingredients_and_sauce_test.gd

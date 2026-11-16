@@ -26,9 +26,11 @@ func _initialize() -> void:
 			quit(1)
 			return
 		flow.advance(DishModel.GEOMETRY.fold_seconds, flow.elapsed + DishModel.GEOMETRY.fold_seconds)
-	flow.move_to_grill(&"1")
+	flow.pickup(&"1")
+	flow.drop(&"grill_1")
 	flow.advance(20.0, flow.elapsed + 20.0)
-	flow.move_to_delivery(&"1")
+	flow.pickup(&"1")
+	flow.drop(&"delivery_1")
 	if not flow.serve(&"1"):
 		push_error(flow.last_error)
 		quit(1)

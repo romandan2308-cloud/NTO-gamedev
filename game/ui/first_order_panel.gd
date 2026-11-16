@@ -37,14 +37,12 @@ func configure(shift: ShiftController) -> void:
 	content.add_theme_constant_override("separation", 12)
 	center.add_child(content)
 	_label(content, "Блюдо №1 · первый заказ", 26)
-	_label(content, "Сверните края лаваша: левый, правый, нижний, скручивание.\nРазворачивать можно на доске до нагрева.", 17)
+	_label(content, "Сгибы: левый, правый, нижний, скручивание.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
 	_status = _label(content, "", 20)
 	var first_row := HBoxContainer.new()
 	content.add_child(first_row)
 	_add_action(first_row, &"Fold", "Свернуть на доске")
 	_add_action(first_row, &"Unfold", "Развернуть")
-	_add_action(first_row, &"Grill", "Временно: на гриль")
-	_add_action(first_row, &"Delivery", "Временно: на выдачу")
 	var second_row := HBoxContainer.new()
 	content.add_child(second_row)
 	_add_action(second_row, &"Serve", "Выдать заказ №1")
@@ -101,7 +99,7 @@ func refresh() -> void:
 	var text: String = "Привяжите заказ через чек и соберите блюдо."
 	if not dish.is_empty():
 		var states: Dictionary = {DishModel.Readiness.ASSEMBLING: "Сборка", DishModel.Readiness.FOLDED: "Свёрнуто", DishModel.Readiness.COOKED: "Готово", DishModel.Readiness.BURNT: "Подгорело"}
-		var locations: Dictionary = {&"board_1": "Доска 1", &"board_2": "Доска 2", &"grill_1": "Гриль 1", &"delivery_1": "Выдача 1"}
+		var locations: Dictionary = {&"board_1": "Доска 1", &"board_2": "Доска 2", &"grill_1": "Гриль 1", &"grill_2": "Гриль 2", &"delivery_1": "Выдача 1", &"delivery_2": "Выдача 2", &"held": "В руках"}
 		text = "%s · %s · нагрев %.1f / %.0f с" % [locations[dish.location_id], states[dish.readiness], dish.heat_seconds, dish.required_heat_seconds]
 	if order.state == "cancelled":
 		text = "Заказ отменён · оценка 0 · без оплаты"
@@ -109,11 +107,9 @@ func refresh() -> void:
 		text = "Заказ выдан · оценка %d / 100 · оплата %.0f" % [order.rating, order.price]
 	_status.text = text + "\nВыручка %.2f · расходы %.2f · прибыль %.2f" % [_shift.economy.revenue, _shift.economy.expenses, _shift.economy.profit]
 	var can_act: bool = _can_act() and order.state == "active" and not dish.is_empty()
-	_buttons[&"Fold"].disabled = not can_act or dish.readiness != DishModel.Readiness.ASSEMBLING
+	_buttons[&"Fold"].disabled = not can_act or dish.location_id not in [&"board_1", &"board_2"] or dish.readiness != DishModel.Readiness.ASSEMBLING
 	_buttons[&"Unfold"].disabled = not can_act or dish.heat_seconds > 0.0 or dish.fold_remaining > 0.0 or (dish.fold_step == 0 and dish.readiness != DishModel.Readiness.FOLDED) or dish.location_id not in [&"board_1", &"board_2"]
-	_buttons[&"Grill"].disabled = not can_act or dish.readiness != DishModel.Readiness.FOLDED or dish.location_id == &"grill_1"
-	_buttons[&"Delivery"].disabled = not can_act or dish.location_id != &"grill_1" or dish.readiness == DishModel.Readiness.BURNT
-	_buttons[&"Serve"].disabled = not can_act or dish.location_id != &"delivery_1"
+	_buttons[&"Serve"].disabled = not can_act or dish.location_id not in [&"delivery_1", &"delivery_2"]
 	_buttons[&"Discard"].disabled = not _can_act() or dish.is_empty()
 	_feedback.text = ""
 	if not feedback.is_empty():
@@ -139,8 +135,6 @@ func _action(id: StringName) -> void:
 			_shift.folding.refresh()
 			return
 		&"Unfold": applied = _shift.fulfillment.unfold(&"1")
-		&"Grill": applied = _shift.fulfillment.move_to_grill(&"1")
-		&"Delivery": applied = _shift.fulfillment.move_to_delivery(&"1")
 		&"Serve": applied = _shift.fulfillment.serve(&"1")
 		&"Discard": applied = _shift.fulfillment.discard(&"1")
 	_message.text = "Действие выполнено." if applied else _shift.fulfillment.last_error

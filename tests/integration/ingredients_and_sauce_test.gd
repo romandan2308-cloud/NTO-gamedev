@@ -65,9 +65,9 @@ func _test_sauce_and_full_order() -> void:
 	_near(moving.economy.expenses, 55.0, "Полный состав должен реально стоить 55")
 	var flow := OrderFulfillmentService.new(moving.orders, moving.model, moving.economy, _catalog)
 	Folding.complete(flow, &"1")
-	flow.move_to_grill(&"1")
+	Carrying.move(flow, &"1", &"grill_1")
 	flow.advance(20.0, flow.elapsed + 20.0)
-	flow.move_to_delivery(&"1")
+	Carrying.move(flow, &"1", &"delivery_1")
 	_expect(flow.serve(&"1") and flow.result(&"1").score == 100, "Реальное покрытие/состав не дошли до оценки")
 	_near(moving.economy.profit, 137.0, "Прибыль полного заказа")
 
