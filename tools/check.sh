@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/dirt_test.gd
+grep -Eq '^PASS: загрязнение и общая блокировка' "$check_log"
 run_godot_check --headless --path . --script tests/integration/grill_test.gd
 grep -Eq '^PASS: два гриля и накопленный нагрев' "$check_log"
 run_godot_check --headless --path . --script tests/integration/thermal_test.gd

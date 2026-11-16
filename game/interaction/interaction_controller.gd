@@ -135,7 +135,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pointer_available = true
 		_pressed_target = weakref(target)
 		select_station(target)
-		view_requested.emit(target.view_id)
+		if target.station_id != &"work_surface":
+			view_requested.emit(target.view_id)
 		world_pressed.emit(target, hit["position"])
 	elif _world_gesture:
 		var target := _pressed_target.get_ref() as KitchenFocusArea if _pressed_target != null else null
