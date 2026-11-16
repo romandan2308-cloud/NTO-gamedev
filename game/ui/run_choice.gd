@@ -19,6 +19,7 @@ func _ready() -> void:
 		button.custom_minimum_size.y = 56
 		box.add_child(button)
 		button.pressed.connect(func() -> void:
+			if entry[0] == "Tutorial": TutorialController.checkpoint = 1
 			get_tree().paused = false
 			get_tree().change_scene_to_file(entry[2]))
 	var cancel := Button.new()

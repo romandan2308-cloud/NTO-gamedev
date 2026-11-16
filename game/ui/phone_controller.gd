@@ -70,7 +70,7 @@ func refresh() -> void:
 	var visible: bool = _shift.preparation._can_work()
 	_button.visible = visible
 	_button.text = "Телефон · звонок" if model.state == &"ringing" else "Телефон · запись"
-	_banner.visible = visible and (model.state == &"talking" or _record)
+	_banner.visible = not _shift.tutorial_mode and visible and (model.state == &"talking" or _record)
 	_label.text = PhoneService.RULES.supplier_line if model.state in [&"talking", &"complete"] else model.delivery_status
 
 func _exit_tree() -> void:

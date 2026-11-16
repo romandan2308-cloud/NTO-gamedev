@@ -10,6 +10,7 @@ var _step: int = 0
 var _spatula_source := Vector2(-1, -1)
 var _remove_mode: bool = false
 var _hud: PanelContainer
+var _progress: ProgressBar
 var _readout: Label
 var _message: String = "Начните смену и привяжите заказ через чек."
 
@@ -36,6 +37,11 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	var tools := VBoxContainer.new()
 	tools.name = "Tools"
 	tools.add_child(_readout)
+	_progress = ProgressBar.new()
+	_progress.name = "PortionProgress"
+	_progress.custom_minimum_size.y = 18
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools.add_child(_progress)
 	var spatula := Button.new()
 	spatula.name = "Spatula"
 	spatula.text = "Лопатка"
@@ -79,6 +85,8 @@ func refresh() -> void:
 	_hud.visible = _shift.get_node("World/CameraRig").current_view in [&"preparation", &"cleaning"] and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
+	_progress.visible = _shift.tutorial_mode and model.can_apply(_shift.interaction.selected_ingredient_id)
+	_progress.value = 0.0
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
 	var hint: String = _message
 	for id: StringName in _boards:
@@ -88,6 +96,7 @@ func refresh() -> void:
 			if model.can_apply(selected):
 				var source: Dictionary = model.source(selected)
 				var target: float = source.base_amount * _shift.orders.snapshot(state.order_id).size_multiplier
+				_progress.value = 100.0 * state.actual.get(selected, 0.0) / target
 				lines.append("№%s · %s %.1f / %.0f ед." % [state.order_id, source.name, state.actual.get(selected, 0.0), target])
 			else:
 				lines.append("№%s · начинка %.1f ед." % [state.order_id, _solid_amount(state)])

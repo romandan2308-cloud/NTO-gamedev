@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/tutorial_part1_test.gd
+grep -Eq '^PASS: обучение кухня и уборка' "$check_log"
 run_godot_check --headless --path . --script tests/integration/restart_test.gd
 grep -Eq '^PASS: повтор смены и настройки' "$check_log"
 run_godot_check --headless --path . --script tests/integration/report_test.gd
