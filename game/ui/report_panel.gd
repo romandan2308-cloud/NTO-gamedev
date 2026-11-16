@@ -42,6 +42,17 @@ func configure(shift: ShiftController) -> void:
 	details.size = Vector2(250, 50)
 	add_child(details)
 	details.pressed.connect(func() -> void: _details.visible = not _details.visible)
+	var replay := Button.new()
+	replay.name = "ReplayButton"
+	replay.text = "Ещё смена"
+	replay.position = Vector2(580, 620)
+	replay.size = Vector2(250, 50)
+	add_child(replay)
+	replay.pressed.connect(func() -> void:
+		if has_node("RunChoice"): return
+		var choice := RunChoice.new()
+		choice.name = "RunChoice"
+		add_child(choice))
 	hide()
 
 func show_result() -> void:

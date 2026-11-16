@@ -1,0 +1,28 @@
+class_name RunChoice
+extends PanelContainer
+
+func _ready() -> void:
+	position = Vector2(380, 210)
+	custom_minimum_size = Vector2(520, 260)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 20)
+	add_child(box)
+	var title := Label.new()
+	title.text = "Новая смена"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	box.add_child(title)
+	for entry: Array in [["Tutorial", "С обучением", "res://game/tutorial/tutorial.tscn"], ["Direct", "Сразу смена", "res://game/shift/shift.tscn"]]:
+		var button := Button.new()
+		button.name = entry[0]
+		button.text = entry[1]
+		button.custom_minimum_size.y = 56
+		box.add_child(button)
+		button.pressed.connect(func() -> void:
+			get_tree().paused = false
+			get_tree().change_scene_to_file(entry[2]))
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = "Назад"
+	box.add_child(cancel)
+	cancel.pressed.connect(queue_free)
