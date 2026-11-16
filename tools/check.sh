@@ -32,6 +32,8 @@ grep -Fxq 'PASS: кнопка «Выйти» завершила приложен
 grep -Fxq 'PASS: начало смены, пауза, физика, границы и возврат в меню' "$check_log"
 run_godot_check --headless --path . --script tests/integration/kitchen_views_test.gd
 grep -Eq '^PASS: планировка кухни и ракурсы \([1-9][0-9]* проверок\)$' "$check_log"
+run_godot_check --headless --path . --script tests/integration/input_priority_test.gd
+grep -Eq '^PASS: маршрутизация мыши и приоритет UI \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/unit/shift_session_test.gd
 grep -Eq '^PASS: время и состояния смены \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/unit/game_data_test.gd

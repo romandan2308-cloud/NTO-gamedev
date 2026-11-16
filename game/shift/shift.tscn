@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game/shift/shift.gd" id="1_script"]
 
 [ext_resource type="PackedScene" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
 [ext_resource type="PackedScene" path="res://game/interaction/kitchen_camera_rig.tscn" id="3_camera"]
+[ext_resource type="Script" path="res://game/interaction/interaction_controller.gd" id="4_input"]
 
 [sub_resource type="Environment" id="Environment_kitchen"]
 background_mode = 1
@@ -37,6 +38,9 @@ corner_radius_bottom_right = 8
 
 [node name="Shift" type="Node3D"]
 script = ExtResource("1_script")
+
+[node name="Interaction" type="Node" parent="."]
+script = ExtResource("4_input")
 
 [node name="World" type="Node3D" parent="."]
 
@@ -78,7 +82,7 @@ theme_override_constants/margin_bottom = 16
 
 [node name="Controls" type="HFlowContainer" parent="Overlay/Margin"]
 layout_mode = 2
-theme_override_constants/h_separation = 20
+theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
 
 [node name="Title" type="Label" parent="Overlay/Margin/Controls"]
@@ -106,16 +110,28 @@ text = "Начать смену"
 
 [node name="PauseButton" type="Button" parent="Overlay/Margin/Controls"]
 visible = false
-custom_minimum_size = Vector2(145, 42)
+custom_minimum_size = Vector2(100, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Пауза"
 
 [node name="BackButton" type="Button" parent="Overlay/Margin/Controls"]
-custom_minimum_size = Vector2(145, 42)
+custom_minimum_size = Vector2(100, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "В меню"
+
+[node name="InspectButton" type="Button" parent="Overlay/Margin/Controls"]
+custom_minimum_size = Vector2(105, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Осмотр"
+
+[node name="HelpButton" type="Button" parent="Overlay/Margin/Controls"]
+custom_minimum_size = Vector2(105, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Помощь"
 
 [node name="Navigation" type="Control" parent="Overlay"]
 anchors_preset = 12
@@ -212,6 +228,60 @@ theme_override_font_sizes/font_size = 18
 toggle_mode = true
 text = "Уборка"
 
+[node name="HelpScreen" type="Control" parent="Overlay"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="Overlay/HelpScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.035, 0.05, 0.7)
+
+[node name="Center" type="CenterContainer" parent="Overlay/HelpScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Overlay/HelpScreen/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_hud")
+
+[node name="Buttons" type="VBoxContainer" parent="Overlay/HelpScreen/Center/Panel"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+text = "Управление"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Нажмите на рабочую зону, чтобы приблизить её.\n\nКонтейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.\n\n«Осмотр» сбрасывает выбор. Нижние кнопки меняют ракурс.\n\nОкно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="Overlay/HelpScreen/Center/Panel/Buttons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Закрыть"
+
 [node name="PauseScreen" type="Control" parent="Overlay"]
 visible = false
 layout_mode = 3
@@ -265,5 +335,9 @@ text = "В меню"
 [connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/InspectButton" to="." method="_on_inspect_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/HelpButton" to="." method="_on_help_pressed"]
+[connection signal="visibility_changed" from="Overlay/HelpScreen" to="." method="_sync_interaction_state"]
+[connection signal="pressed" from="Overlay/HelpScreen/Center/Panel/Buttons/CloseButton" to="." method="_on_help_closed"]
 [connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/ResumeButton" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/MenuButton" to="." method="_on_back_pressed"]

@@ -8,6 +8,8 @@
 
 Добавлены типизированные данные 12 продуктов, трёх размеров и предложенного баланса с проверкой при загрузке. Кухня пока является blockout: заказы, обучение, приготовление и полный отчёт ещё не реализованы. Художественные модели и материалы добавляются позже; текущие формы созданы средствами Godot. [Скриншоты и проверка T05](docs/test_reports/T05-kitchen-layout.md).
 
+Контейнер выбирает продукт и тип инструмента; выбор показан внизу, «Осмотр» его очищает. «Помощь» открывается поверх кухни и блокирует клики в мир, сохраняя выбранный продукт и ракурс при закрытии. Помощь не останавливает часы; для этого есть «Пауза». [Проверка UI и снимки T06](docs/test_reports/T06-input-priority.md). Нанесение и расход продуктов ещё не реализованы.
+
 Рабочая ветка текущего поручения — `Game_work`. В `main` изменения интегрируются через PR после проверки. Эта задача уже изолирована облачной средой: используйте существующий checkout, дополнительный worktree для обычной работы не нужен.
 
 ## Инструменты
@@ -57,6 +59,7 @@ GODOT_BIN=/path/to/godot bash tools/check.sh
 godot --headless --path . --editor --quit
 godot --headless --path . --script tests/integration/startup_smoke.gd
 godot --headless --path . --script tests/integration/kitchen_views_test.gd
+godot --headless --path . --script tests/integration/input_priority_test.gd
 godot --headless --path . --script tests/unit/shift_session_test.gd
 godot --headless --path . --script tests/unit/game_data_test.gd
 godot --headless --path . --script tools/show_game_data.gd
