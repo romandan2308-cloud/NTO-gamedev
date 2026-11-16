@@ -11,7 +11,7 @@ func _initialize() -> void:
 func _run() -> void:
 	create_timer(15.0).timeout.connect(_on_timeout)
 	if change_scene_to_file("res://game/shift/shift.tscn") != OK:
-		quit(1)
+		await AudioTestCleanup.finish(self,1)
 		return
 	await process_frame
 	await process_frame
@@ -78,7 +78,7 @@ func _run() -> void:
 	_expect(rig.current_view == &"overview", "Нет возврата к общему виду после паузы")
 	if _failures == 0:
 		print("PASS: планировка кухни и ракурсы (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _click(button: Button) -> void:
@@ -107,7 +107,7 @@ func _send_click(position: Vector2) -> void:
 
 func _on_timeout() -> void:
 	push_error("Проверка кухни не завершилась за 15 секунд")
-	quit(1)
+	await AudioTestCleanup.finish(self,1)
 
 
 func _expect(condition: bool, message: String) -> void:

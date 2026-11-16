@@ -38,7 +38,7 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		expect(root.get_texture().get_image().save_png("res://docs/test_reports/t26/courier.png") == OK, "Кадр не записан")
 	if failures == 0: print("PASS: постоянные гости (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 
 func score(catalog: GameDataCatalog, type: StringName, meat: StringName, heat_seconds: float = 20.0) -> int:
 	var orders := OrderService.new()

@@ -24,4 +24,4 @@ func run() -> void:
 	await click(shift.report.get_node("MenuButton"))
 	expect(not paused and current_scene.scene_file_path == "res://game/ui/main_menu.tscn", "Отчёт не возвращает в меню")
 	if failures == 0: print("PASS: отчёт и независимые оценки (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

@@ -11,12 +11,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	create_timer(20.0).timeout.connect(func() -> void: quit(1))
+	create_timer(20.0).timeout.connect(func() -> void: await AudioTestCleanup.finish(self,1))
 	_test_model()
 	await _test_ui()
 	if _failures == 0:
 		print("PASS: заказ, чек и отмена (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_model() -> void:

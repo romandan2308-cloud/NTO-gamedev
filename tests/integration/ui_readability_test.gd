@@ -38,7 +38,7 @@ func run() -> void:
 	expect(shift.report.visible and fits(shift.report.get_node("MenuButton")) and fits(shift.report.get_node("ReplayButton")), "Действия отчёта обрезаны")
 	await capture("report")
 	if failures == 0: print("PASS: читаемость интерфейса (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 
 func fits(control: Control) -> bool:
 	return Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(control.get_global_rect())

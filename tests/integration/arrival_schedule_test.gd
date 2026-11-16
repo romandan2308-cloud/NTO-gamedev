@@ -47,4 +47,4 @@ func run() -> void:
 		if event.kind == "closed": close_count += 1
 	expect(close_count == 1, "Закрытие не идемпотентно")
 	if failures == 0: print("PASS: расписание и закрытие приёма (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

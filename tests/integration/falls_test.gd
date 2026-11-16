@@ -4,13 +4,13 @@ extends "res://tests/integration/carry_test.gd"
 func _run() -> void:
 	create_timer(25.0).timeout.connect(func() -> void:
 		push_error("Проверка падений не завершилась")
-		quit(1))
+		await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_fall_events()
 	await _test_physics_and_pickup()
 	if _failures == 0:
 		print("PASS: падения, подбор и защита от потери (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_fall_events() -> void:

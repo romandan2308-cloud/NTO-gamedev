@@ -20,9 +20,9 @@ func _initialize() -> void:
 func _run() -> void:
 	create_timer(20.0).timeout.connect(func() -> void:
 		push_error("Проверка приоритета UI не завершилась за 20 секунд")
-		quit(1))
+		await AudioTestCleanup.finish(self,1))
 	if change_scene_to_file("res://game/shift/shift.tscn") != OK:
-		quit(1)
+		await AudioTestCleanup.finish(self,1)
 		return
 	await _settle()
 	_shift = current_scene as ShiftController
@@ -143,14 +143,14 @@ func _run() -> void:
 	_expect(not paused, "Выход оставил дерево на паузе")
 	_expect(root.physics_object_picking, "Выход не восстановил picking viewport")
 	if change_scene_to_file("res://game/shift/shift.tscn") != OK:
-		quit(1)
+		await AudioTestCleanup.finish(self,1)
 		return
 	await _settle()
 	var fresh := current_scene as ShiftController
 	_expect(fresh.interaction.selected_ingredient_id.is_empty() and not fresh.interaction.gesture_active, "Новая смена унаследовала инструмент или жест")
 	if _failures == 0:
 		print("PASS: маршрутизация мыши и приоритет UI (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _check_product_selection() -> void:

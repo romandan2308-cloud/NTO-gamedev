@@ -32,4 +32,4 @@ func run() -> void:
 	await process_frame
 	expect(shift.guests._departing.is_empty() and shift.guests.get_child_count() == 1, "Ушедшие персонажи накапливаются")
 	if failures == 0: print("PASS: персонажи и визуальные состояния (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

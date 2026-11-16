@@ -71,7 +71,7 @@ func _run() -> void:
 	check(not (shift.get_node("Overlay/GrillStatus") as Control).visible, "Полоски гриля видны в общем виде")
 	if _errors == 0:
 		print("PASS: два гриля и накопленный нагрев (%d проверок)" % _checks)
-	quit(0 if _errors == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _errors == 0 else 1)
 
 func check(value: bool, message: String) -> void:
 	_checks += 1

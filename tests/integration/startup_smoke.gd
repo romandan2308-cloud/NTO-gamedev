@@ -181,4 +181,4 @@ func _on_exit_not_closed() -> void:
 func _fail(message: String) -> void:
 	_failed = true
 	push_error(message)
-	quit(1)
+	await AudioTestCleanup.finish(self,1)

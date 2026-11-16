@@ -33,4 +33,4 @@ func run() -> void:
 	shift.phone._sound.stream = null
 	await process_frame
 	if failures == 0: print("PASS: телефон и задержка поставки (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

@@ -35,12 +35,12 @@ func run() -> void:
 	shift.grill._sound.stop()
 	shift.grill._sound.stream = null
 	print("VALID: кухня, сборка и корочка отрисованы")
-	quit()
+	await AudioTestCleanup.finish(self)
 
 func capture(shift: ShiftController, view: StringName, label: String) -> void:
 	shift.get_node("World/CameraRig").select_view(view)
 	if DisplayServer.get_name() == "headless": return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t34"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/" + ("t37" if "--atmosphere" in OS.get_cmdline_user_args() else "t34")))
 	await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://docs/test_reports/t34/%s.png" % label)
+	root.get_texture().get_image().save_png("res://docs/test_reports/%s/%s.png" % ["t37" if "--atmosphere" in OS.get_cmdline_user_args() else "t34",label])

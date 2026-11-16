@@ -33,10 +33,10 @@ func _initialize() -> void:
 func _run() -> void:
 	create_timer(20.0).timeout.connect(func() -> void:
 		push_error("Проверка нанесения не завершилась за 20 секунд")
-		quit(1))
+		await AudioTestCleanup.finish(self,1))
 	if "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() == "headless":
 		push_error("Для снимков нужен реальный рендерер")
-		quit(1)
+		await AudioTestCleanup.finish(self,1)
 		return
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_lavash_and_guards()
@@ -45,7 +45,7 @@ func _run() -> void:
 	await _test_ui()
 	if _failures == 0:
 		print("PASS: лаваш и ручное нанесение мяса (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_lavash_and_guards() -> void:

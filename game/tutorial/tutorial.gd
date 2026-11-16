@@ -28,6 +28,7 @@ var _feedback_seen: bool = false
 var _failed: bool = false
 var _exercise_amount: float = 0.0
 var _exercise_id: StringName
+var _explanation_voice: AudioStreamPlayer
 var _modal: ColorRect
 var _lesson: Label
 var _continue: Button
@@ -39,6 +40,10 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
+	_explanation_voice = AudioStreamPlayer.new()
+	_explanation_voice.process_mode = Node.PROCESS_MODE_ALWAYS
+	_explanation_voice.volume_db = -3.0
+	add_child(_explanation_voice)
 	_build_guide()
 	receipt.modal_changed.connect(func() -> void:
 		if step == 2:
@@ -159,11 +164,15 @@ func set_step(value: int) -> void:
 		_continue.text = "В меню"
 	else:
 		_lesson.text = "Владелец · %d/12 · %s\n\n%s\n\nОбъяснение: процессы приостановлены." % [step, TITLES[step], LESSONS[step]]
+		_explanation_voice.stream = load("res://assets/audio/lesson%02d.wav" % step)
+		_explanation_voice.play()
 		_continue.text = "Подготовиться к смене" if step == 12 else "Попробовать"
 		_prompt_label.text = "%d/12 · %s\n%s" % [step, TITLES[step], ["", "Общий вид → телефон.", "Открой и закрой чек №1.", "Привяжи №1 → доска 1 → обычный лаваш.", "Курица: 100 ед., не менее 6 клеток.", "Лопатка: убрать 20 ед. с левого края.", "Собери пятно → контейнер с вопросом.", "Огурец 30, базовый соус 20, покрытие 25%.", "Сгибы: лево → право → низ → рулон.", "Режим → захват → гриль 1.", "Сигнал → снять готовое блюдо.", "Поднос → касса → выдать → прочитать и закрыть отзыв.", "Запасы и меню. Чистая самостоятельная смена."][step]]
 
 func continue_lesson() -> void:
 	if not explaining: return
+	_explanation_voice.stop()
+	_explanation_voice.stream = null
 	if _failed:
 		restart_checkpoint()
 		return
@@ -223,3 +232,9 @@ func fail_lesson(message: String) -> void:
 	_modal.show()
 	_lesson.text = "Владелец · повтор шага %d\n\n%s" % [step, message]
 	_continue.text = "Восстановить шаг"
+
+func _exit_tree() -> void:
+	if is_instance_valid(_explanation_voice):
+		_explanation_voice.stop()
+		_explanation_voice.stream = null
+	super._exit_tree()

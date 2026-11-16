@@ -4,7 +4,7 @@ var kitchen: TutorialController
 func run() -> void:
 	await part1()
 	if failures == 0: print("PASS: обучение кухня и уборка (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 
 func part1() -> void:
 	TutorialController.checkpoint = 1

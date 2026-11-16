@@ -4,3 +4,4 @@
 script = ExtResource("1")
 status = "provisional"
 source = "docs/game_design.md#12-сценарий-самостоятельной-смены"
+dialogue_seconds = 8.0
