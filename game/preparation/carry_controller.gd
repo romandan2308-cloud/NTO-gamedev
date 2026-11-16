@@ -22,7 +22,7 @@ func _process(_delta: float) -> void:
 
 
 func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
-	if not _shift.preparation._can_work():
+	if not _shift.preparation._can_work() or target.station_id == &"phone":
 		return
 	var flow: OrderFulfillmentService = _shift.fulfillment
 	var target_slot: StringName = target.station_id
