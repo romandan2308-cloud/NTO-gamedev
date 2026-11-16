@@ -1,0 +1,18 @@
+{
+  "4.6.3": {
+    "status": "passed",
+    "assertions_with_count": 2323,
+    "pass_lines": 36,
+    "errors": [],
+    "warnings": []
+  },
+  "4.6.1": {
+    "status": "passed",
+    "assertions_with_count": 2323,
+    "pass_lines": 36,
+    "errors": [],
+    "warnings": [
+      "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+    ]
+  }
+}

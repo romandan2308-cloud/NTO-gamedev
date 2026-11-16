@@ -25,7 +25,20 @@ func run() -> void:
 	await capture("receipt")
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	expect(shift.receipt._text.text.is_empty() and shift.receipt.get_node("ReceiptButton").tooltip_text.is_empty(), "Состав остаётся после закрытия")
+	expect(shift.receipt.get_node("ReceiptButton/Patience").size.y <= 8.0,"Полоса терпения перекрывает кнопку блюда")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
+	shift.orders.bind_board(&"1",&"board_1")
+	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")
+	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
+		shift.fulfillment.fold_edge(&"1",edge)
+		shift.session.advance(DishModel.GEOMETRY.fold_seconds)
+	shift.fulfillment.pickup(&"1")
+	shift.fulfillment.drop(&"grill_1")
+	shift.session.advance(40.0)
+	shift.preparation.sync_views()
+	await click(shift.get_node("Overlay/Navigation/Buttons/grill"))
+	expect(fits(shift.grill._panel),"Подпись готового гриля вытесняет панель за экран")
+	await capture("grill")
 	await click(shift.get_node("Overlay/Margin/Controls/PauseButton"))
 	expect(paused and shift.get_node("Overlay/PauseScreen").visible, "Нет доступной паузы")
 	await capture("pause")
@@ -49,6 +62,6 @@ func settle() -> void:
 
 func capture(label: String) -> void:
 	if "--capture" not in OS.get_cmdline_user_args(): return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t36"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/" + ("t38" if "--regression" in OS.get_cmdline_user_args() else "t36")))
 	await RenderingServer.frame_post_draw
-	expect(root.get_texture().get_image().save_png("res://docs/test_reports/t36/%s_%s.png" % [label,_size_label]) == OK,"Кадр не сохранён")
+	expect(root.get_texture().get_image().save_png("res://docs/test_reports/%s/%s_%s.png" % ["t38" if "--regression" in OS.get_cmdline_user_args() else "t36",label,_size_label]) == OK,"Кадр не сохранён")

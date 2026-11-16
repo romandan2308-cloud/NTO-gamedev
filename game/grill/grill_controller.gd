@@ -21,6 +21,8 @@ func configure(shift: ShiftController) -> void:
 	shift.get_node("Overlay").add_child(_panel)
 	for index: int in range(2):
 		var label := Label.new()
+		label.custom_minimum_size.x = 318
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(label)
 		_labels.append(label)
 		var choice := OptionButton.new()
