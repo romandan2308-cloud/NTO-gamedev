@@ -42,7 +42,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	spatula.custom_minimum_size.y = 40
 	spatula.pressed.connect(func() -> void:
 		_shift.interaction.select_tool(InteractionController.ToolMode.SPATULA)
-		_message = "Зажмите кучку и ведите лопатку в другую точку."
+		_message = "Грязь: удерживайте ЛКМ над пятном, затем нажмите на мусор. Начинку в лаваше можно разровнять."
 		refresh())
 	tools.add_child(spatula)
 	var carry := Button.new()
@@ -55,7 +55,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	tools.add_child(carry)
 	var remove := CheckButton.new()
 	remove.name = "RemoveMode"
-	remove.text = "Лопаткой в отходы"
+	remove.text = "Начинку из лаваша в отходы"
 	remove.toggled.connect(func(enabled: bool) -> void:
 		_remove_mode = enabled
 		_shift.interaction.cancel_gesture()
@@ -119,6 +119,11 @@ func refresh() -> void:
 	lines.append("Запас: %s · расходы: %.2f" % ["∞" if stock.unlimited else "%.1f ед." % stock.remaining, _shift.economy.expenses])
 	if model.dirt.blocked:
 		hint = "Сначала уберите стол"
+		lines.append("Уборка: выберите лопатку и удерживайте ЛКМ над пятнами.")
+		if model.dirt.held_amount > 0.0:
+			lines.append("На лопатке: %.1f ед. → нажмите на мусор." % model.dirt.held_amount)
+		if not model.dirt.last_error.is_empty():
+			lines.append(model.dirt.last_error)
 	lines.append(hint)
 	_readout.text = "\n".join(lines)
 
@@ -126,6 +131,12 @@ func refresh() -> void:
 func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	_stop_painting()
 	if not _shift.fulfillment.held_order.is_empty():
+		return
+	if _can_work() and _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA and target.station_id == &"trash":
+		_message = "Остатки выброшены."
+		if not model.dirt.dump_to_trash():
+			_message = "Лопатка пуста."
+		refresh()
 		return
 	if target.station_id == &"work_surface":
 		target = _boards[&"board_1" if _position.x < 0.0 else &"board_2"]
@@ -155,9 +166,12 @@ func _advance(delta: float, _elapsed: float) -> void:
 	if _can_work() and not _painting_board.is_empty():
 		var hit: Dictionary = _shift.interaction.gesture_hit()
 		var area := hit.get("collider") as KitchenFocusArea
-		if area != null and (area.station_id == _painting_board or area.station_id == &"work_surface"):
+		var cleaning: bool = _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA and model.dirt.blocked
+		if area != null and (area.station_id == _painting_board or area.station_id == &"work_surface" or (cleaning and _boards.has(area.station_id))):
 			var uv: Vector2 = _surface_uv(_boards[_painting_board])
-			if Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
+			if cleaning:
+				model.dirt.collect(hit.position, DishModel.GEOMETRY.spatula_units_per_second * delta)
+			elif Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
 				_step += 1
 				var amount: float = 0.0
 				if _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
