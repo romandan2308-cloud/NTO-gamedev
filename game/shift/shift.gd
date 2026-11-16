@@ -5,6 +5,8 @@ const MAIN_MENU_PATH: String = "res://game/ui/main_menu.tscn"
 const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.tres")
 
 var session: ShiftSession
+var inventory: InventoryService
+var economy: EconomyService
 var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
 
@@ -36,6 +38,11 @@ func _ready() -> void:
 	var errors: PackedStringArray = TIMING.validation_errors()
 	var loaded: GameDataCatalog.LoadResult = GameDataCatalog.load_checked()
 	errors.append_array(loaded.errors)
+	if errors.is_empty():
+		economy = EconomyService.new()
+		var supplies: InventoryService.SetupResult = InventoryService.create(loaded.catalog, economy)
+		errors.append_array(supplies.errors)
+		inventory = supplies.inventory
 	if not errors.is_empty():
 		push_error("Некорректные параметры смены: %s" % "; ".join(errors))
 		_status_label.text = "Не удалось открыть смену"
