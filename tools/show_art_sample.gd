@@ -9,7 +9,7 @@ func run() -> void:
 	shift.get_node("World/ArtSample/SampleGuest").show()
 	if DisplayServer.get_name() == "headless":
 		print("VALID: художественный образец загружен; кадры требуют рендерера")
-		quit()
+		await AudioTestCleanup.finish(self)
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t33"))
 	for view: StringName in [&"overview", &"preparation"]:
@@ -17,7 +17,7 @@ func run() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		if root.get_texture().get_image().save_png("res://docs/test_reports/t33/%s.png" % view) != OK:
-			quit(1)
+			await AudioTestCleanup.finish(self,1)
 			return
 	print("VALID: художественный образец сохранён в двух игровых ракурсах")
-	quit()
+	await AudioTestCleanup.finish(self)

@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/audio_test.gd
+grep -Eq '^PASS: звук субтитры и пауза' "$check_log"
 run_godot_check --headless --path . --script tests/integration/ui_readability_test.gd
 grep -Eq '^PASS: читаемость интерфейса' "$check_log"
 run_godot_check --headless --path . --script tests/integration/guest_visual_test.gd

@@ -4,7 +4,7 @@ extends "res://tests/integration/preparation_test.gd"
 func _run() -> void:
 	create_timer(90.0 if "--capture" in OS.get_cmdline_user_args() else 25.0).timeout.connect(func() -> void:
 		push_error("Сценарий параллельной готовки превысил лимит времени")
-		quit(1))
+		await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_assortment()
 	print("Проверен ассортимент: три размера и все продукты")
@@ -12,7 +12,7 @@ func _run() -> void:
 	await _test_whole_dish_trash()
 	if _failures == 0:
 		print("PASS: ассортимент и параллельная готовка (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_assortment() -> void:

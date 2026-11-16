@@ -21,11 +21,11 @@ func _initialize() -> void:
 func _run() -> void:
 	create_timer(15.0).timeout.connect(func() -> void:
 		push_error("Проверка запасов не завершилась за 15 секунд")
-		quit(1))
+		await AudioTestCleanup.finish(self,1))
 	var loaded: GameDataCatalog.LoadResult = GameDataCatalog.load_checked()
 	_expect(loaded.is_valid(), "Каталог для запасов не загружен")
 	if not loaded.is_valid():
-		quit(1)
+		await AudioTestCleanup.finish(self,1)
 		return
 	_catalog = loaded.catalog
 	_test_finite_stocks()
@@ -37,7 +37,7 @@ func _run() -> void:
 	await _test_lifecycle()
 	if _failures == 0:
 		print("PASS: остатки и финансовый журнал (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_finite_stocks() -> void:

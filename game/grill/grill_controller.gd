@@ -6,6 +6,7 @@ var _panel: PanelContainer
 var _bars: Array[ProgressBar] = []
 var _choices: Array[OptionButton] = []
 var _labels: Array[Label] = []
+var _steam: Array[CPUParticles3D] = []
 var _sound: AudioStreamPlayer
 
 func configure(shift: ShiftController) -> void:
@@ -34,16 +35,35 @@ func configure(shift: ShiftController) -> void:
 		bar.custom_minimum_size = Vector2(310, 24)
 		box.add_child(bar)
 		_bars.append(bar)
+		var steam := CPUParticles3D.new()
+		steam.name = "Steam%d" % (index+1)
+		steam.emitting = false
+		steam.amount = 10
+		steam.lifetime = 1.2
+		steam.preprocess = 0.7
+		steam.direction = Vector3.UP
+		steam.gravity = Vector3.ZERO
+		steam.initial_velocity_min = 0.12
+		steam.initial_velocity_max = 0.20
+		steam.scale_amount_min = 0.4
+		steam.scale_amount_max = 1.0
+		steam.color = Color(0.8,0.85,0.9,0.16)
+		steam.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		steam.emission_box_extents = Vector3(0.2,0.01,0.15)
+		var puff := QuadMesh.new()
+		puff.size = Vector2(0.10,0.14)
+		var steam_material := StandardMaterial3D.new()
+		steam_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		steam_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		steam_material.vertex_color_use_as_albedo = true
+		puff.material = steam_material
+		steam.mesh = puff
+		steam.position = shift.get_node("World/Kitchen/Stations/Grill%d" % (index+1)).global_position + Vector3.UP*0.2
+		shift.get_node("World").add_child(steam)
+		_steam.append(steam)
 	_sound = AudioStreamPlayer.new()
-	var wav := AudioStreamWAV.new()
-	wav.mix_rate = 22050
-	wav.format = AudioStreamWAV.FORMAT_8_BITS
-	var data := PackedByteArray()
-	data.resize(4410)
-	for sample: int in range(data.size()):
-		data[sample] = int(128 + 25 * sin(TAU * 660 * sample / 22050.0) * (1.0 - float(sample) / data.size()))
-	wav.data = data
-	_sound.stream = wav
+	_sound.stream = preload("res://assets/audio/grill.wav")
+	_sound.volume_db = -5.0
 	add_child(_sound)
 	shift.fulfillment.grill_ready.connect(func(_id: StringName) -> void: _sound.play())
 	shift.session.simulation_advanced.connect(func(_delta: float, _elapsed: float) -> void: refresh())
@@ -69,6 +89,7 @@ func refresh() -> void:
 	for index: int in range(2):
 		var slot: StringName = StringName("grill_%d" % (index + 1))
 		var dish: Dictionary = _shift.fulfillment.at_slot(slot)
+		_steam[index].emitting = not dish.is_empty()
 		_choices[index].select(0 if _shift.fulfillment.grill_mode(slot) == &"normal" else 1)
 		_choices[index].disabled = not dish.is_empty()
 		_labels[index].text = "Гриль %d · %s" % [index + 1, "свободно" if dish.is_empty() else "№%s · поджарка %.0f%%" % [dish.order_id,minf(100.0,100.0*dish.heat/dish.heat_target)]]

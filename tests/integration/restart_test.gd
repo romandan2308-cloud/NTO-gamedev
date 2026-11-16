@@ -38,4 +38,4 @@ func run() -> void:
 	await click(main.get_node("Center/Menu/TutorialButton"))
 	expect(current_scene.scene_file_path == "res://game/tutorial/tutorial.tscn", "Выбор обучения не открывает временный экран")
 	if failures == 0: print("PASS: повтор смены и настройки (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

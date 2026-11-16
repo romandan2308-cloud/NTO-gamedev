@@ -2,13 +2,13 @@ extends "res://tests/integration/preparation_test.gd"
 
 
 func _run() -> void:
-	create_timer(25.0).timeout.connect(func() -> void: quit(1))
+	create_timer(25.0).timeout.connect(func() -> void: await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_slots()
 	await _test_mouse_carry()
 	if _failures == 0:
 		print("PASS: захват, перенос и занятость мест (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_slots() -> void:

@@ -10,6 +10,7 @@ var inventory: InventoryService
 var economy: EconomyService
 var report: ReportPanel
 var summary := ShiftSummary.new()
+var audio: ShiftAudio
 var phone: PhoneController
 var guests: GuestQueueView
 var queue: QueueService
@@ -150,6 +151,9 @@ func _ready() -> void:
 	report.name = "ReportPanel"
 	$Overlay.add_child(report)
 	report.configure(self)
+	audio = ShiftAudio.new()
+	add_child(audio)
+	audio.configure(self)
 
 
 func _process(delta: float) -> void:

@@ -58,4 +58,4 @@ func run() -> void:
 	expect(not flow.serve(&"other") and money.revenue == 0.0, "Чужой номер получил оплату")
 	expect(flow.serve(&"late") and flow.result(&"late").penalties.waiting == 0.0, "Ожидание считается от старта смены вместо прибытия")
 	if failures == 0: print("PASS: очередь и терпение (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

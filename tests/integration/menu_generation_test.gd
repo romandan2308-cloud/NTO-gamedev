@@ -45,7 +45,7 @@ func run() -> void:
 	await click(shift.menu_panel.find_child("Close", true, false))
 	expect(not shift.menu_panel.is_open(), "Меню не закрывается")
 	if failures == 0: print("PASS: меню и генератор (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 
 func expect(condition: bool, message: String) -> void:
 	checks += 1

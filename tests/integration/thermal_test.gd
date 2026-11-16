@@ -44,4 +44,4 @@ func _run() -> void:
 	check(is_equal_approx(raw.flow.dish(&"1").heat, 20.0) and raw.flow.dish(&"1").seconds_since_removed == 1.0, "После доготовки неверный H/отсчёт")
 	if _errors == 0:
 		print("PASS: подгорание и остывание (%d проверок)" % _checks)
-	quit(0 if _errors == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _errors == 0 else 1)

@@ -33,7 +33,7 @@ func _run() -> void:
 	check(not f.flow.fold_edge(&"1", &"left"), "Грязь не блокирует сгибы")
 	if errors == 0:
 		print("PASS: загрязнение и общая блокировка (%d проверок)" % checks)
-	quit(0 if errors == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if errors == 0 else 1)
 
 func check(value: bool, message: String) -> void:
 	checks += 1

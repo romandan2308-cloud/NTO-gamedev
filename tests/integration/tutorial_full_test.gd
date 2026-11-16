@@ -41,7 +41,7 @@ func run() -> void:
 	await settle()
 	expect(kitchen._mode_chosen, "Режим не выбран мышью до укладки")
 	if not kitchen._mode_chosen:
-		quit(1)
+		await AudioTestCleanup.finish(self,1)
 		return
 	await click(kitchen.get_node("Overlay/Navigation/Buttons/preparation"))
 	tap(board_point(Vector2(0.5, 0.5)))
@@ -97,4 +97,4 @@ func run() -> void:
 	expect(kitchen.step == 10 and not kitchen._failed and kitchen.fulfillment.dish(&"1").heat == 0.0 and kitchen.fulfillment.all_dishes().size() == 1 and kitchen.preparation.model.recycling.charges == 3, "Повтор испорченного урока не восстановил гриль/ресурсы")
 	TutorialController.checkpoint = 1
 	if failures == 0: print("PASS: полное обучение и чистая смена (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

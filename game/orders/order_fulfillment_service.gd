@@ -2,6 +2,8 @@ class_name OrderFulfillmentService
 extends RefCounted
 
 signal grill_ready(order_id: StringName)
+signal dish_served(order_id: StringName)
+signal dish_fell(order_id: StringName)
 
 var _grill_modes: Dictionary[StringName, StringName] = {&"grill_1": &"normal", &"grill_2": &"crispy"}
 
@@ -165,6 +167,7 @@ func register_fall(order_id: StringName, sequence: int) -> bool:
 	model.counted_fall_sequence = sequence
 	model.falls += 1
 	model.location_id = &"floor"
+	dish_fell.emit(order_id)
 	return true
 
 
@@ -307,6 +310,7 @@ func serve(order_id: StringName) -> bool:
 		"paid_cost": model.paid_cost, "waste_cost": model.waste_cost, "expected": sample.expected.duplicate(), "actual": sample.actual.duplicate(), "price": order.price}
 	_dishes.erase(order_id)
 	last_error = ""
+	dish_served.emit(order_id)
 	return true
 
 

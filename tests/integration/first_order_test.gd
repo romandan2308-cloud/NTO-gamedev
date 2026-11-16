@@ -56,10 +56,10 @@ func _initialize() -> void:
 func _run() -> void:
 	create_timer(25.0).timeout.connect(func() -> void:
 		push_error("Проверка первого заказа не завершилась за 25 секунд")
-		quit(1))
+		await AudioTestCleanup.finish(self,1))
 	if "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() == "headless":
 		push_error("Для снимков первого заказа нужен реальный рендерер")
-		quit(1)
+		await AudioTestCleanup.finish(self,1)
 		return
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_model_cycle()
@@ -69,7 +69,7 @@ func _run() -> void:
 	_expect(_ui_completed, "UI-сценарий не дошёл до проверки новой смены")
 	if _failures == 0:
 		print("PASS: первый заказ от сборки до выдачи (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_model_cycle() -> void:

@@ -2,7 +2,7 @@ extends "res://tests/integration/preparation_test.gd"
 
 
 func _run() -> void:
-	create_timer(25.0).timeout.connect(func() -> void: quit(1))
+	create_timer(25.0).timeout.connect(func() -> void: await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	var f := _ready_fixture()
 	f.model.apply_meat(&"pile", &"board_1", Vector2(0.5, 0.5), 3.0)
@@ -60,7 +60,7 @@ func _run() -> void:
 	await _capture_geometry("removed")
 	if _failures == 0:
 		print("PASS: геометрия начинки и лопатка (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _capture_geometry(id: String) -> void:

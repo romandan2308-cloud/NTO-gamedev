@@ -2,14 +2,14 @@ extends "res://tests/integration/preparation_test.gd"
 
 
 func _run() -> void:
-	create_timer(25.0).timeout.connect(func() -> void: quit(1))
+	create_timer(25.0).timeout.connect(func() -> void: await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_ingredients()
 	_test_sauce_and_full_order()
 	await _test_sauce_ui()
 	if _failures == 0:
 		print("PASS: добавки, соусы и покрытие (%d проверок)" % _checks)
-	quit(0 if _failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
 
 
 func _test_ingredients() -> void:

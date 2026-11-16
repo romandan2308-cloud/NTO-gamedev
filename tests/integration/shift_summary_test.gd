@@ -52,4 +52,4 @@ func run() -> void:
 	expect(not shift.fulfillment.set_grill_mode(&"grill_2", &"normal"), "После закрытия можно менять режим гриля")
 	paused = false
 	if failures == 0: print("PASS: закрытие смены и неизменяемый итог (%d проверок)" % checks)
-	quit(0 if failures == 0 else 1)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
