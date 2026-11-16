@@ -10,6 +10,7 @@ var economy: EconomyService
 var orders: OrderService
 var receipt: OrderReceipt
 var folding: FoldingController
+var falls: FallController
 var carry: CarryController
 var preparation: PreparationController
 var fulfillment: OrderFulfillmentService
@@ -89,6 +90,10 @@ func _ready() -> void:
 	folding.name = "Folding"
 	add_child(folding)
 	folding.configure(self)
+	falls = FallController.new()
+	falls.name = "Falls"
+	add_child(falls)
+	falls.configure(self)
 	carry = CarryController.new()
 	carry.name = "Carry"
 	add_child(carry)

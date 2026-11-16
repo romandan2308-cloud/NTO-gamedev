@@ -7,6 +7,7 @@ signal selection_changed
 signal view_requested(view_id: StringName)
 signal world_pressed(target: KitchenFocusArea, position: Vector3)
 signal world_released(target: KitchenFocusArea, position: Vector3)
+signal empty_world_pressed(position: Vector2)
 signal gesture_cancelled
 
 var selected_station_id: StringName = &""
@@ -127,6 +128,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click.pressed:
 		var target := hit.get("collider") as KitchenFocusArea
 		if target == null:
+			empty_world_pressed.emit(click.position)
+			get_viewport().set_input_as_handled()
 			return
 		_world_gesture = true
 		_pointer_available = true

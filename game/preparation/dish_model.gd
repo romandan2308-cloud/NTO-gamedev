@@ -26,6 +26,9 @@ var untidy_fold: bool = false
 var fold_step: int = 0
 var fold_remaining: float = 0.0
 var falls: int = 0
+var fall_sequence: int = 0
+var counted_fall_sequence: int = 0
+var floor_position: Vector3 = Vector3.ZERO
 var waste_amount: float = 0.0
 
 
@@ -155,4 +158,5 @@ func snapshot() -> Dictionary:
 		"actual": actual_amounts(), "layers": _layer_snapshots(), "categories": categories.duplicate(),
 		"sauce_coverage": _coverage_snapshots(), "waste_by_ingredient": waste_by_ingredient.duplicate(),
 		"fold_step": fold_step, "fold_remaining": fold_remaining, "falls": falls,
+		"fall_sequence": fall_sequence, "floor_position": floor_position,
 		"geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount}

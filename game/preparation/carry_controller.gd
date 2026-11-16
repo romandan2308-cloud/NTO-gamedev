@@ -7,6 +7,7 @@ var _shift: ShiftController
 func configure(shift: ShiftController) -> void:
 	_shift = shift
 	shift.interaction.world_pressed.connect(_pressed)
+	shift.interaction.empty_world_pressed.connect(_empty_pressed)
 
 
 func _process(_delta: float) -> void:
@@ -35,6 +36,9 @@ func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.CARRY:
 		item = flow.at_slot(target_slot)
 	if not flow.held_order.is_empty():
+		if target_slot not in OrderFulfillmentService.SLOTS:
+			_release()
+			return
 		if flow.drop(target_slot):
 			_shift.preparation.show_message("Блюдо помещено на рабочее место.")
 		else:
@@ -52,3 +56,18 @@ func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
 	_shift.folding.refresh()
 	_shift.fulfillment_panel.refresh()
 	_process(0.0)
+
+
+func _empty_pressed(_position: Vector2) -> void:
+	if _shift.preparation._can_work() and not _shift.fulfillment.held_order.is_empty():
+		_release()
+
+
+func _release() -> void:
+	_process(0.0)
+	if _shift.fulfillment.release_held(_shift.get_node("World/CarriedDish").global_position):
+		_shift.preparation.show_message("Блюдо падает. Подобрать можно через «Пол».")
+	_shift.preparation.sync_views()
+	_shift._refresh_order_boards()
+	_shift._refresh_view_caption()
+	_shift.fulfillment_panel.refresh()
