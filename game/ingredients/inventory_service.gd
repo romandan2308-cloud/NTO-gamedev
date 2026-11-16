@@ -112,7 +112,7 @@ func consume(operation_id: StringName, ingredient_id: StringName, requested_amou
 	return result
 
 
-# Команда модели для будущей уборки. Заряды и источник кучки проверяет T21.
+# Внутренняя команда резервирования; заряды/источник проверяет RecyclingService.
 func restore_recovered(operation_id: StringName, amount: float) -> EconomyService.Result:
 	if not is_finite(amount) or amount <= 0.0:
 		return EconomyService.reject("Восстановленное количество должно быть конечным и положительным")

@@ -67,6 +67,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
 	shift.interaction.gesture_cancelled.connect(_stop_painting)
 	shift.interaction.selection_changed.connect(sync_views)
+	shift.get_node("World/CameraRig").view_changed.connect(func(_view: StringName) -> void: refresh())
 	shift.session.simulation_advanced.connect(_advance)
 	refresh()
 
@@ -74,7 +75,8 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 func refresh() -> void:
 	if _hud == null:
 		return
-	_hud.visible = not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+	_hud.position = Vector2(460, 130) if _shift.get_node("World/CameraRig").current_view == &"cleaning" else Vector2(900, 130)
+	_hud.visible = _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
@@ -117,6 +119,7 @@ func refresh() -> void:
 	var selected: StringName = _shift.interaction.selected_ingredient_id
 	var stock: Dictionary = _shift.inventory.stock(selected if model.can_apply(selected) else PreparationService.MEAT_ID)
 	lines.append("Запас: %s · расходы: %.2f" % ["∞" if stock.unlimited else "%.1f ед." % stock.remaining, _shift.economy.expenses])
+	lines.append("Переработки: %d / 3 · резерв: %.1f ед." % [model.recycling.charges, _shift.inventory.recovered_amount])
 	if model.dirt.blocked:
 		hint = "Сначала уберите стол"
 		lines.append("Уборка: выберите лопатку и удерживайте ЛКМ над пятнами.")
@@ -131,6 +134,13 @@ func refresh() -> void:
 func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	_stop_painting()
 	if not _shift.fulfillment.held_order.is_empty():
+		return
+	if _can_work() and target.station_id == InventoryService.RECOVERED_INGREDIENT and model.dirt.held_amount > 0.0:
+		_message = "Кучка переработана в резерв."
+		if not model.recycling.recycle():
+			_message = model.recycling.last_error
+		model.dirt.last_error = model.recycling.last_error
+		refresh()
 		return
 	if _can_work() and _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA and target.station_id == &"trash":
 		_message = "Остатки выброшены."
