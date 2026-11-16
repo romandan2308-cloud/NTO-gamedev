@@ -24,6 +24,7 @@ var required_heat_seconds: float
 var seconds_after_ready: float = 0.0
 var seconds_since_removed: float = 0.0
 var reached_target: bool = false
+var cooling_started: bool = false
 var untidy_fold: bool = false
 var fold_step: int = 0
 var fold_remaining: float = 0.0
@@ -157,7 +158,7 @@ func snapshot() -> Dictionary:
 		"location_id": location_id, "lavash_id": lavash_id, "meat_amount": meat_amount,
 		"target_amount": target_amount, "cells": cells.duplicate(), "occupied_cells": occupied_cells,
 		"readiness": readiness, "heat": heat, "heat_target": heat_target, "reached_target": reached_target, "heat_seconds": heat_seconds, "required_heat_seconds": required_heat_seconds,
-		"seconds_after_ready": seconds_after_ready, "seconds_since_removed": seconds_since_removed,
+		"cooling_started": cooling_started, "seconds_after_ready": seconds_after_ready, "seconds_since_removed": seconds_since_removed,
 		"actual": actual_amounts(), "layers": _layer_snapshots(), "categories": categories.duplicate(),
 		"sauce_coverage": _coverage_snapshots(), "waste_by_ingredient": waste_by_ingredient.duplicate(),
 		"fold_step": fold_step, "fold_remaining": fold_remaining, "falls": falls,

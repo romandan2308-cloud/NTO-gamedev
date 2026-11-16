@@ -101,6 +101,8 @@ func refresh() -> void:
 		var states: Dictionary = {DishModel.Readiness.ASSEMBLING: "Сборка", DishModel.Readiness.FOLDED: "Свёрнуто", DishModel.Readiness.COOKED: "Готово", DishModel.Readiness.BURNT: "Подгорело"}
 		var locations: Dictionary = {&"board_1": "Доска 1", &"board_2": "Доска 2", &"grill_1": "Гриль 1", &"grill_2": "Гриль 2", &"delivery_1": "Выдача 1", &"delivery_2": "Выдача 2", &"held": "В руках", &"falling": "Падает", &"floor": "На полу"}
 		text = "%s · %s · нагрев %.1f / %.0f H" % [locations[dish.location_id], states[dish.readiness], dish.heat, dish.heat_target]
+	if not dish.is_empty() and dish.cooling_started:
+		text += " · после снятия %.1f с" % dish.seconds_since_removed
 	if order.state == "cancelled":
 		text = "Заказ отменён · оценка 0 · без оплаты"
 	elif order.state == "served":
@@ -109,7 +111,7 @@ func refresh() -> void:
 	var can_act: bool = _can_act() and order.state == "active" and not dish.is_empty()
 	_buttons[&"Fold"].disabled = not can_act or dish.location_id not in [&"board_1", &"board_2"] or dish.readiness != DishModel.Readiness.ASSEMBLING
 	_buttons[&"Unfold"].disabled = not can_act or dish.heat_seconds > 0.0 or dish.fold_remaining > 0.0 or (dish.fold_step == 0 and dish.readiness != DishModel.Readiness.FOLDED) or dish.location_id not in [&"board_1", &"board_2"]
-	_buttons[&"Serve"].disabled = not can_act or dish.location_id not in [&"delivery_1", &"delivery_2"]
+	_buttons[&"Serve"].disabled = not can_act or dish.location_id not in [&"delivery_1", &"delivery_2"] or dish.readiness == DishModel.Readiness.BURNT
 	_buttons[&"Discard"].disabled = not _can_act() or dish.is_empty()
 	_feedback.text = ""
 	if not feedback.is_empty():

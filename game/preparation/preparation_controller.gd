@@ -101,6 +101,8 @@ func refresh() -> void:
 			if not state.is_empty():
 				lines[0] = "Блюдо №%s: %s" % [state.order_id, "падает" if state.location_id == &"falling" else "на полу" if state.location_id == &"floor" else "в руках" if state.location_id == &"held" else "на гриле" if state.location_id in [&"grill_1", &"grill_2"] else "на выдаче"]
 				lines.append("Нагрев: %.1f / %.0f H" % [state.heat, state.heat_target])
+				if state.cooling_started:
+					lines.append("После снятия: %.1f с" % state.seconds_since_removed)
 				hint = "Готово: откройте «Блюдо» слева."
 				if state.readiness == DishModel.Readiness.FOLDED:
 					hint = "Дождитесь готовности." if state.location_id == &"grill_1" else "Недоготовлено: верните на гриль."

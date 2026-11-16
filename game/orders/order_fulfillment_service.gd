@@ -115,6 +115,10 @@ func pickup(order_id: StringName) -> bool:
 		return _reject("Нет блюда для захвата")
 	if model.fold_remaining > 0.0 or (model.readiness == DishModel.Readiness.ASSEMBLING and model.fold_step > 0):
 		return _reject("Закончите сгибы или разверните блюдо перед переносом")
+	if model.location_id in [&"grill_1", &"grill_2"]:
+		model.cooling_started = true
+		if not model.reached_target:
+			model.seconds_since_removed = 0.0
 	if model.location_id in [&"board_1", &"board_2"]:
 		_dishes[order_id] = _preparation._detach_draft(model.location_id)
 		_orders._release_board(order_id)
@@ -172,6 +176,9 @@ func drop(slot: StringName) -> bool:
 			return _reject(_orders.last_error)
 		_preparation._attach_draft(slot, model)
 		_dishes.erase(_held_order)
+	if slot in [&"grill_1", &"grill_2"]:
+		model.cooling_started = false
+		model.seconds_since_removed = 0.0
 	model.location_id = slot
 	_held_order = &""
 	last_error = ""
@@ -226,18 +233,26 @@ func advance(delta: float, elapsed: float) -> void:
 				var first: bool = not model.reached_target
 				model.reached_target = true
 				model.seconds_after_ready += extra
-				model.readiness = DishModel.Readiness.BURNT if model.seconds_after_ready >= SatisfactionModel.DEFAULT_RULES.burn_window.value else DishModel.Readiness.COOKED
+				if model.seconds_after_ready >= SatisfactionModel.DEFAULT_RULES.burn_window.value - 1e-9:
+					model.seconds_after_ready = maxf(model.seconds_after_ready, SatisfactionModel.DEFAULT_RULES.burn_window.value)
+					model.readiness = DishModel.Readiness.BURNT
+				else:
+					model.readiness = DishModel.Readiness.COOKED
 				if first:
 					grill_ready.emit(model.order_id)
-		elif model.reached_target:
+		elif model.cooling_started:
 			model.seconds_since_removed += step
+			var rules: SatisfactionRules = SatisfactionModel.DEFAULT_RULES
+			for boundary: float in [rules.cooling_grace.value, rules.cooling_grace.value + rules.cooling_window.value]:
+				if absf(model.seconds_since_removed - boundary) < 1e-9:
+					model.seconds_since_removed = boundary
 
 
 func serve(order_id: StringName) -> bool:
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
-	if model.location_id not in [&"delivery_1", &"delivery_2"] or model.readiness == DishModel.Readiness.ASSEMBLING:
+	if model.location_id not in [&"delivery_1", &"delivery_2"] or model.readiness in [DishModel.Readiness.ASSEMBLING, DishModel.Readiness.BURNT]:
 		return _reject("Положите свёрнутое блюдо в зону выдачи")
 	var order: Dictionary = _orders.snapshot(order_id)
 	var sample := SatisfactionModel.Sample.new()
