@@ -3,6 +3,7 @@ extends Node
 
 var _shift: ShiftController
 var _marks: Node3D
+var _last_snapshot: Dictionary = {}
 
 func configure(shift: ShiftController) -> void:
 	_shift = shift
@@ -26,10 +27,13 @@ func configure(shift: ShiftController) -> void:
 	shift.session.simulation_advanced.connect(func(_dt: float, _elapsed: float) -> void: refresh())
 
 func refresh() -> void:
+	var snapshot: Dictionary = _shift.preparation.model.dirt.snapshot()
+	if snapshot == _last_snapshot: return
+	_last_snapshot = snapshot
 	for child: Node in _marks.get_children():
 		_marks.remove_child(child)
 		child.queue_free()
-	for cell: Dictionary in _shift.preparation.model.dirt.snapshot().values():
+	for cell: Dictionary in snapshot.values():
 		var mark := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.075, 0.012, 0.075)
