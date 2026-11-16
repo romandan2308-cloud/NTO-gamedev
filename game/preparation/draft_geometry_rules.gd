@@ -9,3 +9,6 @@ extends Resource
 @export var height_per_unit: float = 0.004
 @export var max_height: float = 0.16
 @export var spatula_units_per_second: float = 60.0
+
+# Минимум в ячейке для видимого следа соуса, game_units (provisional).
+@export var sauce_visible_minimum: float = 0.05

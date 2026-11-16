@@ -76,8 +76,17 @@ func refresh() -> void:
 	for id: StringName in _boards:
 		var state: Dictionary = model.draft(id)
 		if not state.is_empty():
-			lines.append("№%s · курица %.1f / %.0f ед." % [state.order_id, state.meat_amount, state.target_amount])
-			lines.append("Покрытие: %.0f%%" % (100.0 * state.occupied_cells / (PreparationService.COLUMNS * PreparationService.ROWS)))
+			var selected: StringName = _shift.interaction.selected_ingredient_id
+			if model.can_apply(selected):
+				var source: Dictionary = model.source(selected)
+				var target: float = source.base_amount * _shift.orders.snapshot(state.order_id).size_multiplier
+				lines.append("№%s · %s %.1f / %.0f ед." % [state.order_id, source.name, state.actual.get(selected, 0.0), target])
+			else:
+				lines.append("№%s · начинка %.1f ед." % [state.order_id, _solid_amount(state)])
+			if state.sauce_coverage.has(selected):
+				lines.append("Покрытие соуса: %.0f%%" % (100.0 * state.sauce_coverage[selected]))
+			else:
+				lines.append("Покрытие начинки: %.0f%%" % (100.0 * state.occupied_cells / (PreparationService.COLUMNS * PreparationService.ROWS)))
 			if state.readiness != DishModel.Readiness.ASSEMBLING:
 				lines[0] = "Блюдо №%s свёрнуто." % state.order_id
 				hint = "Перенос — кнопка «Блюдо» слева."
@@ -94,7 +103,9 @@ func refresh() -> void:
 	if not _shift.fulfillment.result(&"1").is_empty():
 		lines[0] = "Заказ №1 выдан."
 		hint = "Откройте «Отзыв №1» слева."
-	lines.append("Запас: %.1f ед. · расходы: %.2f" % [_shift.inventory.stock(PreparationService.MEAT_ID).remaining, _shift.economy.expenses])
+	var selected: StringName = _shift.interaction.selected_ingredient_id
+	var stock: Dictionary = _shift.inventory.stock(selected if model.can_apply(selected) else PreparationService.MEAT_ID)
+	lines.append("Запас: %s · расходы: %.2f" % ["∞" if stock.unlimited else "%.1f ед." % stock.remaining, _shift.economy.expenses])
 	lines.append(hint)
 	_readout.text = "\n".join(lines)
 
@@ -108,18 +119,18 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.LAVASH:
 		if model.place_lavash(target.station_id, _shift.interaction.selected_ingredient_id):
 			_views[target.station_id].sync(model.draft(target.station_id))
-			_message = "Лист оплачен. Выберите курицу."
+			_message = "Лист оплачен. Выберите продукт."
 		else:
 			_message = model.last_error
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
 		_painting_board = target.station_id
 		_spatula_source = _surface_uv(target)
 		_message = "Удерживайте лопатку; отпускание останавливает действие."
-	elif _shift.interaction.selected_ingredient_id == PreparationService.MEAT_ID:
+	elif model.can_apply(_shift.interaction.selected_ingredient_id):
 		_painting_board = target.station_id
 		_message = "Удерживайте ЛКМ над лавашем."
 	else:
-		_message = "Выберите лаваш или курицу."
+		_message = "Выберите лаваш, продукт или соус."
 	refresh()
 
 
@@ -138,8 +149,8 @@ func _advance(delta: float, _elapsed: float) -> void:
 						amount = model.remove_filling(_painting_board, uv, limit)
 					else:
 						amount = model.move_filling(_painting_board, _spatula_source, uv, limit)
-				elif _shift.interaction.selected_ingredient_id == PreparationService.MEAT_ID:
-					amount = model.apply_meat(StringName("prep:meat:%d" % _step), _painting_board, uv, delta)
+				elif model.can_apply(_shift.interaction.selected_ingredient_id):
+					amount = model.apply_ingredient(StringName("prep:apply:%d" % _step), _painting_board, _shift.interaction.selected_ingredient_id, uv, delta)
 				if amount > 0.0:
 					_views[_painting_board].sync(model.draft(_painting_board))
 					_message = "Отпустите ЛКМ, чтобы остановиться."
@@ -191,3 +202,10 @@ func _stop_painting() -> void:
 	if _message == "Отпустите ЛКМ, чтобы остановиться.":
 		_message = "Нанесение остановлено."
 		refresh()
+
+
+func _solid_amount(state: Dictionary) -> float:
+	var total: float = 0.0
+	for amount: float in state.cells:
+		total += amount
+	return total
