@@ -128,7 +128,7 @@ func _test_ui() -> void:
 	_send_button(point, false)
 	_expect(_shift.inventory.stock(&"chicken").remaining == 0.0 and _shift.economy.entries().size() == entries, "Пустой контейнер продолжил расход в сцене")
 	_near(_shift.economy.expenses, 253.0, "Конечный расход сцены неверен")
-	_expect((_shift.get_node("Overlay/PreparationStatus/Readout") as Label).text.contains("Запас: 0.0"), "HUD не показывает исчерпание")
+	_expect((_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text.contains("Запас: 0.0"), "HUD не показывает исчерпание")
 	await _capture("depleted")
 	# Повторный вход и такой же объём с движением — сравнение с чистого листа.
 	await _open_working_scene()

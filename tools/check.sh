@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/filling_geometry_test.gd
+grep -Eq '^PASS: геометрия начинки и лопатка \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/first_order_test.gd
 grep -Eq '^PASS: первый заказ от сборки до выдачи \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tools/show_first_order_demo.gd

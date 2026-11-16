@@ -96,6 +96,43 @@ func _active_order(board_id: StringName) -> Dictionary:
 	return order
 
 
+func move_filling(board_id: StringName, source: Vector2, target: Vector2, amount: float) -> float:
+	return _edit_filling(board_id, source, target, amount, false)
+
+
+func remove_filling(board_id: StringName, source: Vector2, amount: float) -> float:
+	return _edit_filling(board_id, source, source, amount, true)
+
+
+func _edit_filling(board_id: StringName, source: Vector2, target: Vector2, amount: float, remove: bool) -> float:
+	last_error = ""
+	if not source.is_finite() or not target.is_finite() or not Rect2(Vector2.ZERO, Vector2.ONE).has_point(source) or not Rect2(Vector2.ZERO, Vector2.ONE).has_point(target) or not is_finite(amount) or amount <= 0.0:
+		_reject("Лопатка работает внутри лаваша с положительным количеством")
+		return 0.0
+	if _active_order(board_id).is_empty() or not _drafts.has(board_id):
+		return 0.0
+	var dish: DishModel = _drafts[board_id]
+	if dish.readiness != DishModel.Readiness.ASSEMBLING:
+		_reject("Исправляйте начинку до сворачивания")
+		return 0.0
+	var from: int = floori(source.y * ROWS) * COLUMNS + floori(source.x * COLUMNS)
+	var to: int = floori(target.y * ROWS) * COLUMNS + floori(target.x * COLUMNS)
+	if from == to and not remove:
+		return 0.0
+	var moved: float = minf(amount, dish.cells[from])
+	dish.cells[from] = maxf(0.0, dish.cells[from] - moved)
+	if remove:
+		dish.meat_amount = maxf(0.0, dish.meat_amount - moved)
+		dish.waste_amount += moved
+	else:
+		dish.cells[to] += moved
+	dish.occupied_cells = 0
+	for mass: float in dish.cells:
+		if mass > 0.0:
+			dish.occupied_cells += 1
+	return moved
+
+
 func _reject(message: String) -> bool:
 	last_error = message
 	return false
