@@ -9,6 +9,7 @@ var inventory: InventoryService
 var economy: EconomyService
 var orders: OrderService
 var receipt: OrderReceipt
+var preparation: PreparationController
 var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
 
@@ -68,6 +69,10 @@ func _ready() -> void:
 	receipt.configure(orders, session)
 	receipt.modal_changed.connect(_sync_interaction_state)
 	receipt.binding_changed.connect(_refresh_order_boards)
+	preparation = PreparationController.new()
+	preparation.name = "Preparation"
+	add_child(preparation)
+	preparation.configure(self, PreparationService.new(orders, inventory, loaded.catalog))
 
 
 func _process(delta: float) -> void:
@@ -153,6 +158,8 @@ func _on_help_closed() -> void:
 func _sync_interaction_state() -> void:
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
 	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()))
+	if preparation != null:
+		preparation.refresh()
 
 
 func _refresh_order_boards() -> void:

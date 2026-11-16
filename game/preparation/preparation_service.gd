@@ -1,0 +1,89 @@
+class_name PreparationService
+extends RefCounted
+
+const MEAT_ID: StringName = &"chicken"
+const COLUMNS: int = 9
+const ROWS: int = 7
+const LAVASH_SIZE: Vector2 = Vector2(1.24, 0.74)
+
+var last_error: String = ""
+var _orders: OrderService
+var _inventory: InventoryService
+var _drafts: Dictionary[StringName, Dictionary] = {}
+var _rate: float
+var _base_amount: float
+
+
+func _init(orders: OrderService, inventory: InventoryService, catalog: GameDataCatalog) -> void:
+	_orders = orders
+	_inventory = inventory
+	_base_amount = catalog.find_ingredient(MEAT_ID).base_amount.value
+	_rate = _base_amount / catalog.balance.ingredient_application_seconds.value
+
+
+func draft(board_id: StringName) -> Dictionary:
+	return _drafts.get(board_id, {}).duplicate(true)
+
+
+func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
+	var order: Dictionary = _active_order(board_id)
+	if order.is_empty():
+		return false
+	if _drafts.has(board_id):
+		return _reject("На доске уже лежит лаваш")
+	var stock: Dictionary = _inventory.stock(ingredient_id)
+	if stock.is_empty() or stock["unit"] != &"sheet":
+		return _reject("Выберите лаваш")
+	var used: EconomyService.Result = _inventory.consume(StringName("prep:lavash:%s:%s" % [order.id, board_id]), ingredient_id, 1.0)
+	if used.status != EconomyService.Status.APPLIED:
+		return _reject(used.error if not used.is_ok() else "Лист уже учтён")
+	var cells := PackedFloat64Array()
+	cells.resize(COLUMNS * ROWS)
+	_drafts[board_id] = {"order_id": order.id, "lavash_id": ingredient_id,
+		"meat_amount": 0.0, "target_amount": _base_amount * order.size_multiplier,
+		"cells": cells, "occupied_cells": 0}
+	last_error = ""
+	return true
+
+
+func apply_meat(operation_id: StringName, board_id: StringName, position: Vector2, seconds: float) -> float:
+	last_error = ""
+	if not position.is_finite() or position.x < 0.0 or position.x > 1.0 or position.y < 0.0 or position.y > 1.0 or not is_finite(seconds) or seconds <= 0.0:
+		_reject("Наносите внутри лаваша с положительным временем")
+		return 0.0
+	var order: Dictionary = _active_order(board_id)
+	if order.is_empty():
+		return 0.0
+	if not _drafts.has(board_id) or _drafts[board_id].order_id != order.id:
+		_reject("Сначала положите лаваш на доску")
+		return 0.0
+	var used: EconomyService.Result = _inventory.consume(operation_id, MEAT_ID, _rate * seconds)
+	if not used.is_ok():
+		_reject(used.error)
+		return 0.0
+	# Повтор финансовой операции не создаёт вторую порцию.
+	if used.status != EconomyService.Status.APPLIED:
+		return 0.0
+	var cell: int = mini(floori(position.y * ROWS), ROWS - 1) * COLUMNS + mini(floori(position.x * COLUMNS), COLUMNS - 1)
+	var state: Dictionary = _drafts[board_id]
+	var cells: PackedFloat64Array = state.cells
+	if cells[cell] == 0.0:
+		state.occupied_cells += 1
+	cells[cell] += used.entry.amount
+	state.cells = cells
+	state.meat_amount += used.entry.amount
+	return used.entry.amount
+
+
+func _active_order(board_id: StringName) -> Dictionary:
+	var id: StringName = _orders.board_order(board_id)
+	var order: Dictionary = _orders.snapshot(id)
+	if order.is_empty() or order.state != "active":
+		_reject("Привяжите активный заказ к доске через чек")
+		return {}
+	return order
+
+
+func _reject(message: String) -> bool:
+	last_error = message
+	return false

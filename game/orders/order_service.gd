@@ -44,6 +44,7 @@ func create_order(order_id: StringName, catalog: GameDataCatalog, size_id: Strin
 	if not is_finite(price):
 		return _reject("Цена вышла за числовой диапазон")
 	_orders[order_id] = {"id": order_id, "size_id": size_id, "size_name": size.display_name,
+		"size_multiplier": size.multiplier.value,
 		"lines": lines, "roast": roast, "price": price, "state": "active",
 		"rating": null, "board_id": &""}
 	last_error = ""

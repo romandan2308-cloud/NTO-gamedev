@@ -19,6 +19,12 @@ var _ui_blocked: bool = false
 var _sequence: int = 0
 var _world_gesture: bool = false
 var _pressed_target: WeakRef
+var _pointer_position: Vector2 = Vector2.ZERO
+var _pointer_available: bool = false
+
+var pointer_position: Vector2:
+	get:
+		return _pointer_position
 
 var gesture_active: bool:
 	get:
@@ -83,14 +89,22 @@ func cancel_gesture() -> void:
 	var was_active: bool = _world_gesture
 	_world_gesture = false
 	_pressed_target = null
+	_pointer_available = false
 	if was_active:
 		gesture_cancelled.emit()
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_pointer_position = event.position
+		# GUI может поглотить движение: не оставляем старую точку нанесения.
+		_pointer_available = false
+		return
 	var click := event as InputEventMouseButton
 	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
 		return
+	_pointer_position = click.position
+	_pointer_available = false
 	if click.pressed:
 		_sequence += 1
 		cancel_gesture()
@@ -101,6 +115,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		if _enabled and not _ui_blocked and _world_gesture:
+			_pointer_available = true
+			get_viewport().set_input_as_handled()
+		return
 	var click := event as InputEventMouseButton
 	if not _enabled or _ui_blocked or click == null or click.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -110,6 +129,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target == null:
 			return
 		_world_gesture = true
+		_pointer_available = true
 		_pressed_target = weakref(target)
 		select_station(target)
 		view_requested.emit(target.view_id)
@@ -123,6 +143,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressed_target = null
 		world_released.emit(target, hit["position"])
 	get_viewport().set_input_as_handled()
+
+
+func gesture_hit() -> Dictionary:
+	return _pick(_pointer_position) if _world_gesture and _pointer_available and _enabled and not _ui_blocked else {}
 
 
 func _pick(position: Vector2) -> Dictionary:
