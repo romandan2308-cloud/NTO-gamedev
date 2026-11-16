@@ -9,7 +9,8 @@ const LAVASH_SIZE: Vector2 = Vector2(1.24, 0.74)
 var last_error: String = ""
 var _orders: OrderService
 var _inventory: InventoryService
-var _drafts: Dictionary[StringName, Dictionary] = {}
+var _drafts: Dictionary[StringName, DishModel] = {}
+var _sequence: int = 0
 var _rate: float
 var _base_amount: float
 
@@ -22,7 +23,18 @@ func _init(orders: OrderService, inventory: InventoryService, catalog: GameDataC
 
 
 func draft(board_id: StringName) -> Dictionary:
-	return _drafts.get(board_id, {}).duplicate(true)
+	return _drafts[board_id].snapshot() if _drafts.has(board_id) else {}
+
+
+# Внутренний протокол передачи единственной модели в OrderFulfillmentService.
+func _dish(board_id: StringName) -> DishModel:
+	return _drafts.get(board_id)
+
+
+func _detach_draft(board_id: StringName) -> DishModel:
+	var dish: DishModel = _drafts.get(board_id)
+	_drafts.erase(board_id)
+	return dish
 
 
 func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
@@ -34,14 +46,11 @@ func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
 	var stock: Dictionary = _inventory.stock(ingredient_id)
 	if stock.is_empty() or stock["unit"] != &"sheet":
 		return _reject("Выберите лаваш")
-	var used: EconomyService.Result = _inventory.consume(StringName("prep:lavash:%s:%s" % [order.id, board_id]), ingredient_id, 1.0)
+	_sequence += 1
+	var used: EconomyService.Result = _inventory.consume(StringName("prep:lavash:%s:%s:%d" % [order.id, board_id, _sequence]), ingredient_id, 1.0)
 	if used.status != EconomyService.Status.APPLIED:
 		return _reject(used.error if not used.is_ok() else "Лист уже учтён")
-	var cells := PackedFloat64Array()
-	cells.resize(COLUMNS * ROWS)
-	_drafts[board_id] = {"order_id": order.id, "lavash_id": ingredient_id,
-		"meat_amount": 0.0, "target_amount": _base_amount * order.size_multiplier,
-		"cells": cells, "occupied_cells": 0}
+	_drafts[board_id] = DishModel.new(StringName("dish:%d" % _sequence), order, board_id, ingredient_id, _base_amount * order.size_multiplier)
 	last_error = ""
 	return true
 
@@ -57,6 +66,9 @@ func apply_meat(operation_id: StringName, board_id: StringName, position: Vector
 	if not _drafts.has(board_id) or _drafts[board_id].order_id != order.id:
 		_reject("Сначала положите лаваш на доску")
 		return 0.0
+	if _drafts[board_id].readiness != DishModel.Readiness.ASSEMBLING:
+		_reject("Свёрнутое блюдо не принимает начинку")
+		return 0.0
 	var used: EconomyService.Result = _inventory.consume(operation_id, MEAT_ID, _rate * seconds)
 	if not used.is_ok():
 		_reject(used.error)
@@ -65,7 +77,7 @@ func apply_meat(operation_id: StringName, board_id: StringName, position: Vector
 	if used.status != EconomyService.Status.APPLIED:
 		return 0.0
 	var cell: int = mini(floori(position.y * ROWS), ROWS - 1) * COLUMNS + mini(floori(position.x * COLUMNS), COLUMNS - 1)
-	var state: Dictionary = _drafts[board_id]
+	var state: DishModel = _drafts[board_id]
 	var cells: PackedFloat64Array = state.cells
 	if cells[cell] == 0.0:
 		state.occupied_cells += 1

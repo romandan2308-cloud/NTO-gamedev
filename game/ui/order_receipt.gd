@@ -84,7 +84,8 @@ func close_receipt() -> void:
 
 func refresh() -> void:
 	var order: Dictionary = orders.snapshot(order_id)
-	_summary.text = "Чек №%s%s" % [order_id, " · отменён" if order.state == "cancelled" else ""]
+	var suffix: String = " · отменён" if order.state == "cancelled" else (" · выдан" if order.state == "served" else "")
+	_summary.text = "Чек №%s%s" % [order_id, suffix]
 	_summary.disabled = not _can_act()
 	if not is_open():
 		return
@@ -93,7 +94,10 @@ func refresh() -> void:
 		lines.append("%s — %s %s" % [line.name, str(line.amount), line.unit])
 	lines.append("Поджарка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
 	lines.append("Цена: %.0f" % order.price)
-	lines.append("Отменён · оценка 0 · без оплаты" if order.state == "cancelled" else "Активный заказ")
+	if order.state == "served":
+		lines.append("Выдан · оценка %d · оплата %.0f" % [order.rating, order.price])
+	else:
+		lines.append("Отменён · оценка 0 · без оплаты" if order.state == "cancelled" else "Активный заказ")
 	if not StringName(order.board_id).is_empty():
 		lines.append("Доска %s · заготовка №%s" % [String(order.board_id).trim_prefix("board_"), order_id])
 	_text.text = "\n".join(lines)

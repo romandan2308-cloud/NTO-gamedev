@@ -89,9 +89,25 @@ func discard_draft(board_id: StringName) -> bool:
 func cancel(order_id: StringName) -> bool:
 	if not _orders.has(order_id):
 		return _reject("Неизвестный заказ")
+	if _orders[order_id].state == "served":
+		return _reject("Выданный заказ нельзя отменить")
 	# Повтор не создаёт ни второй оценки, ни финансовой операции.
 	_orders[order_id].state = "cancelled"
 	_orders[order_id].rating = 0.0
+	last_error = ""
+	return true
+
+
+func complete(order_id: StringName, rating: float) -> bool:
+	if not _orders.has(order_id) or _orders[order_id].state != "active":
+		return _reject("Выдать можно только активный заказ")
+	if not is_finite(rating) or rating < 0.0 or rating > 100.0:
+		return _reject("Некорректная оценка выдачи")
+	var order: Dictionary = _orders[order_id]
+	_boards.erase(order.board_id)
+	order.board_id = &""
+	order.state = "served"
+	order.rating = rating
 	last_error = ""
 	return true
 

@@ -10,6 +10,8 @@ var economy: EconomyService
 var orders: OrderService
 var receipt: OrderReceipt
 var preparation: PreparationController
+var fulfillment: OrderFulfillmentService
+var fulfillment_panel: FirstOrderPanel
 var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
 
@@ -69,10 +71,18 @@ func _ready() -> void:
 	receipt.configure(orders, session)
 	receipt.modal_changed.connect(_sync_interaction_state)
 	receipt.binding_changed.connect(_refresh_order_boards)
+	var preparation_model := PreparationService.new(orders, inventory, loaded.catalog)
+	fulfillment = OrderFulfillmentService.new(orders, preparation_model, economy, loaded.catalog)
 	preparation = PreparationController.new()
 	preparation.name = "Preparation"
 	add_child(preparation)
-	preparation.configure(self, PreparationService.new(orders, inventory, loaded.catalog))
+	preparation.configure(self, preparation_model)
+	fulfillment_panel = FirstOrderPanel.new()
+	fulfillment_panel.name = "FirstOrderPanel"
+	$Overlay.add_child(fulfillment_panel)
+	fulfillment_panel.configure(self)
+	fulfillment_panel.modal_changed.connect(_sync_interaction_state)
+	session.simulation_advanced.connect(_on_fulfillment_advanced)
 
 
 func _process(delta: float) -> void:
@@ -102,6 +112,10 @@ func _on_resume_pressed() -> void:
 
 
 func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
+	if fulfillment_panel != null:
+		if _phase == ShiftSession.Phase.REPORT:
+			fulfillment_panel.close_panel()
+		fulfillment_panel.refresh()
 	if receipt != null:
 		if _phase == ShiftSession.Phase.REPORT:
 			receipt.close_receipt()
@@ -127,7 +141,17 @@ func _on_simulation_advanced(_delta: float, _elapsed: float) -> void:
 	_update_clock()
 
 
+func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
+	fulfillment.advance(delta, elapsed)
+	preparation.sync_views()
+	fulfillment_panel.refresh()
+
+
 func _on_pause_changed(paused: bool) -> void:
+	if fulfillment_panel != null:
+		if paused:
+			fulfillment_panel.close_panel()
+		fulfillment_panel.refresh()
 	if receipt != null:
 		if paused:
 			receipt.close_receipt()
@@ -157,7 +181,7 @@ func _on_help_closed() -> void:
 
 func _sync_interaction_state() -> void:
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
-	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()))
+	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()) or (fulfillment_panel != null and fulfillment_panel.is_open()))
 	if preparation != null:
 		preparation.refresh()
 
