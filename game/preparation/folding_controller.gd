@@ -46,6 +46,8 @@ func refresh() -> void:
 		var dish: Dictionary = _shift.preparation.model.draft(board_id)
 		var enabled: bool = _shift.interaction.tool_mode == InteractionController.ToolMode.FOLD and not dish.is_empty() and dish.readiness == DishModel.Readiness.ASSEMBLING
 		edge.visible = enabled
+		for child: Node in edge.get_children():
+			if child is MeshInstance3D: child.visible = _shift.tutorial_mode
 		edge.collision_layer = 2 if enabled else 0
 
 

@@ -30,7 +30,7 @@ func run() -> void:
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	shift.session.advance(50.0)
 	await click(shift.receipt.get_node("ReceiptButton2"))
-	var label: Label = shift.receipt.get_node("Modal/CenterContainer/Content/Details")
+	var label: Label = shift.receipt.get_node("Modal/CenterContainer/Content/TextScroll/Details")
 	expect(label.text.contains("Курьер") and label.text.contains("доставке"), "Профиль/реплика отсутствуют в чеке")
 	if "--capture" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t26"))

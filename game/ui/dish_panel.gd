@@ -107,7 +107,7 @@ func refresh() -> void:
 	if not dish.is_empty():
 		var states: Dictionary = {DishModel.Readiness.ASSEMBLING: "Сборка", DishModel.Readiness.FOLDED: "Свёрнуто", DishModel.Readiness.COOKED: "Готово", DishModel.Readiness.BURNT: "Подгорело"}
 		var locations: Dictionary = {&"board_1": "Доска 1", &"board_2": "Доска 2", &"grill_1": "Гриль 1", &"grill_2": "Гриль 2", &"delivery_1": "Выдача 1", &"delivery_2": "Выдача 2", &"held": "В руках", &"falling": "Падает", &"floor": "На полу"}
-		text = "%s · %s · нагрев %.1f / %.0f H" % [locations[dish.location_id], states[dish.readiness], dish.heat, dish.heat_target]
+		text = "%s · %s" % [locations[dish.location_id], states[dish.readiness]]
 	if not dish.is_empty() and dish.cooling_started:
 		text += " · после снятия %.1f с" % dish.seconds_since_removed
 	if order.state == "cancelled":

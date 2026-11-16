@@ -70,7 +70,7 @@ func _test_ui() -> void:
 	shift.set_process(false)
 	shift.interaction.world_pressed.connect(func(_target: KitchenFocusArea, _point: Vector3) -> void: _world_presses += 1)
 	var receipt: OrderReceipt = shift.receipt
-	var details: Label = receipt.get_node("Modal/CenterContainer/Content/Details")
+	var details: Label = receipt.get_node("Modal/CenterContainer/Content/TextScroll/Details")
 	_expect(not receipt.is_open() and details.text.is_empty(), "Закрытый чек раскрывает состав")
 	await _click(receipt.get_node("ReceiptButton"))
 	_expect(receipt.is_open() and details.text.contains("Курица") and details.text.contains("192"), "Крупный чек не содержит состав/цену")
