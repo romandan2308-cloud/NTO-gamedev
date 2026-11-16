@@ -21,6 +21,9 @@ func refresh() -> void:
 			capsule.radius = 0.18
 			capsule.height = 1.2
 			body.mesh = capsule
+			var material := StandardMaterial3D.new()
+			material.albedo_color = QueueService.GUESTS.profiles[order.guest_type].color
+			body.material_override = material
 			body.position.y = 0.9
 			guest.add_child(body)
 			var label := Label3D.new()
@@ -34,7 +37,7 @@ func refresh() -> void:
 		_guests[order.id].position = Vector3(-2.4 + index * 1.2, 0, -2.8)
 		var label: Label3D = _guests[order.id].get_node("Number")
 		var remaining: float = maxf(0.0, order.patience_seconds - (_shift.session.shift_elapsed_seconds - order.arrived_at))
-		label.text = "№%s · %d с" % [order.id, ceili(remaining)]
+		label.text = "%s №%s · %d с" % [QueueService.GUESTS.profiles[order.guest_type].name, order.id, ceili(remaining)]
 	for id: StringName in _guests.keys():
 		if id not in ids:
 			_guests[id].queue_free()
