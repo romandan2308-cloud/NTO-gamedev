@@ -7,6 +7,7 @@ const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.t
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
+var phone: PhoneController
 var guests: GuestQueueView
 var queue: QueueService
 var menu: MenuService
@@ -128,6 +129,9 @@ func _ready() -> void:
 	guests = GuestQueueView.new()
 	guests.name = "Guests"
 	$World.add_child(guests)
+	phone = PhoneController.new()
+	add_child(phone)
+	phone.configure(self)
 	guests.configure(self)
 
 
