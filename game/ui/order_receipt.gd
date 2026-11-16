@@ -86,6 +86,10 @@ func refresh() -> void:
 		var state: String = orders.snapshot(id).state
 		_summaries[id].text = "Чек №%s%s" % [id, " ×" if state == "cancelled" else " ✓" if state == "served" else ""]
 		_summaries[id].disabled = not _can_act()
+		var patience: ProgressBar = _summaries[id].get_node("Patience")
+		var order_state: Dictionary = orders.snapshot(id)
+		patience.visible = order_state.state == "active"
+		patience.value = maxf(0.0, 100.0 * (1.0 - maxf(0.0, session.shift_elapsed_seconds - order_state.arrived_at) / order_state.patience_seconds))
 	if not is_open():
 		return
 	var lines: PackedStringArray = ["ЗАКАЗ №%s · %s" % [order_id, order.size_name]]
@@ -138,6 +142,12 @@ func _button(parent: Node, id: String, title: String) -> Button:
 
 func _sync_summaries() -> void:
 	var snapshots: Array[Dictionary] = orders.snapshots()
+	var shown: Array[StringName] = []
+	for order: Dictionary in snapshots:
+		if order.state == "active": shown.append(order.id)
+	for index: int in range(snapshots.size() - 1, -1, -1):
+		if shown.size() >= 4: break
+		if snapshots[index].id not in shown: shown.append(snapshots[index].id)
 	for index: int in range(snapshots.size()):
 		var order: Dictionary = snapshots[index]
 		if not _summaries.has(order.id):
@@ -145,10 +155,17 @@ func _sync_summaries() -> void:
 			summary.name = "ReceiptButton" if index == 0 else "ReceiptButton" + String(order.id)
 			summary.size = Vector2(115, 44)
 			summary.add_theme_font_size_override("font_size", 18)
+			var bar := ProgressBar.new()
+			bar.name = "Patience"
+			bar.position = Vector2(0, 38)
+			bar.size = Vector2(115, 6)
+			bar.show_percentage = false
+			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			summary.add_child(bar)
 			add_child(summary)
 			move_child(summary, 0)
 			summary.pressed.connect(open_receipt.bind(order.id))
 			_summaries[order.id] = summary
 		var button: Button = _summaries[order.id]
-		button.visible = index >= maxi(0, snapshots.size() - 4)
-		button.position = Vector2(24 + (index - maxi(0, snapshots.size() - 4)) * 120, 130)
+		button.visible = order.id in shown
+		button.position = Vector2(24 + shown.find(order.id) * 120, 130)

@@ -7,6 +7,8 @@ const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.t
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
+var guests: GuestQueueView
+var queue: QueueService
 var menu: MenuService
 var generator: OrderGenerator
 var menu_panel: MenuPanel
@@ -71,13 +73,17 @@ func _ready() -> void:
 	orders = OrderService.new()
 	menu = MenuService.new(loaded.catalog)
 	generator = OrderGenerator.new(loaded.catalog, orders, menu, randi())
-	# Два фиксированных заказа T22; случайный генератор относится к T23.
-	if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
-		push_error(orders.last_error)
-		return
-	if not orders.create_order(&"2", loaded.catalog, &"large", [&"beef", &"cheese_lavash", &"pickled_cucumber", &"fries", &"garlic_sauce"], &"crispy"):
-		push_error(orders.last_error)
-		return
+	# Детерминированные заказы сохранены только для прежних сценарных фикстур.
+	if "--fixture-orders" in OS.get_cmdline_user_args():
+		# Два фиксированных заказа T22; случайный генератор относится к T23.
+		if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
+			push_error(orders.last_error)
+			return
+		if not orders.create_order(&"2", loaded.catalog, &"large", [&"beef", &"cheese_lavash", &"pickled_cucumber", &"fries", &"garlic_sauce"], &"crispy"):
+			push_error(orders.last_error)
+			return
+	else:
+		queue = QueueService.new(orders, generator)
 	receipt = OrderReceipt.new()
 	receipt.name = "OrderReceipt"
 	$Overlay.add_child(receipt)
@@ -119,6 +125,10 @@ func _ready() -> void:
 	$Overlay.add_child(menu_panel)
 	menu_panel.configure(self)
 	menu_panel.modal_changed.connect(_sync_interaction_state)
+	guests = GuestQueueView.new()
+	guests.name = "Guests"
+	$World.add_child(guests)
+	guests.configure(self)
 
 
 func _process(delta: float) -> void:
@@ -148,6 +158,10 @@ func _on_resume_pressed() -> void:
 
 
 func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
+	if queue != null and _phase == ShiftSession.Phase.SHIFT:
+		queue.start()
+		receipt.refresh()
+		fulfillment_panel.refresh()
 	if menu_panel != null and _phase == ShiftSession.Phase.REPORT:
 		menu_panel.close_panel()
 	if fulfillment_panel != null:
@@ -181,6 +195,10 @@ func _on_simulation_advanced(_delta: float, _elapsed: float) -> void:
 
 func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
 	fulfillment.advance(delta, elapsed)
+	if queue != null:
+		queue.advance(elapsed)
+		receipt.refresh()
+		guests.refresh()
 	preparation.sync_views()
 	fulfillment_panel.refresh()
 
