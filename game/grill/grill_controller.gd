@@ -65,4 +65,8 @@ func refresh() -> void:
 		_choices[index].select(0 if _shift.fulfillment.grill_mode(slot) == &"normal" else 1)
 		_choices[index].disabled = not dish.is_empty()
 		_labels[index].text = "Гриль %d · %s" % [index + 1, "свободно" if dish.is_empty() else "№%s · H %.1f / %.0f" % [dish.order_id, dish.heat, dish.heat_target]]
+		if not dish.is_empty() and dish.readiness == DishModel.Readiness.BURNT:
+			_labels[index].text += " · ПОДГОРЕЛО"
+		elif not dish.is_empty() and dish.readiness == DishModel.Readiness.COOKED:
+			_labels[index].text += " · ГОТОВО"
 		_bars[index].value = 0.0 if dish.is_empty() else minf(100.0, 100.0 * dish.heat / dish.heat_target)
