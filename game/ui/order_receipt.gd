@@ -1,0 +1,133 @@
+class_name OrderReceipt
+extends Control
+
+signal modal_changed
+signal binding_changed
+
+var orders: OrderService
+var session: ShiftSession
+var order_id: StringName = &"1"
+var _panel: ColorRect
+var _text: Label
+var _summary: Button
+var _message: Label
+var _actions: Array[Button] = []
+
+
+func configure(model: OrderService, shift_session: ShiftSession) -> void:
+	orders = model
+	session = shift_session
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_summary = Button.new()
+	_summary.name = "ReceiptButton"
+	_summary.position = Vector2(24, 130)
+	_summary.size = Vector2(235, 48)
+	_summary.add_theme_font_size_override("font_size", 22)
+	add_child(_summary)
+	_summary.pressed.connect(open_receipt)
+	_panel = ColorRect.new()
+	_panel.name = "Modal"
+	_panel.color = Color(0.02, 0.03, 0.04, 0.98)
+	add_child(_panel)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	center.name = "CenterContainer"
+	_panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var box := VBoxContainer.new()
+	box.name = "Content"
+	box.custom_minimum_size = Vector2(700, 0)
+	box.add_theme_constant_override("separation", 12)
+	center.add_child(box)
+	_text = Label.new()
+	_text.name = "Details"
+	_text.add_theme_font_size_override("font_size", 24)
+	box.add_child(_text)
+	_message = Label.new()
+	_message.add_theme_font_size_override("font_size", 20)
+	box.add_child(_message)
+	for board: int in [1, 2]:
+		var button: Button = _button(box, "Board%d" % board, "Привязать к доске %d" % board)
+		button.pressed.connect(_bind.bind(StringName("board_%d" % board)))
+		_actions.append(button)
+	var cancel_button: Button = _button(box, "Cancel", "Отменить заказ")
+	cancel_button.pressed.connect(_cancel)
+	_actions.append(cancel_button)
+	_button(box, "Close", "Закрыть чек").pressed.connect(close_receipt)
+	close_receipt()
+	refresh()
+
+
+func is_open() -> bool:
+	return _panel != null and _panel.visible
+
+
+func open_receipt() -> void:
+	if not _can_act():
+		return
+	get_viewport().set_input_as_handled()
+	_message.text = ""
+	_panel.show()
+	refresh()
+	modal_changed.emit()
+
+
+func close_receipt() -> void:
+	get_viewport().set_input_as_handled()
+	_panel.hide()
+	# Состав отсутствует даже в скрытом тексте и в подсказке кнопки.
+	_text.text = ""
+	_message.text = ""
+	modal_changed.emit()
+
+
+func refresh() -> void:
+	var order: Dictionary = orders.snapshot(order_id)
+	_summary.text = "Чек №%s%s" % [order_id, " · отменён" if order.state == "cancelled" else ""]
+	_summary.disabled = not _can_act()
+	if not is_open():
+		return
+	var lines: PackedStringArray = ["ЗАКАЗ №%s · %s" % [order_id, order.size_name]]
+	for line: Dictionary in order.lines:
+		lines.append("%s — %s %s" % [line.name, str(line.amount), line.unit])
+	lines.append("Поджарка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
+	lines.append("Цена: %.0f" % order.price)
+	lines.append("Отменён · оценка 0 · без оплаты" if order.state == "cancelled" else "Активный заказ")
+	if not StringName(order.board_id).is_empty():
+		lines.append("Доска %s · заготовка №%s" % [String(order.board_id).trim_prefix("board_"), order_id])
+	_text.text = "\n".join(lines)
+	for button: Button in _actions:
+		button.disabled = not _can_act() or order.state != "active"
+
+
+func _bind(board: StringName) -> void:
+	if not _can_act():
+		return
+	if not orders.bind_board(order_id, board):
+		_message.text = orders.last_error
+	else:
+		_message.text = "Заказ закреплён за доской."
+		binding_changed.emit()
+	refresh()
+
+
+func _cancel() -> void:
+	if _can_act() and orders.cancel(order_id):
+		_message.text = "Заготовка остаётся на доске. Возврата продуктов нет."
+		binding_changed.emit()
+		refresh()
+
+
+func _can_act() -> bool:
+	return session != null and not session.clock.paused and session.phase in [ShiftSession.Phase.READY, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
+
+
+func _button(parent: Node, id: String, title: String) -> Button:
+	var button := Button.new()
+	button.name = id
+	button.text = title
+	button.custom_minimum_size.y = 44
+	button.add_theme_font_size_override("font_size", 22)
+	parent.add_child(button)
+	return button
