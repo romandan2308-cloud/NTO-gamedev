@@ -120,6 +120,9 @@ func serve(order_id: StringName) -> bool:
 		sample.expected[line.id] = line.amount
 	sample.actual = model.actual_amounts()
 	sample.untidy_fold = model.untidy_fold
+	for line: Dictionary in order.lines:
+		if _categories[line.id] == &"sauce":
+			sample.sauce_uniformity = model.sauce_coverage(line.id)
 	sample.categories = _categories.duplicate()
 	sample.heat_ratio = model.heat_seconds / model.required_heat_seconds
 	sample.seconds_after_ready = model.seconds_after_ready

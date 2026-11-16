@@ -12,6 +12,9 @@ var lavash_id: StringName
 var meat_amount: float = 0.0
 var target_amount: float
 var cells := PackedFloat64Array()
+var layers: Dictionary[StringName, PackedFloat64Array] = {}
+var categories: Dictionary[StringName, StringName] = {}
+var waste_by_ingredient: Dictionary[StringName, float] = {}
 var occupied_cells: int = 0
 var readiness: Readiness = Readiness.ASSEMBLING
 var heat_seconds: float = 0.0
@@ -54,9 +57,90 @@ func _init(dish_id: StringName, order: Dictionary, board_id: StringName, lavash:
 
 func actual_amounts() -> Dictionary[StringName, float]:
 	var amounts: Dictionary[StringName, float] = {lavash_id: 1.0}
-	if meat_amount > 0.0:
-		amounts[PreparationService.MEAT_ID] = meat_amount
+	for ingredient: StringName in layers:
+		var total: float = 0.0
+		for amount: float in layers[ingredient]:
+			total += amount
+		if total > 0.0:
+			amounts[ingredient] = total
 	return amounts
+
+
+func add_amount(ingredient: StringName, category: StringName, cell: int, amount: float) -> void:
+	if not layers.has(ingredient):
+		var layer := PackedFloat64Array()
+		layer.resize(cells.size())
+		layers[ingredient] = layer
+		categories[ingredient] = category
+	var layer: PackedFloat64Array = layers[ingredient]
+	layer[cell] += amount
+	layers[ingredient] = layer
+	if category != &"sauce":
+		if cells[cell] == 0.0:
+			occupied_cells += 1
+		cells[cell] += amount
+	if category == &"meat":
+		meat_amount += amount
+
+
+func edit_solid(from: int, to: int, amount: float, remove: bool) -> float:
+	var total: float = cells[from]
+	var moved: float = minf(amount, total)
+	if moved <= 0.0:
+		return 0.0
+	for ingredient: StringName in layers:
+		if categories[ingredient] == &"sauce":
+			continue
+		var layer: PackedFloat64Array = layers[ingredient]
+		# Полный перенос/удаление обнуляет слой точно, без призрачных ID
+		# из-за остатка порядка машинной погрешности.
+		var part: float = layer[from] if moved == total else moved * (layer[from] / total)
+		layer[from] = maxf(0.0, layer[from] - part)
+		if remove:
+			waste_by_ingredient[ingredient] = waste_by_ingredient.get(ingredient, 0.0) + part
+			if categories[ingredient] == &"meat":
+				meat_amount = maxf(0.0, meat_amount - part)
+		else:
+			layer[to] += part
+		layers[ingredient] = layer
+	cells[from] = maxf(0.0, cells[from] - moved)
+	if remove:
+		waste_amount += moved
+	else:
+		cells[to] += moved
+	occupied_cells = 0
+	for mass: float in cells:
+		if mass > 0.0:
+			occupied_cells += 1
+	return moved
+
+
+func sauce_coverage(ingredient: StringName) -> float:
+	if not layers.has(ingredient) or categories[ingredient] != &"sauce":
+		return 0.0
+	var covered: int = 0
+	var count: int = 0
+	for row: int in range(1, PreparationService.ROWS - 1):
+		for column: int in range(1, PreparationService.COLUMNS - 1):
+			count += 1
+			if layers[ingredient][row * PreparationService.COLUMNS + column] >= GEOMETRY.sauce_visible_minimum:
+				covered += 1
+	return float(covered) / count
+
+
+func _layer_snapshots() -> Dictionary:
+	var copy: Dictionary = {}
+	for ingredient: StringName in layers:
+		copy[ingredient] = layers[ingredient].duplicate()
+	return copy
+
+
+func _coverage_snapshots() -> Dictionary:
+	var copy: Dictionary = {}
+	for ingredient: StringName in layers:
+		if categories[ingredient] == &"sauce":
+			copy[ingredient] = sauce_coverage(ingredient)
+	return copy
 
 
 func snapshot() -> Dictionary:
@@ -65,4 +149,6 @@ func snapshot() -> Dictionary:
 		"target_amount": target_amount, "cells": cells.duplicate(), "occupied_cells": occupied_cells,
 		"readiness": readiness, "heat_seconds": heat_seconds, "required_heat_seconds": required_heat_seconds,
 		"seconds_after_ready": seconds_after_ready, "seconds_since_removed": seconds_since_removed,
-		"actual": actual_amounts(), "geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount}
+		"actual": actual_amounts(), "layers": _layer_snapshots(), "categories": categories.duplicate(),
+		"sauce_coverage": _coverage_snapshots(), "waste_by_ingredient": waste_by_ingredient.duplicate(),
+		"geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount}

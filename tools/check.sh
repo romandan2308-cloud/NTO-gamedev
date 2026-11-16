@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/ingredients_and_sauce_test.gd
+grep -Eq '^PASS: добавки, соусы и покрытие \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/filling_geometry_test.gd
 grep -Eq '^PASS: геометрия начинки и лопатка \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/first_order_test.gd

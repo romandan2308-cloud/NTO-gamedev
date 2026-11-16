@@ -11,7 +11,7 @@ var _orders: OrderService
 var _inventory: InventoryService
 var _drafts: Dictionary[StringName, DishModel] = {}
 var _sequence: int = 0
-var _rate: float
+var _sources: Dictionary[StringName, Dictionary] = {}
 var _base_amount: float
 
 
@@ -19,7 +19,10 @@ func _init(orders: OrderService, inventory: InventoryService, catalog: GameDataC
 	_orders = orders
 	_inventory = inventory
 	_base_amount = catalog.find_ingredient(MEAT_ID).base_amount.value
-	_rate = _base_amount / catalog.balance.ingredient_application_seconds.value
+	for ingredient: IngredientDefinition in catalog.ingredients:
+		var seconds: float = catalog.balance.sauce_application_seconds.value if ingredient.category == "sauce" else catalog.balance.ingredient_application_seconds.value
+		_sources[ingredient.id] = {"category": StringName(ingredient.category), "base_amount": ingredient.base_amount.value,
+			"rate": ingredient.base_amount.value / seconds, "name": ingredient.display_name}
 
 
 func draft(board_id: StringName) -> Dictionary:
@@ -56,6 +59,21 @@ func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
 
 
 func apply_meat(operation_id: StringName, board_id: StringName, position: Vector2, seconds: float) -> float:
+	return apply_ingredient(operation_id, board_id, MEAT_ID, position, seconds)
+
+
+func can_apply(ingredient_id: StringName) -> bool:
+	return _sources.has(ingredient_id) and (ingredient_id == MEAT_ID or _sources[ingredient_id].category in [&"addon", &"sauce"])
+
+
+func source(ingredient_id: StringName) -> Dictionary:
+	return _sources.get(ingredient_id, {}).duplicate(true)
+
+
+func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient_id: StringName, position: Vector2, seconds: float) -> float:
+	if not can_apply(ingredient_id):
+		_reject("Этот продукт пока не наносится")
+		return 0.0
 	last_error = ""
 	if not position.is_finite() or position.x < 0.0 or position.x > 1.0 or position.y < 0.0 or position.y > 1.0 or not is_finite(seconds) or seconds <= 0.0:
 		_reject("Наносите внутри лаваша с положительным временем")
@@ -69,7 +87,7 @@ func apply_meat(operation_id: StringName, board_id: StringName, position: Vector
 	if _drafts[board_id].readiness != DishModel.Readiness.ASSEMBLING:
 		_reject("Свёрнутое блюдо не принимает начинку")
 		return 0.0
-	var used: EconomyService.Result = _inventory.consume(operation_id, MEAT_ID, _rate * seconds)
+	var used: EconomyService.Result = _inventory.consume(operation_id, ingredient_id, _sources[ingredient_id].rate * seconds)
 	if not used.is_ok():
 		_reject(used.error)
 		return 0.0
@@ -77,13 +95,7 @@ func apply_meat(operation_id: StringName, board_id: StringName, position: Vector
 	if used.status != EconomyService.Status.APPLIED:
 		return 0.0
 	var cell: int = mini(floori(position.y * ROWS), ROWS - 1) * COLUMNS + mini(floori(position.x * COLUMNS), COLUMNS - 1)
-	var state: DishModel = _drafts[board_id]
-	var cells: PackedFloat64Array = state.cells
-	if cells[cell] == 0.0:
-		state.occupied_cells += 1
-	cells[cell] += used.entry.amount
-	state.cells = cells
-	state.meat_amount += used.entry.amount
+	_drafts[board_id].add_amount(ingredient_id, _sources[ingredient_id].category, cell, used.entry.amount)
 	return used.entry.amount
 
 
@@ -119,18 +131,7 @@ func _edit_filling(board_id: StringName, source: Vector2, target: Vector2, amoun
 	var to: int = floori(target.y * ROWS) * COLUMNS + floori(target.x * COLUMNS)
 	if from == to and not remove:
 		return 0.0
-	var moved: float = minf(amount, dish.cells[from])
-	dish.cells[from] = maxf(0.0, dish.cells[from] - moved)
-	if remove:
-		dish.meat_amount = maxf(0.0, dish.meat_amount - moved)
-		dish.waste_amount += moved
-	else:
-		dish.cells[to] += moved
-	dish.occupied_cells = 0
-	for mass: float in dish.cells:
-		if mass > 0.0:
-			dish.occupied_cells += 1
-	return moved
+	return dish.edit_solid(from, to, amount, remove)
 
 
 func _reject(message: String) -> bool:
