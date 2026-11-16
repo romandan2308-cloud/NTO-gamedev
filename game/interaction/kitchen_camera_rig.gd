@@ -22,6 +22,8 @@ func view_ids() -> Array[StringName]:
 
 
 func view_name(view_id: StringName) -> String:
+	if view_id == &"floor":
+		return "Пол"
 	return str(_views[view_id].get_meta("display_name")) if _views.has(view_id) else ""
 
 
@@ -40,3 +42,13 @@ func select_view(view_id: StringName) -> bool:
 	current_view = view_id
 	view_changed.emit(view_id)
 	return true
+
+
+func select_floor_view() -> void:
+	var rules: FallRules = FallingDishBody.RULES
+	camera.global_position = to_global(rules.camera_position)
+	camera.look_at(to_global(rules.camera_target), global_basis.y)
+	camera.fov = rules.camera_fov
+	camera.make_current()
+	current_view = &"floor"
+	view_changed.emit(current_view)

@@ -97,16 +97,49 @@ func pickup(order_id: StringName) -> bool:
 	if not _held_order.is_empty():
 		return _reject("В руках уже есть блюдо")
 	var model: DishModel = _find(order_id)
-	if model == null or model.location_id not in SLOTS:
+	if model == null or (model.location_id not in SLOTS and model.location_id not in [&"falling", &"floor"]):
 		return _reject("Нет блюда для захвата")
 	if model.fold_remaining > 0.0 or (model.readiness == DishModel.Readiness.ASSEMBLING and model.fold_step > 0):
 		return _reject("Закончите сгибы или разверните блюдо перед переносом")
 	if model.location_id in [&"board_1", &"board_2"]:
 		_dishes[order_id] = _preparation._detach_draft(model.location_id)
 		_orders._release_board(order_id)
+	if model.location_id in [&"falling", &"floor"]:
+		# Подбор в воздухе не позволяет отменить уже начавшееся падение.
+		register_fall(order_id, model.fall_sequence)
 	model.location_id = &"held"
 	_held_order = order_id
 	last_error = ""
+	return true
+
+
+func release_held(position: Vector3) -> bool:
+	if _held_order.is_empty() or not position.is_finite():
+		return _reject("Нет переносимого блюда или недопустима точка отпускания")
+	var model: DishModel = _dishes[_held_order]
+	model.fall_sequence += 1
+	model.floor_position = position
+	model.location_id = &"falling"
+	_held_order = &""
+	last_error = ""
+	return true
+
+
+func register_fall(order_id: StringName, sequence: int) -> bool:
+	var model: DishModel = _find(order_id)
+	if model == null or model.location_id not in [&"falling", &"floor"] or sequence != model.fall_sequence or sequence <= model.counted_fall_sequence:
+		return false
+	model.counted_fall_sequence = sequence
+	model.falls += 1
+	model.location_id = &"floor"
+	return true
+
+
+func update_floor_pose(order_id: StringName, sequence: int, position: Vector3) -> bool:
+	var model: DishModel = _find(order_id)
+	if model == null or model.location_id not in [&"falling", &"floor"] or model.fall_sequence != sequence or not position.is_finite():
+		return false
+	model.floor_position = position
 	return true
 
 

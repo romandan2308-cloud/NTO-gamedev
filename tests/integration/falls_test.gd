@@ -1,0 +1,129 @@
+extends "res://tests/integration/carry_test.gd"
+
+
+func _run() -> void:
+	create_timer(25.0).timeout.connect(func() -> void:
+		push_error("Проверка падений не завершилась")
+		quit(1))
+	_catalog = GameDataCatalog.load_checked().catalog
+	_test_fall_events()
+	await _test_physics_and_pickup()
+	if _failures == 0:
+		print("PASS: падения, подбор и защита от потери (%d проверок)" % _checks)
+	quit(0 if _failures == 0 else 1)
+
+
+func _test_fall_events() -> void:
+	var f := _ready_fixture()
+	f.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 3.0)
+	var flow := OrderFulfillmentService.new(f.orders, f.model, f.economy, _catalog)
+	Folding.complete(flow, &"1")
+	var id: StringName = flow.dish(&"1").id
+	_expect(not flow.release_held(Vector3.ZERO), "Отпущено блюдо, которого нет в руках")
+	for sequence: int in range(1, 5):
+		_expect(flow.pickup(&"1") and flow.release_held(Vector3(0, 1.7, 2.8)), "Новое падение не начинается после подбора")
+		_expect(flow.held_order.is_empty() and flow.dish(&"1").location_id == &"falling", "Падающее блюдо осталось в руках/слоте")
+		_expect(flow.register_fall(&"1", sequence), "Первое столкновение не зачтено")
+		for bounce: int in range(10):
+			_expect(not flow.register_fall(&"1", sequence), "Отскок дал ещё один штраф")
+		_expect(not flow.register_fall(&"1", sequence - 1), "Старый контакт нового падения начислил штраф")
+		_expect(flow.dish(&"1").falls == sequence, "Число падений неверно")
+	_expect(flow.pickup(&"1") and flow.dish(&"1").id == id, "Подбор потерял ID")
+	_expect(not flow.release_held(Vector3(NAN, 0, 0)) and flow.held_order == &"1", "Некорректная точка потеряла блюдо")
+	_expect(flow.drop(&"board_2") and flow.unfold(&"1") and flow.dish(&"1").falls == 4, "Возврат/разворот снял падения")
+	Folding.complete(flow, &"1")
+	Carrying.move(flow, &"1", &"grill_1")
+	flow.advance(20.0, flow.elapsed + 20.0)
+	Carrying.move(flow, &"1", &"delivery_1")
+	_expect(flow.serve(&"1") and flow.result(&"1").penalties[&"falls"] == 15.0, "Предел -15 не дошёл до выдачи")
+	_expect(f.economy.expenses == 43.0 and f.economy.revenue == 192.0, "Падения изменили стоимость/выручку")
+
+
+func _test_physics_and_pickup() -> void:
+	await _open_working_scene()
+	_send_button(_board_point(Vector2(0.5, 0.5)), true)
+	_shift.session.advance(3.0)
+	_send_button(_board_point(Vector2(0.5, 0.5)), false)
+	await _click(_shift.fulfillment_panel.get_node("DishButton"))
+	await _click(_shift.fulfillment_panel.find_child("Fold", true, false))
+	var rig: KitchenCameraRig = _shift.get_node("World/CameraRig")
+	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
+		var area: Node3D = _shift.get_node("World/Kitchen/Stations/Board1/Fold_" + String(edge))
+		var point: Vector2 = rig.camera.unproject_position(area.global_position)
+		_send_button(point, true)
+		_send_button(point, false)
+		_shift.session.advance(0.45)
+		await _settle()
+	var view: DraftView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView")
+	var instance: int = view.get_instance_id()
+	var dish_id: StringName = _shift.fulfillment.dish(&"1").id
+	await _click_dish_at(&"board_1")
+	await _click(_shift.receipt.get_node("ReceiptButton"))
+	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
+	_expect(_shift.fulfillment.held_order == &"1", "UI вызвал физическое отпускание")
+	# Настоящее мировое нажатие вне Area3D, не команда модели.
+	var release_point: Vector2 = rig.camera.unproject_position(Vector3(0, 1.7, 2.8))
+	_send_button(release_point, true)
+	_send_button(release_point, false)
+	await _settle()
+	_expect(_shift.fulfillment.held_order.is_empty() and _shift.falls._bodies.has(dish_id), "Пустая область не отпустила физический предмет")
+	var body: FallingDishBody = _shift.falls._bodies[dish_id]
+	_expect(view.get_parent() == body and view.get_instance_id() == instance, "Падение создало новую визуальную модель")
+	var height: float = body.global_position.y
+	_expect(height > 1.0 and FallingDishBody.RULES.reachable.has_point(body.global_position), "Физическое падение должно начинаться с высоты, без немедленного восстановления")
+	for frame: int in range(6):
+		await physics_frame
+	_expect(body.global_position.y < height, "Нет настоящего физического падения")
+	_shift.session.pause()
+	await physics_frame
+	var paused_position: Vector3 = body.global_position
+	for frame: int in range(10):
+		await physics_frame
+	_expect(body.global_position.is_equal_approx(paused_position), "Физика падающего блюда не остановилась на паузе")
+	_shift.session.resume()
+	for frame: int in range(100):
+		await physics_frame
+	_expect(body.impact_notifications >= 1 and _shift.fulfillment.dish(&"1").falls == 1, "Физическое столкновение не зарегистрировано")
+	var contacts: int = body.impact_notifications
+	# Контролируемый физический отскок: ещё одно столкновение того же переноса.
+	body.sleeping = false
+	body.apply_central_impulse(Vector3(0, 1.5, 0))
+	for frame: int in range(70):
+		await physics_frame
+	_expect(body.impact_notifications > contacts and _shift.fulfillment.dish(&"1").falls == 1, "Повторное столкновение удвоило штраф/не произошло")
+	await _click(_shift.get_node("Overlay/FloorButton"))
+	_expect(rig.current_view == &"floor", "Нет доступного ракурса пола")
+	await _capture_floor("floor")
+	body.global_position = Vector3(30, -5, 30)
+	body.sleeping = false
+	for frame: int in range(4):
+		await physics_frame
+	_expect(FallingDishBody.RULES.reachable.has_point(body.global_position) and body.global_position.z > 2.0, "Объект вне области не возвращён на доступный пол")
+	_expect(_shift.fulfillment.dish(&"1").falls == 1 and _shift.fulfillment.dish(&"1").id == dish_id and _shift.economy.expenses == 43.0, "Восстановление изменило ID, штраф или расходы")
+	body.global_position = Vector3(0, 0.05, 0)
+	body.sleeping = false
+	for frame: int in range(4):
+		await physics_frame
+	_expect(body.global_position.z > 2.0 and _shift.fulfillment.dish(&"1").falls == 1, "Блюдо под шкафом осталось недоступным/получило второй штраф")
+	await _capture_floor("recovered")
+	var point: Vector2 = rig.camera.unproject_position(body.global_position + Vector3(0, 0.18, 0))
+	_send_button(point, true)
+	_send_button(point, false)
+	await _settle()
+	_expect(_shift.fulfillment.held_order == &"1" and rig.current_view == &"overview", "Нельзя подобрать блюдо с пола")
+	_expect(view.get_instance_id() == instance and view.get_parent() == _shift.get_node("World/CarriedDish"), "Подбор потерял визуальный узел")
+	await _click_slot(&"board_2")
+	_expect(_shift.fulfillment.dish(&"1").location_id == &"board_2" and _shift.fulfillment.dish(&"1").falls == 1, "Подобранное блюдо нельзя вернуть к обработке")
+	_expect(_shift.fulfillment.unfold(&"1") and _shift.fulfillment.dish(&"1").falls == 1, "Исправление отменило штраф падения")
+	_shift.preparation.sync_views()
+	await _capture_floor("returned")
+
+
+func _capture_floor(id: String) -> void:
+	if "--capture" not in OS.get_cmdline_user_args():
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t16"))
+	_shift.preparation.sync_views()
+	await process_frame
+	await RenderingServer.frame_post_draw
+	_expect(root.get_texture().get_image().save_png("res://docs/test_reports/t16/%s.png" % id) == OK, "Кадр падения не записан")

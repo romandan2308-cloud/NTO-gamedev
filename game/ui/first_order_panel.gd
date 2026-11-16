@@ -99,7 +99,7 @@ func refresh() -> void:
 	var text: String = "Привяжите заказ через чек и соберите блюдо."
 	if not dish.is_empty():
 		var states: Dictionary = {DishModel.Readiness.ASSEMBLING: "Сборка", DishModel.Readiness.FOLDED: "Свёрнуто", DishModel.Readiness.COOKED: "Готово", DishModel.Readiness.BURNT: "Подгорело"}
-		var locations: Dictionary = {&"board_1": "Доска 1", &"board_2": "Доска 2", &"grill_1": "Гриль 1", &"grill_2": "Гриль 2", &"delivery_1": "Выдача 1", &"delivery_2": "Выдача 2", &"held": "В руках"}
+		var locations: Dictionary = {&"board_1": "Доска 1", &"board_2": "Доска 2", &"grill_1": "Гриль 1", &"grill_2": "Гриль 2", &"delivery_1": "Выдача 1", &"delivery_2": "Выдача 2", &"held": "В руках", &"falling": "Падает", &"floor": "На полу"}
 		text = "%s · %s · нагрев %.1f / %.0f с" % [locations[dish.location_id], states[dish.readiness], dish.heat_seconds, dish.required_heat_seconds]
 	if order.state == "cancelled":
 		text = "Заказ отменён · оценка 0 · без оплаты"

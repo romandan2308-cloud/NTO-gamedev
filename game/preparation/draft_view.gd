@@ -91,6 +91,7 @@ func sync(state: Dictionary) -> void:
 	_pick_shape.size = Vector3(0.86, 0.34, 0.34) if rolled else Vector3(1.24, 0.08, 0.74)
 	_pick.set_meta("rolled", rolled)
 	_pick.set_meta("held", state.location_id == &"held")
+	_pick.set_meta("on_floor", state.location_id in [&"falling", &"floor"])
 	var progress: float = 1.0 - state.fold_remaining / DishModel.GEOMETRY.fold_seconds if state.fold_remaining > 0.0 else 0.0
 	for index: int in range(_flaps.size()):
 		var fraction: float = 1.0 if state.fold_step > index else progress if state.fold_step == index else 0.0
@@ -100,7 +101,7 @@ func sync(state: Dictionary) -> void:
 	_portions.visible = not rolled
 	_rolled.visible = rolled or (state.fold_step == 3 and state.fold_remaining > 0.0)
 	_rolled.scale = Vector3(1.0, 1.0 if rolled else maxf(0.1, progress), 1.15 if state.untidy_fold else 1.0)
-	_number.visible = rolled or state.location_id == &"held"
+	_number.visible = rolled or state.location_id in [&"held", &"falling", &"floor"]
 	_number.text = "№%s" % state.order_id
 	if state.readiness == DishModel.Readiness.COOKED:
 		_sheet_material.albedo_color = Color(0.42, 0.23, 0.07)
@@ -171,4 +172,4 @@ func _make_layer(ingredient: StringName) -> MultiMeshInstance3D:
 
 func set_carry_mode(enabled: bool) -> void:
 	if _pick != null:
-		_pick.collision_layer = 2 if visible and not _pick.get_meta("held", false) and (enabled or _pick.get_meta("rolled", false)) else 0
+		_pick.collision_layer = 2 if visible and not _pick.get_meta("held", false) and (enabled or _pick.get_meta("rolled", false) or _pick.get_meta("on_floor", false)) else 0

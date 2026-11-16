@@ -99,13 +99,16 @@ func refresh() -> void:
 		else:
 			state = _shift.fulfillment.for_board(id)
 			if not state.is_empty():
-				lines[0] = "Блюдо №%s: %s" % [state.order_id, "в руках" if state.location_id == &"held" else "на гриле" if state.location_id in [&"grill_1", &"grill_2"] else "на выдаче"]
+				lines[0] = "Блюдо №%s: %s" % [state.order_id, "падает" if state.location_id == &"falling" else "на полу" if state.location_id == &"floor" else "в руках" if state.location_id == &"held" else "на гриле" if state.location_id in [&"grill_1", &"grill_2"] else "на выдаче"]
 				lines.append("Нагрев: %.1f / %.0f с" % [state.heat_seconds, state.required_heat_seconds])
 				hint = "Готово: откройте «Блюдо» слева."
 				if state.readiness == DishModel.Readiness.FOLDED:
 					hint = "Дождитесь готовности." if state.location_id == &"grill_1" else "Недоготовлено: верните на гриль."
 				if state.readiness == DishModel.Readiness.BURNT:
 					hint = "Подгорело: выбросите блюдо."
+				if state.location_id in [&"falling", &"floor"]:
+					hint = "Кнопка «Пол»: нажмите на блюдо, чтобы подобрать."
+				lines.append("Падений: %d" % state.falls)
 	if not _shift.fulfillment.result(&"1").is_empty():
 		lines[0] = "Заказ №1 выдан."
 		hint = "Откройте «Отзыв №1» слева."
@@ -188,7 +191,9 @@ func sync_views() -> void:
 		var id: StringName = state.id
 		alive[id] = true
 		var host: Node3D = _shift.get_node("World/CarriedDish")
-		if state.location_id != &"held":
+		if state.location_id in [&"falling", &"floor"]:
+			host = _shift.falls.host_for(state)
+		elif state.location_id != &"held":
 			for area: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 				if area is KitchenFocusArea and area.station_id == state.location_id:
 					host = area
@@ -206,7 +211,7 @@ func sync_views() -> void:
 			view.position.y = 0.07
 		elif state.location_id in [&"delivery_1", &"delivery_2"]:
 			view.position.y = -0.075
-		elif state.location_id == &"held":
+		elif state.location_id in [&"held", &"falling", &"floor"]:
 			view.position = Vector3.ZERO
 		view.sync(state)
 		view.set_carry_mode(_shift.interaction.tool_mode == InteractionController.ToolMode.CARRY)
@@ -215,6 +220,7 @@ func sync_views() -> void:
 			_views[id].hide()
 			_views[id].queue_free()
 			_views.erase(id)
+	_shift.falls.prune()
 	refresh()
 
 
