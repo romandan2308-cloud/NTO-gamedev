@@ -1,0 +1,43 @@
+{
+	"cycles": [
+		{
+			"cycle": 0,
+			"master_effects": 0,
+			"nodes": 12.0,
+			"objects": 1840.0,
+			"resources": 210.0,
+			"static_bytes": 96527411.0,
+			"warmup": true
+		},
+		{
+			"cycle": 1,
+			"master_effects": 0,
+			"nodes": 12.0,
+			"objects": 1840.0,
+			"resources": 210.0,
+			"static_bytes": 96569195.0,
+			"warmup": false
+		},
+		{
+			"cycle": 2,
+			"master_effects": 0,
+			"nodes": 12.0,
+			"objects": 1840.0,
+			"resources": 210.0,
+			"static_bytes": 96570047.0,
+			"warmup": false
+		},
+		{
+			"cycle": 3,
+			"master_effects": 0,
+			"nodes": 12.0,
+			"objects": 1840.0,
+			"resources": 210.0,
+			"static_bytes": 96586403.0,
+			"warmup": false
+		}
+	],
+	"engine": "4.6.3-stable (official)",
+	"note": "one warm-up + 3 complete virtual shifts; accelerated 10-second simulation steps, not human playtime",
+	"status": "passed"
+}
