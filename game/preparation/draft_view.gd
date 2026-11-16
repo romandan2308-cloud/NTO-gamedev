@@ -4,6 +4,7 @@ extends Node3D
 var _sheet: MeshInstance3D
 var _portions: MultiMeshInstance3D
 var _sheet_material := StandardMaterial3D.new()
+var _crust: ShaderMaterial
 var _rolled: MeshInstance3D
 var _pick: KitchenFocusArea
 var _pick_shape: BoxShape3D
@@ -44,7 +45,9 @@ func _init() -> void:
 	roll.height = 0.82
 	roll.radial_segments = 12
 	_rolled.mesh = roll
-	_rolled.material_override = _sheet_material
+	_crust = ShaderMaterial.new()
+	_crust.shader = preload("res://assets/materials/crust.gdshader")
+	_rolled.material_override = _crust
 	_rolled.rotation.z = PI / 2.0
 	_rolled.position.y = 0.145
 	add_child(_rolled)
@@ -85,6 +88,9 @@ func sync(state: Dictionary) -> void:
 	if not visible:
 		return
 	_sheet_material.albedo_color = Color(0.70, 0.55, 0.32) if state.lavash_id == &"plain_lavash" else Color(0.75, 0.46, 0.10)
+	_crust.set_shader_parameter("base_color", _sheet_material.albedo_color)
+	_crust.set_shader_parameter("heat", clampf(state.heat / state.heat_target,0.0,1.0))
+	_crust.set_shader_parameter("overheat", 1.0 if state.readiness == DishModel.Readiness.BURNT else clampf(state.seconds_after_ready / SatisfactionModel.DEFAULT_RULES.burn_window.value,0.0,1.0))
 	var rolled: bool = state.readiness != DishModel.Readiness.ASSEMBLING
 	_pick.station_id = StringName("dish:%s" % state.id)
 	_pick.position.y = 0.18 if rolled else 0.04
@@ -150,13 +156,17 @@ func _make_layer(ingredient: StringName) -> MultiMeshInstance3D:
 	material.albedo_color = PALETTE.colors.get(ingredient, Color.MAGENTA)
 	material.roughness = 0.85
 	var mesh: PrimitiveMesh
-	if ingredient in [&"cucumber", &"pickled_cucumber"]:
+	if ingredient in [&"cucumber", &"pickled_cucumber", &"basic_sauce", &"cheese_sauce", &"garlic_sauce"]:
 		var slice := CylinderMesh.new()
 		slice.top_radius = 0.5
 		slice.bottom_radius = 0.5
 		slice.height = 1.0
 		slice.radial_segments = 10
 		mesh = slice
+	elif ingredient in [&"chicken", &"beef", &"mystery_filling", &"carrot"]:
+		var prism := PrismMesh.new()
+		prism.size = Vector3.ONE
+		mesh = prism
 	else:
 		mesh = BoxMesh.new()
 	mesh.material = material
