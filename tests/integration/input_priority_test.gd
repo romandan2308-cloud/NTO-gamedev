@@ -139,7 +139,7 @@ func _run() -> void:
 	await _click_at(point)
 	_expect(_shift.session.phase == ShiftSession.Phase.REPORT and _counts() == before, "В REPORT доступны действия мира")
 	# Выход очищает флаги viewport и паузу; повторный вход не наследует выбор.
-	await _click_button("Overlay/Margin/Controls/BackButton")
+	await _click_button("Overlay/ReportPanel/MenuButton")
 	_expect(not paused, "Выход оставил дерево на паузе")
 	_expect(root.physics_object_picking, "Выход не восстановил picking viewport")
 	if change_scene_to_file("res://game/shift/shift.tscn") != OK:

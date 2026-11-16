@@ -1,0 +1,72 @@
+class_name ReportPanel
+extends Control
+var _shift: ShiftController
+var _text: Label
+var _details: Label
+var _owner: Label
+
+func configure(shift: ShiftController) -> void:
+	_shift = shift
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var background := ColorRect.new()
+	background.color = Color(0.025, 0.035, 0.045, 1)
+	add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var title := Label.new()
+	title.text = "Смена завершена"
+	title.position = Vector2(40, 25)
+	title.add_theme_font_size_override("font_size", 30)
+	add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(40, 80)
+	scroll.size = Vector2(1200, 510)
+	add_child(scroll)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 1150
+	box.add_theme_constant_override("separation", 16)
+	scroll.add_child(box)
+	_text = _label(box, "Summary")
+	_details = _label(box, "Reasons")
+	_owner = _label(box, "Owner")
+	var menu := Button.new()
+	menu.name = "MenuButton"
+	menu.text = "В меню"
+	menu.position = Vector2(40, 620)
+	menu.size = Vector2(250, 50)
+	add_child(menu)
+	menu.pressed.connect(shift._on_back_pressed)
+	var details := Button.new()
+	details.name = "DetailsButton"
+	details.text = "Причины оценок"
+	details.position = Vector2(310, 620)
+	details.size = Vector2(250, 50)
+	add_child(details)
+	details.pressed.connect(func() -> void: _details.visible = not _details.visible)
+	hide()
+
+func show_result() -> void:
+	var data: Dictionary = _shift.summary.snapshot()
+	if data.is_empty(): return
+	_text.text = "ФИНАНСЫ\nВыручка: %.2f · расходы: %.2f · прибыль: %.2f\nВключено в расходы (не вычитается повторно):\nРассыпано/удалено %.2f · испорчено %.2f · выброшенные блюда %.2f · незавершённые блюда %.2f\n\nОБСЛУЖИВАНИЕ\nВыдано: %d · успешно: %d · отменено: %d · незавершено: %d\nСреднее довольство: %s\nПредварительная оценка обслуживания: %s\nФормула: сумма оценок выданных / все прибывшие. Отмены учитываются как 0.\n\nПереработано: %d порций · использовано зарядов: %d" % [data.revenue, data.expenses, data.profit, data.breakdown.waste, data.breakdown.spoiled, data.breakdown.discarded, data.breakdown.unfinished, data.served.size(), data.successful, data.cancelled.size(), data.unfinished.size(), "Недостаточно данных" if data.mean_rating == null else "%.1f" % data.mean_rating, "Недостаточно данных" if data.service_rating == null else "%.1f" % data.service_rating, data.recovered_portions, data.recycled]
+	var lines := PackedStringArray()
+	for result: Dictionary in data.results:
+		for reason: Dictionary in result.get("reasons", []): lines.append("%s: −%s" % [reason.text, str(reason.penalty)])
+	_details.text = "Причины: " + ("нет оценённых ошибок" if lines.is_empty() else "\n" + "\n".join(lines))
+	_details.hide()
+	_owner.text = ""
+	show()
+	# Ответ владельца появляется после открытия самого отчёта.
+	call_deferred("_owner_call", data)
+
+func _owner_call(data: Dictionary) -> void:
+	var lines: Dictionary = ReportModel.reactions(data)
+	_owner.text = "Владелец — о деньгах: %s\nО гостях: %s" % [lines.money, lines.service]
+
+func _label(parent: Node, id: String) -> Label:
+	var label := Label.new()
+	label.name = id
+	label.custom_minimum_size.x = 1120
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 20)
+	parent.add_child(label)
+	return label

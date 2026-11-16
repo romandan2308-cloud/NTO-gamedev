@@ -7,6 +7,7 @@ const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.t
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
+var report: ReportPanel
 var summary := ShiftSummary.new()
 var phone: PhoneController
 var guests: GuestQueueView
@@ -134,6 +135,10 @@ func _ready() -> void:
 	add_child(phone)
 	phone.configure(self)
 	guests.configure(self)
+	report = ReportPanel.new()
+	report.name = "ReportPanel"
+	$Overlay.add_child(report)
+	report.configure(self)
 
 
 func _process(delta: float) -> void:
@@ -165,6 +170,7 @@ func _on_resume_pressed() -> void:
 func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
 	if _phase == ShiftSession.Phase.REPORT and fulfillment != null:
 		summary.capture(orders, economy, fulfillment, preparation.model)
+		if report != null: report.show_result()
 	if queue != null and _phase == ShiftSession.Phase.SHIFT:
 		queue.start()
 		receipt.refresh()
