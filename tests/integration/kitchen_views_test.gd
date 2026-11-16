@@ -64,6 +64,9 @@ func _run() -> void:
 		await physics_frame
 		await process_frame
 		_expect(rig.current_view == area.view_id, "Нажатие на 3D-зону не открывает её ракурс: %s" % id)
+		if id == &"cash_register":
+			_expect(shift.fulfillment_panel.is_open(), "Касса не открывает выбор номера")
+			await _click(shift.fulfillment_panel._modal.find_child("Close", true, false))
 	await _click(shift.get_node("Overlay/Navigation/Buttons/grill") as Button)
 	await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button)
 	await _click(shift.get_node("Overlay/Margin/Controls/PauseButton") as Button)

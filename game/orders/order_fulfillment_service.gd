@@ -16,6 +16,7 @@ func set_grill_mode(slot: StringName, mode: StringName) -> bool:
 	last_error = ""
 	return true
 
+var ignore_wait_time: bool = false
 var last_error: String = ""
 var _orders: OrderService
 var _preparation: PreparationService
@@ -289,7 +290,7 @@ func serve(order_id: StringName) -> bool:
 	sample.heat_ratio = model.heat / model.heat_target
 	sample.seconds_after_ready = model.seconds_after_ready
 	sample.seconds_since_removed = model.seconds_since_removed
-	sample.waited_seconds = maxf(0.0, _elapsed - float(order.arrived_at))
+	sample.waited_seconds = 0.0 if ignore_wait_time else maxf(0.0, _elapsed - float(order.arrived_at))
 	sample.patience_seconds = order.patience_seconds
 	sample.guest = SatisfactionModel.Guest.NEIGHBOUR if order.guest_type == &"neighbour" else SatisfactionModel.Guest.CRISPY_LOVER if order.guest_type == &"crispy" else SatisfactionModel.Guest.NORMAL
 	var evaluation: SatisfactionModel.Result = SatisfactionModel.evaluate(sample)
