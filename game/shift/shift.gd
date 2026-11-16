@@ -42,6 +42,7 @@ var _previous_picking: bool = false
 
 
 func _ready() -> void:
+	SoundSettings.apply(SoundSettings.load_volume())
 	_previous_picking = get_viewport().physics_object_picking
 	# Весь ввод мира проходит через InteractionController, без второго
 	# обработчика object picking на каждой Area3D.
