@@ -40,12 +40,19 @@ func _detach_draft(board_id: StringName) -> DishModel:
 	return dish
 
 
+func _attach_draft(board_id: StringName, dish: DishModel) -> void:
+	assert(not _drafts.has(board_id))
+	_drafts[board_id] = dish
+
+
 func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
 	var order: Dictionary = _active_order(board_id)
 	if order.is_empty():
 		return false
 	if _drafts.has(board_id):
 		return _reject("На доске уже лежит лаваш")
+	if _orders.has_dish(order.id):
+		return _reject("У заказа уже есть блюдо")
 	var stock: Dictionary = _inventory.stock(ingredient_id)
 	if stock.is_empty() or stock["unit"] != &"sheet":
 		return _reject("Выберите лаваш")
@@ -54,6 +61,7 @@ func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
 	if used.status != EconomyService.Status.APPLIED:
 		return _reject(used.error if not used.is_ok() else "Лист уже учтён")
 	_drafts[board_id] = DishModel.new(StringName("dish:%d" % _sequence), order, board_id, ingredient_id, _base_amount * order.size_multiplier)
+	_orders._set_dish(order.id, true)
 	last_error = ""
 	return true
 

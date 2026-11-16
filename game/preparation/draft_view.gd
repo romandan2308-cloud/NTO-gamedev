@@ -5,6 +5,8 @@ var _sheet: MeshInstance3D
 var _portions: MultiMeshInstance3D
 var _sheet_material := StandardMaterial3D.new()
 var _rolled: MeshInstance3D
+var _pick: KitchenFocusArea
+var _pick_shape: BoxShape3D
 var _flaps: Array[Node3D] = []
 var _number: Label3D
 var _layers: Dictionary[StringName, MultiMeshInstance3D] = {}
@@ -64,6 +66,17 @@ func _init() -> void:
 		hinge.add_child(flap)
 		add_child(hinge)
 		_flaps.append(hinge)
+	_pick = KitchenFocusArea.new()
+	_pick.name = "PickArea"
+	_pick.view_id = &"overview"
+	_pick.collision_layer = 0
+	_pick.collision_mask = 0
+	_pick.monitoring = false
+	var collision := CollisionShape3D.new()
+	_pick_shape = BoxShape3D.new()
+	collision.shape = _pick_shape
+	_pick.add_child(collision)
+	add_child(_pick)
 	visible = false
 
 
@@ -73,6 +86,11 @@ func sync(state: Dictionary) -> void:
 		return
 	_sheet_material.albedo_color = Color(0.70, 0.55, 0.32) if state.lavash_id == &"plain_lavash" else Color(0.75, 0.46, 0.10)
 	var rolled: bool = state.readiness != DishModel.Readiness.ASSEMBLING
+	_pick.station_id = StringName("dish:%s" % state.id)
+	_pick.position.y = 0.18 if rolled else 0.04
+	_pick_shape.size = Vector3(0.86, 0.34, 0.34) if rolled else Vector3(1.24, 0.08, 0.74)
+	_pick.set_meta("rolled", rolled)
+	_pick.set_meta("held", state.location_id == &"held")
 	var progress: float = 1.0 - state.fold_remaining / DishModel.GEOMETRY.fold_seconds if state.fold_remaining > 0.0 else 0.0
 	for index: int in range(_flaps.size()):
 		var fraction: float = 1.0 if state.fold_step > index else progress if state.fold_step == index else 0.0
@@ -82,7 +100,7 @@ func sync(state: Dictionary) -> void:
 	_portions.visible = not rolled
 	_rolled.visible = rolled or (state.fold_step == 3 and state.fold_remaining > 0.0)
 	_rolled.scale = Vector3(1.0, 1.0 if rolled else maxf(0.1, progress), 1.15 if state.untidy_fold else 1.0)
-	_number.visible = rolled
+	_number.visible = rolled or state.location_id == &"held"
 	_number.text = "№%s" % state.order_id
 	if state.readiness == DishModel.Readiness.COOKED:
 		_sheet_material.albedo_color = Color(0.42, 0.23, 0.07)
@@ -149,3 +167,8 @@ func _make_layer(ingredient: StringName) -> MultiMeshInstance3D:
 	view.multimesh = instances
 	add_child(view)
 	return view
+
+
+func set_carry_mode(enabled: bool) -> void:
+	if _pick != null:
+		_pick.collision_layer = 2 if visible and not _pick.get_meta("held", false) and (enabled or _pick.get_meta("rolled", false)) else 0

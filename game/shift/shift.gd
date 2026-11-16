@@ -10,6 +10,7 @@ var economy: EconomyService
 var orders: OrderService
 var receipt: OrderReceipt
 var folding: FoldingController
+var carry: CarryController
 var preparation: PreparationController
 var fulfillment: OrderFulfillmentService
 var fulfillment_panel: FirstOrderPanel
@@ -88,6 +89,10 @@ func _ready() -> void:
 	folding.name = "Folding"
 	add_child(folding)
 	folding.configure(self)
+	carry = CarryController.new()
+	carry.name = "Carry"
+	add_child(carry)
+	carry.configure(self)
 
 
 func _process(delta: float) -> void:
@@ -215,6 +220,11 @@ func _on_view_changed(view_id: StringName) -> void:
 
 
 func _refresh_view_caption() -> void:
+	if fulfillment != null and not fulfillment.held_order.is_empty():
+		_view_caption.text = "№%s в руках · нажмите на свободную доску, гриль или поднос" % fulfillment.held_order
+		if not fulfillment.last_error.is_empty():
+			_view_caption.text = "%s · №%s остаётся в руках" % [fulfillment.last_error, fulfillment.held_order]
+		return
 	var names: Dictionary = {
 		InteractionController.ToolMode.INSPECT: "Осмотр",
 		InteractionController.ToolMode.SCOOP: "Продукт",

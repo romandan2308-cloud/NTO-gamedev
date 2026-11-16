@@ -20,11 +20,9 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	for number: int in [1, 2]:
 		var id: StringName = StringName("board_%d" % number)
 		_boards[id] = shift.get_node("World/Kitchen/Stations/Board%d" % number)
-		var view := DraftView.new()
-		view.name = "DraftView"
-		view.position.y = 0.055
-		_boards[id].add_child(view)
-		_views[id] = view
+	var held_host := Node3D.new()
+	held_host.name = "CarriedDish"
+	shift.get_node("World").add_child(held_host)
 	_hud = PanelContainer.new()
 	_hud.name = "PreparationStatus"
 	_hud.position = Vector2(900, 130)
@@ -47,6 +45,14 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 		_message = "Зажмите кучку и ведите лопатку в другую точку."
 		refresh())
 	tools.add_child(spatula)
+	var carry := Button.new()
+	carry.name = "Carry"
+	carry.text = "Перенос"
+	carry.custom_minimum_size.y = 40
+	carry.pressed.connect(func() -> void:
+		_shift.interaction.select_tool(InteractionController.ToolMode.CARRY)
+		sync_views())
+	tools.add_child(carry)
 	var remove := CheckButton.new()
 	remove.name = "RemoveMode"
 	remove.text = "Лопаткой в отходы"
@@ -60,7 +66,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift.interaction.world_pressed.connect(_on_world_pressed)
 	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
 	shift.interaction.gesture_cancelled.connect(_stop_painting)
-	shift.interaction.selection_changed.connect(refresh)
+	shift.interaction.selection_changed.connect(sync_views)
 	shift.session.simulation_advanced.connect(_advance)
 	refresh()
 
@@ -69,7 +75,7 @@ func refresh() -> void:
 	if _hud == null:
 		return
 	_hud.visible = not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
-	if _shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open():
+	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
 	var hint: String = _message
@@ -89,11 +95,11 @@ func refresh() -> void:
 				lines.append("Покрытие начинки: %.0f%%" % (100.0 * state.occupied_cells / (PreparationService.COLUMNS * PreparationService.ROWS)))
 			if state.readiness != DishModel.Readiness.ASSEMBLING:
 				lines[0] = "Блюдо №%s свёрнуто." % state.order_id
-				hint = "Перенос — кнопка «Блюдо» слева."
+				hint = "Нажмите на свёрнутое блюдо для переноса."
 		else:
 			state = _shift.fulfillment.for_board(id)
 			if not state.is_empty():
-				lines[0] = "Блюдо №%s: %s" % [state.order_id, "на гриле" if state.location_id == &"grill_1" else "на выдаче"]
+				lines[0] = "Блюдо №%s: %s" % [state.order_id, "в руках" if state.location_id == &"held" else "на гриле" if state.location_id in [&"grill_1", &"grill_2"] else "на выдаче"]
 				lines.append("Нагрев: %.1f / %.0f с" % [state.heat_seconds, state.required_heat_seconds])
 				hint = "Готово: откройте «Блюдо» слева."
 				if state.readiness == DishModel.Readiness.FOLDED:
@@ -112,13 +118,15 @@ func refresh() -> void:
 
 func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	_stop_painting()
+	if not _shift.fulfillment.held_order.is_empty():
+		return
 	if not _boards.has(target.station_id):
 		return
 	if not _can_work():
 		_message = "Сначала начните смену."
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.LAVASH:
 		if model.place_lavash(target.station_id, _shift.interaction.selected_ingredient_id):
-			_views[target.station_id].sync(model.draft(target.station_id))
+			sync_views()
 			_message = "Лист оплачен. Выберите продукт."
 		else:
 			_message = model.last_error
@@ -152,7 +160,7 @@ func _advance(delta: float, _elapsed: float) -> void:
 				elif model.can_apply(_shift.interaction.selected_ingredient_id):
 					amount = model.apply_ingredient(StringName("prep:apply:%d" % _step), _painting_board, _shift.interaction.selected_ingredient_id, uv, delta)
 				if amount > 0.0:
-					_views[_painting_board].sync(model.draft(_painting_board))
+					sync_views()
 					_message = "Отпустите ЛКМ, чтобы остановиться."
 				elif not model.last_error.is_empty():
 					_message = model.last_error
@@ -175,25 +183,38 @@ func _can_work() -> bool:
 
 
 func sync_views() -> void:
-	for board_id: StringName in _views:
-		var state: Dictionary = model.draft(board_id)
-		if state.is_empty():
-			state = _shift.fulfillment.for_board(board_id)
-		var view: DraftView = _views[board_id]
-		if not state.is_empty():
-			var host: Node3D = _boards[board_id]
+	var alive: Dictionary[StringName, bool] = {}
+	for state: Dictionary in _shift.fulfillment.all_dishes():
+		var id: StringName = state.id
+		alive[id] = true
+		var host: Node3D = _shift.get_node("World/CarriedDish")
+		if state.location_id != &"held":
 			for area: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 				if area is KitchenFocusArea and area.station_id == state.location_id:
 					host = area
 					break
-			if view.get_parent() != host:
-				view.reparent(host, false)
-			view.position = Vector3(0, 0.055, 0)
-			if state.location_id == &"grill_1":
-				view.position.y = 0.07
-			elif state.location_id == &"delivery_1":
-				view.position.y = -0.075
+		if not _views.has(id):
+			var created := DraftView.new()
+			created.name = "DraftView"
+			host.add_child(created)
+			_views[id] = created
+		var view: DraftView = _views[id]
+		if view.get_parent() != host:
+			view.reparent(host, false)
+		view.position = Vector3(0, 0.055, 0)
+		if state.location_id in [&"grill_1", &"grill_2"]:
+			view.position.y = 0.07
+		elif state.location_id in [&"delivery_1", &"delivery_2"]:
+			view.position.y = -0.075
+		elif state.location_id == &"held":
+			view.position = Vector3.ZERO
 		view.sync(state)
+		view.set_carry_mode(_shift.interaction.tool_mode == InteractionController.ToolMode.CARRY)
+	for id: StringName in _views.keys():
+		if not alive.has(id):
+			_views[id].hide()
+			_views[id].queue_free()
+			_views.erase(id)
 	refresh()
 
 

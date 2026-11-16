@@ -27,7 +27,7 @@ func _run() -> void:
 	f.model.move_filling(&"board_1", Vector2(0.5, 0.5), Vector2(0.3, 0.5), 30.0)
 	f.model.move_filling(&"board_1", Vector2(0.5, 0.5), Vector2(0.7, 0.5), 30.0)
 	_expect(Folding.complete(flow, &"1") and not flow.dish(&"1").untidy_fold and f.economy.expenses == 43.0, "Исправление не сняло штраф/повторно оплатило лист")
-	flow.move_to_grill(&"1")
+	Carrying.move(flow, &"1", &"grill_1")
 	flow.advance(0.1, flow.elapsed + 0.1)
 	_expect(not flow.unfold(&"1"), "Разворот после начала нагрева")
 	await _open_working_scene()

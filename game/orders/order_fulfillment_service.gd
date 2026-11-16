@@ -10,6 +10,11 @@ var _results: Dictionary[StringName, Dictionary] = {}
 var _categories: Dictionary[StringName, StringName] = {}
 var _names: Dictionary[StringName, String] = {}
 var _elapsed: float = 0.0
+var _held_order: StringName = &""
+const SLOTS: Array[StringName] = [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2"]
+var held_order: StringName:
+	get:
+		return _held_order
 const FOLD_EDGES: Array[StringName] = [&"left", &"right", &"bottom", &"roll"]
 var elapsed: float:
 	get:
@@ -49,7 +54,7 @@ func fold_edge(order_id: StringName, edge: StringName) -> bool:
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
-	if model.readiness != DishModel.Readiness.ASSEMBLING or model.fold_remaining > 0.0 or model.fold_step >= FOLD_EDGES.size():
+	if model.location_id not in [&"board_1", &"board_2"] or model.readiness != DishModel.Readiness.ASSEMBLING or model.fold_remaining > 0.0 or model.fold_step >= FOLD_EDGES.size():
 		return _reject("Дождитесь окончания сгиба")
 	if edge != FOLD_EDGES[model.fold_step]:
 		return _reject("Сначала %s край" % {&"left": "левый", &"right": "правый", &"bottom": "нижний", &"roll": "заключительный"}[FOLD_EDGES[model.fold_step]])
@@ -74,30 +79,54 @@ func unfold(order_id: StringName) -> bool:
 	return true
 
 
-func move_to_grill(order_id: StringName) -> bool:
-	var model: DishModel = _active_dish(order_id)
-	if model == null:
-		return false
-	if model.readiness != DishModel.Readiness.FOLDED or model.reached_target or model.location_id == &"grill_1":
-		return _reject("На гриль можно перенести только свёрнутое недоготовленное блюдо")
-	if _occupied(&"grill_1"):
-		return _reject("Упрощённый гриль занят")
-	if not _dishes.has(order_id):
-		_dishes[order_id] = _preparation._detach_draft(model.origin_board)
-	model.location_id = &"grill_1"
+func all_dishes() -> Array[Dictionary]:
+	var snapshots: Array[Dictionary] = []
+	for model: DishModel in _all_models():
+		snapshots.append(model.snapshot())
+	return snapshots
+
+
+func at_slot(slot: StringName) -> Dictionary:
+	for model: DishModel in _all_models():
+		if model.location_id == slot:
+			return model.snapshot()
+	return {}
+
+
+func pickup(order_id: StringName) -> bool:
+	if not _held_order.is_empty():
+		return _reject("В руках уже есть блюдо")
+	var model: DishModel = _find(order_id)
+	if model == null or model.location_id not in SLOTS:
+		return _reject("Нет блюда для захвата")
+	if model.fold_remaining > 0.0 or (model.readiness == DishModel.Readiness.ASSEMBLING and model.fold_step > 0):
+		return _reject("Закончите сгибы или разверните блюдо перед переносом")
+	if model.location_id in [&"board_1", &"board_2"]:
+		_dishes[order_id] = _preparation._detach_draft(model.location_id)
+		_orders._release_board(order_id)
+	model.location_id = &"held"
+	_held_order = order_id
 	last_error = ""
 	return true
 
 
-func move_to_delivery(order_id: StringName) -> bool:
-	var model: DishModel = _active_dish(order_id)
-	if model == null:
-		return false
-	if model.location_id != &"grill_1" or model.readiness == DishModel.Readiness.BURNT:
-		return _reject("Перенесите с гриля блюдо, которое не подгорело")
-	if _occupied(&"delivery_1"):
-		return _reject("Поднос выдачи занят")
-	model.location_id = &"delivery_1"
+func drop(slot: StringName) -> bool:
+	if _held_order.is_empty() or slot not in SLOTS:
+		return _reject("Выберите свободную доску, гриль или поднос")
+	var model: DishModel = _dishes[_held_order]
+	if _occupied(slot):
+		return _reject("Место занято; блюдо остаётся в руках")
+	if slot in [&"grill_1", &"grill_2"] and (model.readiness != DishModel.Readiness.FOLDED or model.reached_target):
+		return _reject("На гриль можно положить только свёрнутое недоготовленное блюдо")
+	if slot in [&"delivery_1", &"delivery_2"] and model.readiness in [DishModel.Readiness.ASSEMBLING, DishModel.Readiness.BURNT]:
+		return _reject("На выдачу нужно свёрнутое блюдо, которое не подгорело")
+	if slot in [&"board_1", &"board_2"]:
+		if not _orders._relocate_board(model.order_id, slot):
+			return _reject(_orders.last_error)
+		_preparation._attach_draft(slot, model)
+		_dishes.erase(_held_order)
+	model.location_id = slot
+	_held_order = &""
 	last_error = ""
 	return true
 
@@ -106,9 +135,13 @@ func discard(order_id: StringName) -> bool:
 	var model: DishModel = _find(order_id)
 	if model == null:
 		return _reject("Нет блюда для выбрасывания")
-	_preparation._detach_draft(model.origin_board)
+	if model.location_id in [&"board_1", &"board_2"]:
+		_preparation._detach_draft(model.location_id)
 	_dishes.erase(order_id)
-	_orders.discard_draft(model.origin_board)
+	_orders._release_board(order_id)
+	_orders._set_dish(order_id, false)
+	if _held_order == order_id:
+		_held_order = &""
 	last_error = ""
 	return true
 
@@ -133,8 +166,8 @@ func advance(delta: float, elapsed: float) -> void:
 			if draft.fold_step == FOLD_EDGES.size():
 				draft.untidy_fold = draft.geometry().untidy
 				draft.readiness = DishModel.Readiness.FOLDED
-	for model: DishModel in _dishes.values():
-		if model.location_id == &"grill_1" and model.readiness != DishModel.Readiness.BURNT:
+	for model: DishModel in _all_models():
+		if model.location_id in [&"grill_1", &"grill_2"] and model.readiness != DishModel.Readiness.BURNT:
 			model.heat_seconds += step
 			if model.heat_seconds >= model.required_heat_seconds:
 				model.reached_target = true
@@ -148,7 +181,7 @@ func serve(order_id: StringName) -> bool:
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
-	if model.location_id != &"delivery_1" or model.readiness == DishModel.Readiness.ASSEMBLING:
+	if model.location_id not in [&"delivery_1", &"delivery_2"] or model.readiness == DishModel.Readiness.ASSEMBLING:
 		return _reject("Положите свёрнутое блюдо в зону выдачи")
 	var order: Dictionary = _orders.snapshot(order_id)
 	var sample := SatisfactionModel.Sample.new()
@@ -201,11 +234,21 @@ func _active_dish(order_id: StringName) -> DishModel:
 	return model
 
 
-func _occupied(location_id: StringName) -> bool:
+func _all_models() -> Array[DishModel]:
+	var models: Array[DishModel] = []
 	for model: DishModel in _dishes.values():
-		if model.location_id == location_id:
-			return true
-	return false
+		models.append(model)
+	for board: StringName in [&"board_1", &"board_2"]:
+		var model: DishModel = _preparation._dish(board)
+		if model != null:
+			models.append(model)
+	return models
+
+
+func _occupied(location_id: StringName) -> bool:
+	if location_id in [&"board_1", &"board_2"] and not _orders.board_order(location_id).is_empty():
+		return true
+	return not at_slot(location_id).is_empty()
 
 
 func _reject(message: String) -> bool:

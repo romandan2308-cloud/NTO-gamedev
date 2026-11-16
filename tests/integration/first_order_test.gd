@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Carrying = preload("res://tests/support/carry_steps.gd")
 const Folding = preload("res://tests/support/folding_steps.gd")
 
 const IDS: Array[StringName] = [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]
@@ -34,10 +35,10 @@ class Fixture extends RefCounted:
 
 	func deliver(heat: float = 20.0) -> void:
 		Folding.complete(flow, &"1")
-		flow.move_to_grill(&"1")
+		Carrying.move(flow, &"1", &"grill_1")
 		if heat > 0.0:
 			tick(heat)
-		flow.move_to_delivery(&"1")
+		Carrying.move(flow, &"1", &"delivery_1")
 
 
 var _checks: int = 0
@@ -78,13 +79,13 @@ func _test_model_cycle() -> void:
 	var id: StringName = f.flow.dish(&"1").id
 	_expect(Folding.complete(f.flow, &"1") and not Folding.complete(f.flow, &"1"), "Сгиб не защищён от повтора")
 	_expect(f.preparation.apply_meat(&"after-fold", &"board_1", Vector2(0.5, 0.5), 3.0) == 0.0, "Свёрнутое блюдо принимает продукты")
-	_expect(not f.flow.move_to_delivery(&"1") and not f.flow.serve(&"1"), "Выдача обошла расположение блюда")
-	_expect(f.flow.move_to_grill(&"1") and f.preparation.draft(&"board_1").is_empty(), "На гриле создана копия вместо переноса")
+	_expect(not f.flow.drop(&"delivery_1") and not f.flow.serve(&"1"), "Выдача обошла расположение блюда")
+	_expect(Carrying.move(f.flow, &"1", &"grill_1") and f.preparation.draft(&"board_1").is_empty(), "На гриле создана копия вместо переноса")
 	_expect(f.flow.dish(&"1").id == id and f.flow.dish(&"1").location_id == &"grill_1", "Перенос потерял идентичность блюда")
 	f.tick(20.0)
 	f.flow.advance(20.0, f.elapsed)
 	_expect(f.flow.dish(&"1").heat_seconds == 20.0 and f.flow.dish(&"1").readiness == DishModel.Readiness.COOKED, "Повтор шага времени изменил нагрев")
-	_expect(f.flow.move_to_delivery(&"1") and f.flow.dish(&"1").actual[&"chicken"] == 100.0, "Перенос на выдачу потерял реальный состав")
+	_expect(Carrying.move(f.flow, &"1", &"delivery_1") and f.flow.dish(&"1").actual[&"chicken"] == 100.0, "Перенос на выдачу потерял реальный состав")
 	_expect(f.flow.serve(&"1"), "Первый заказ не выдаётся")
 	_expect(f.orders.snapshot(&"1").state == "served" and f.orders.snapshot(&"1").rating == 60.0, "Оценка не сохранена в выданном заказе")
 	_expect(f.economy.revenue == 192.0 and f.economy.expenses == 43.0 and f.economy.profit == 149.0, "Цена, реальные расходы или прибыль неверны")
@@ -116,7 +117,8 @@ func _test_actual_mistakes() -> void:
 	var cold := Fixture.new(_catalog)
 	cold.prepare()
 	cold.deliver()
-	_expect(not cold.flow.move_to_grill(&"1"), "Готовое блюдо повторно нагревается")
+	_expect(not Carrying.move(cold.flow, &"1", &"grill_1") and cold.flow.held_order == &"1", "Готовое блюдо повторно нагревается")
+	_expect(cold.flow.drop(&"delivery_1"), "После отказа блюдо не осталось доступным для размещения")
 	cold.tick(60.0)
 	_expect(cold.flow.serve(&"1") and cold.flow.result(&"1").penalties[&"cooling"] == 20.0, "Остывание не связано с реальным временем после снятия")
 	var late := Fixture.new(_catalog)
@@ -127,7 +129,7 @@ func _test_actual_mistakes() -> void:
 	var interrupted := Fixture.new(_catalog)
 	interrupted.prepare()
 	interrupted.deliver(5.0)
-	_expect(interrupted.flow.move_to_grill(&"1"), "Недоготовленное блюдо нельзя вернуть на гриль")
+	_expect(Carrying.move(interrupted.flow, &"1", &"grill_1"), "Недоготовленное блюдо нельзя вернуть на гриль")
 	interrupted.tick(15.0)
 	_expect(interrupted.flow.dish(&"1").heat_seconds == 20.0, "При возврате сбросился накопленный нагрев")
 
@@ -137,9 +139,9 @@ func _test_discard_cancel_and_slots() -> void:
 	f.prepare()
 	var original_id: StringName = f.flow.dish(&"1").id
 	Folding.complete(f.flow, &"1")
-	f.flow.move_to_grill(&"1")
+	Carrying.move(f.flow, &"1", &"grill_1")
 	f.tick(35.0)
-	_expect(f.flow.dish(&"1").readiness == DishModel.Readiness.BURNT and not f.flow.move_to_delivery(&"1") and not f.flow.serve(&"1"), "Подгоревшее блюдо оплачено")
+	_expect(f.flow.dish(&"1").readiness == DishModel.Readiness.BURNT and not f.flow.drop(&"delivery_1") and not f.flow.serve(&"1"), "Подгоревшее блюдо оплачено")
 	_expect(f.flow.discard(&"1") and f.economy.expenses == 43.0 and f.economy.revenue == 0.0, "Выбрасывание вернуло расходы")
 	_expect(f.orders.bind_board(&"1", &"board_1"), "После отходов нельзя повторить заказ")
 	f.prepare()
@@ -155,17 +157,18 @@ func _test_discard_cancel_and_slots() -> void:
 	var slots := Fixture.new(_catalog)
 	slots.prepare()
 	Folding.complete(slots.flow, &"1")
-	slots.flow.move_to_grill(&"1")
+	Carrying.move(slots.flow, &"1", &"grill_1")
 	slots.orders.create_order(&"2", _catalog, &"medium", IDS)
 	slots.orders.bind_board(&"2", &"board_2")
 	slots.preparation.place_lavash(&"board_2", &"plain_lavash")
 	Folding.complete(slots.flow, &"2")
-	_expect(not slots.flow.move_to_grill(&"2") and slots.flow.dish(&"2").location_id == &"board_2", "Один слот принял два блюда")
-	slots.flow.move_to_delivery(&"1")
-	_expect(slots.flow.move_to_grill(&"2") and not slots.flow.move_to_delivery(&"2"), "Занятый поднос принял второе блюдо")
+	_expect(not Carrying.move(slots.flow, &"2", &"grill_1") and slots.flow.dish(&"2").location_id == &"held", "Один слот принял два блюда")
+	slots.flow.drop(&"board_2")
+	Carrying.move(slots.flow, &"1", &"delivery_1")
+	_expect(Carrying.move(slots.flow, &"2", &"grill_1") and not Carrying.move(slots.flow, &"2", &"delivery_1"), "Занятый поднос принял второе блюдо")
 	var snap: Dictionary = slots.flow.dish(&"2")
 	snap.location_id = &"delivery_1"
-	_expect(slots.flow.dish(&"2").location_id == &"grill_1", "Снимок изменил расположение")
+	_expect(slots.flow.dish(&"2").location_id == &"held", "Снимок изменил расположение")
 	# Старый API привязки не должен позволять выдать чужую оставшуюся заготовку.
 	var stale := Fixture.new(_catalog)
 	stale.prepare()
@@ -212,9 +215,7 @@ func _test_ui() -> void:
 	world_before = _world_presses
 	_expect((view.get_node("Rolled") as Node3D).visible, "Сгиб не отображён")
 	await _capture("folded")
-	await _open_panel()
-	await _click(_button("Grill"))
-	await _close_panel()
+	await _transport(&"board_1", &"grill_1")
 	await _click(_shift.get_node("Overlay/Navigation/Buttons/grill"))
 	_expect(view.get_parent() == _shift.get_node("World/Kitchen/Stations/Grill1") and view.get_instance_id() == view_id, "Визуальный перенос пересоздал/потерял блюдо")
 	_shift.session.advance(10.0)
@@ -228,9 +229,8 @@ func _test_ui() -> void:
 	await _click(_shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton"))
 	_shift.session.advance(10.0)
 	await _capture("grill")
-	await _open_panel()
-	await _click(_button("Delivery"))
-	await _close_panel()
+	await _transport(&"grill_1", &"delivery_1")
+	world_before = _world_presses
 	await _click(_shift.get_node("Overlay/Navigation/Buttons/delivery"))
 	_expect(view.get_parent() == _shift.get_node("World/Kitchen/Stations/Delivery1") and view.is_visible_in_tree(), "Блюдо не оказалось на подносе")
 	await _capture("delivery")
@@ -242,7 +242,7 @@ func _test_ui() -> void:
 	_send(serve_point, true)
 	_send(serve_point, false)
 	_expect(serve.disabled and not _shift.fulfillment.serve(&"1") and _shift.economy.revenue == 192.0, "Двойной клик/повтор API повторно оплатил заказ")
-	_expect(_shift.economy.expenses == 43.0 and _shift.orders.snapshot(&"1").state == "served" and not view.is_visible_in_tree(), "UI выдачи не завершил блюдо или повторно списал расход")
+	_expect(_shift.economy.expenses == 43.0 and _shift.orders.snapshot(&"1").state == "served" and (not is_instance_valid(view) or not view.is_visible_in_tree()), "UI выдачи не завершил блюдо или повторно списал расход")
 	_expect((_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text.contains("Заказ №1 выдан"), "HUD не направляет к готовому отзыву")
 	var text: String = (_shift.fulfillment_panel.find_child("Feedback", true, false) as Label).text
 	_expect(text.contains("60") and text.contains("Свежий огурец") and text.contains("фактически 0"), "Отзыв не содержит фактических причин")
@@ -334,3 +334,25 @@ func _expect(condition: bool, message: String) -> void:
 	if not condition:
 		_failures += 1
 		push_error(message)
+
+
+func _transport(source: StringName, target: StringName) -> void:
+	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
+		if node is KitchenFocusArea and node.station_id == source:
+			# Целимся в само блюдо, выше коллизии станции.
+			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var point: Vector2 = camera.unproject_position(node.to_global(Vector3(0, 0.22, 0)))
+			_send(point, true)
+			_send(point, false)
+			break
+	await _settle()
+	_expect(_shift.fulfillment.held_order == &"1", "Клик не захватил блюдо")
+	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
+		if node is KitchenFocusArea and node.station_id == target:
+			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var point: Vector2 = camera.unproject_position(node.global_position)
+			_send(point, true)
+			_send(point, false)
+			break
+	await _settle()
+	_expect(_shift.fulfillment.held_order.is_empty(), "Клик не поместил блюдо")
