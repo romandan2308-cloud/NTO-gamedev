@@ -18,17 +18,7 @@ func configure(shift: ShiftController) -> void:
 	_shift = shift
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var index: int = 0
-	for order: Dictionary in shift.orders.snapshots():
-		var summary := Button.new()
-		summary.name = "DishButton" if index == 0 else "DishButton" + String(order.id)
-		summary.position = Vector2(24 + index * 120, 186)
-		summary.size = Vector2(115, 44)
-		summary.add_theme_font_size_override("font_size", 18)
-		add_child(summary)
-		summary.pressed.connect(open_panel.bind(order.id))
-		_summaries[order.id] = summary
-		index += 1
+	_sync_summaries()
 	_modal = ColorRect.new()
 	_modal.name = "Modal"
 	_modal.color = Color(0.02, 0.03, 0.04, 0.98)
@@ -96,6 +86,7 @@ func close_panel() -> void:
 
 
 func refresh() -> void:
+	_sync_summaries()
 	for id: StringName in _summaries:
 		_summaries[id].disabled = not _can_open()
 		_summaries[id].text = ("Отзыв №%s" if not _shift.fulfillment.result(id).is_empty() else "Блюдо №%s") % id
@@ -179,3 +170,21 @@ func _label(parent: Node, text: String, font_size: int) -> Label:
 	label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)
 	return label
+
+
+func _sync_summaries() -> void:
+	var snapshots: Array[Dictionary] = _shift.orders.snapshots()
+	for index: int in range(snapshots.size()):
+		var order: Dictionary = snapshots[index]
+		if not _summaries.has(order.id):
+			var summary := Button.new()
+			summary.name = "DishButton" if index == 0 else "DishButton" + String(order.id)
+			summary.size = Vector2(115, 44)
+			summary.add_theme_font_size_override("font_size", 18)
+			add_child(summary)
+			move_child(summary, 0)
+			summary.pressed.connect(open_panel.bind(order.id))
+			_summaries[order.id] = summary
+		var button: Button = _summaries[order.id]
+		button.visible = index >= maxi(0, snapshots.size() - 4)
+		button.position = Vector2(24 + (index - maxi(0, snapshots.size() - 4)) * 120, 186)
