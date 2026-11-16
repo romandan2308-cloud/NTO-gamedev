@@ -16,6 +16,7 @@ class Result extends RefCounted:
 
 var _records: Dictionary[StringName, Dictionary] = {}
 var _entries: Array[Dictionary] = []
+var _closed: bool = false
 var _expenses: float = 0.0
 var _revenue: float = 0.0
 var _expense_correction: float = 0.0
@@ -62,6 +63,7 @@ func _replay(operation_id: StringName, request: Dictionary) -> Result:
 
 
 func _commit(operation_id: StringName, request: Dictionary, details: Dictionary, expense: float, income: float) -> Result:
+	if _closed: return reject("Смена завершена")
 	if String(operation_id).strip_edges().is_empty():
 		return reject("Отсутствует ID операции")
 	var replay: Result = _replay(operation_id, request)
@@ -94,3 +96,6 @@ func _result(status: Status, entry: Dictionary) -> Result:
 	result.status = status
 	result.entry = entry.duplicate(true)
 	return result
+
+func close() -> void:
+	_closed = true

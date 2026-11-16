@@ -32,6 +32,9 @@ var fall_sequence: int = 0
 var counted_fall_sequence: int = 0
 var floor_position: Vector3 = Vector3.ZERO
 var waste_amount: float = 0.0
+var paid_cost: float = 0.0
+var waste_cost: float = 0.0
+var _cost_layers: Dictionary[StringName, PackedFloat64Array] = {}
 
 
 func geometry() -> Dictionary:
@@ -73,13 +76,18 @@ func actual_amounts() -> Dictionary[StringName, float]:
 	return amounts
 
 
-func add_amount(ingredient: StringName, category: StringName, cell: int, amount: float) -> void:
+func add_amount(ingredient: StringName, category: StringName, cell: int, amount: float, expense: float = 0.0) -> void:
 	if not layers.has(ingredient):
 		var layer := PackedFloat64Array()
 		layer.resize(cells.size())
 		layers[ingredient] = layer
+		_cost_layers[ingredient] = layer.duplicate()
 		categories[ingredient] = category
 	var layer: PackedFloat64Array = layers[ingredient]
+	var costs: PackedFloat64Array = _cost_layers[ingredient]
+	costs[cell] += expense
+	_cost_layers[ingredient] = costs
+	paid_cost += expense
 	layer[cell] += amount
 	layers[ingredient] = layer
 	if category != &"sauce":
@@ -102,6 +110,12 @@ func edit_solid(from: int, to: int, amount: float, remove: bool) -> float:
 		# Полный перенос/удаление обнуляет слой точно, без призрачных ID
 		# из-за остатка порядка машинной погрешности.
 		var part: float = layer[from] if moved == total else moved * (layer[from] / total)
+		var costs: PackedFloat64Array = _cost_layers[ingredient]
+		var moved_cost: float = costs[from] if part == layer[from] else costs[from] * part / layer[from] if layer[from] > 0.0 else 0.0
+		costs[from] = maxf(0.0, costs[from] - moved_cost)
+		if remove: waste_cost += moved_cost
+		else: costs[to] += moved_cost
+		_cost_layers[ingredient] = costs
 		layer[from] = maxf(0.0, layer[from] - part)
 		if remove:
 			waste_by_ingredient[ingredient] = waste_by_ingredient.get(ingredient, 0.0) + part
@@ -160,4 +174,4 @@ func snapshot() -> Dictionary:
 		"sauce_coverage": _coverage_snapshots(), "waste_by_ingredient": waste_by_ingredient.duplicate(),
 		"fold_step": fold_step, "fold_remaining": fold_remaining, "falls": falls,
 		"fall_sequence": fall_sequence, "floor_position": floor_position,
-		"geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount}
+		"geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount, "paid_cost": paid_cost, "waste_cost": waste_cost}

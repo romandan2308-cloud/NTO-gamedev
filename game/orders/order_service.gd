@@ -6,10 +6,12 @@ extends RefCounted
 var _orders: Dictionary[StringName, Dictionary] = {}
 var _boards: Dictionary[StringName, StringName] = {}
 var _dish_orders: Dictionary[StringName, bool] = {}
+var _closed: bool = false
 var last_error: String = ""
 
 
 func create_order(order_id: StringName, catalog: GameDataCatalog, size_id: StringName, ingredient_ids: Array[StringName], roast: StringName = &"normal") -> bool:
+	if _closed: return _reject("Смена завершена")
 	if order_id.is_empty() or _orders.has(order_id):
 		return _reject("Нужен новый непустой номер заказа")
 	if catalog == null or not catalog.validation_errors().is_empty():
@@ -64,6 +66,7 @@ func snapshots() -> Array[Dictionary]:
 
 
 func configure_guest(order_id: StringName, arrived_at: float, patience: float, guest_type: StringName = &"normal") -> bool:
+	if _closed: return _reject("Смена завершена")
 	if not _orders.has(order_id) or _orders[order_id].has("guest_configured") or not is_finite(arrived_at) or arrived_at < 0.0 or not is_finite(patience) or patience <= 30.0:
 		return _reject("Некорректные параметры гостя")
 	_orders[order_id].arrived_at = arrived_at
@@ -78,6 +81,7 @@ func board_order(board_id: StringName) -> StringName:
 
 
 func bind_board(order_id: StringName, board_id: StringName) -> bool:
+	if _closed: return _reject("Смена завершена")
 	if board_id not in [&"board_1", &"board_2"] or not _orders.has(order_id):
 		return _reject("Неизвестная доска или заказ")
 	var order: Dictionary = _orders[order_id]
@@ -107,6 +111,7 @@ func discard_draft(board_id: StringName) -> bool:
 
 
 func cancel(order_id: StringName) -> bool:
+	if _closed: return _reject("Смена завершена")
 	if not _orders.has(order_id):
 		return _reject("Неизвестный заказ")
 	if _orders[order_id].state == "served":
@@ -119,6 +124,7 @@ func cancel(order_id: StringName) -> bool:
 
 
 func complete(order_id: StringName, rating: float) -> bool:
+	if _closed: return _reject("Смена завершена")
 	if not _orders.has(order_id) or _orders[order_id].state != "active":
 		return _reject("Выдать можно только активный заказ")
 	if not is_finite(rating) or rating < 0.0 or rating > 100.0:
@@ -160,6 +166,7 @@ func _release_board(order_id: StringName) -> void:
 
 
 func _relocate_board(order_id: StringName, board_id: StringName) -> bool:
+	if _closed: return _reject("Смена завершена")
 	if not _orders.has(order_id) or _orders[order_id].state == "served" or board_id not in [&"board_1", &"board_2"]:
 		return _reject("Недопустимая привязка переносимого блюда")
 	if _boards.has(board_id) and _boards[board_id] != order_id:
@@ -168,3 +175,6 @@ func _relocate_board(order_id: StringName, board_id: StringName) -> bool:
 	_boards[board_id] = order_id
 	_orders[order_id].board_id = board_id
 	return true
+
+func close() -> void:
+	_closed = true

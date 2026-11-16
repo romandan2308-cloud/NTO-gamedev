@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/shift_summary_test.gd -- --fixture-orders
+grep -Eq '^PASS: закрытие смены и неизменяемый итог \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/phone_test.gd
 grep -Eq '^PASS: телефон и задержка поставки \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/guest_profiles_test.gd

@@ -9,6 +9,7 @@ func grill_mode(slot: StringName) -> StringName:
 	return _grill_modes.get(slot, &"")
 
 func set_grill_mode(slot: StringName, mode: StringName) -> bool:
+	if _closed: return _reject("Смена завершена")
 	if not _grill_modes.has(slot) or mode not in [&"normal", &"crispy"] or _occupied(slot):
 		return _reject("Режим можно менять только на пустом гриле")
 	_grill_modes[slot] = mode
@@ -24,6 +25,10 @@ var _results: Dictionary[StringName, Dictionary] = {}
 var _categories: Dictionary[StringName, StringName] = {}
 var _names: Dictionary[StringName, String] = {}
 var _elapsed: float = 0.0
+var _closed: bool = false
+var discarded_cost: float = 0.0
+var spoiled_cost: float = 0.0
+var removed_cost: float = 0.0
 var _held_order: StringName = &""
 const SLOTS: Array[StringName] = [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2"]
 var held_order: StringName:
@@ -112,6 +117,7 @@ func at_slot(slot: StringName) -> Dictionary:
 
 
 func pickup(order_id: StringName) -> bool:
+	if _closed: return false
 	if not _held_order.is_empty():
 		return _reject("В руках уже есть блюдо")
 	var model: DishModel = _find(order_id)
@@ -138,6 +144,7 @@ func pickup(order_id: StringName) -> bool:
 
 
 func release_held(position: Vector3) -> bool:
+	if _closed: return false
 	if _held_order.is_empty() or not position.is_finite():
 		return _reject("Нет переносимого блюда или недопустима точка отпускания")
 	var model: DishModel = _dishes[_held_order]
@@ -150,6 +157,7 @@ func release_held(position: Vector3) -> bool:
 
 
 func register_fall(order_id: StringName, sequence: int) -> bool:
+	if _closed: return false
 	var model: DishModel = _find(order_id)
 	if model == null or model.location_id not in [&"falling", &"floor"] or sequence != model.fall_sequence or sequence <= model.counted_fall_sequence:
 		return false
@@ -160,6 +168,7 @@ func register_fall(order_id: StringName, sequence: int) -> bool:
 
 
 func update_floor_pose(order_id: StringName, sequence: int, position: Vector3) -> bool:
+	if _closed: return false
 	var model: DishModel = _find(order_id)
 	if model == null or model.location_id not in [&"falling", &"floor"] or model.fall_sequence != sequence or not position.is_finite():
 		return false
@@ -168,6 +177,7 @@ func update_floor_pose(order_id: StringName, sequence: int, position: Vector3) -
 
 
 func drop(slot: StringName) -> bool:
+	if _closed: return false
 	if _held_order.is_empty() or slot not in SLOTS:
 		return _reject("Выберите свободную доску, гриль или поднос")
 	var model: DishModel = _dishes[_held_order]
@@ -192,9 +202,13 @@ func drop(slot: StringName) -> bool:
 
 
 func discard(order_id: StringName) -> bool:
+	if _closed: return false
 	var model: DishModel = _find(order_id)
 	if model == null:
 		return _reject("Нет блюда для выбрасывания")
+	removed_cost += model.waste_cost
+	if model.readiness == DishModel.Readiness.BURNT: spoiled_cost += model.paid_cost - model.waste_cost
+	else: discarded_cost += model.paid_cost - model.waste_cost
 	if model.location_id in [&"board_1", &"board_2"]:
 		_preparation._detach_draft(model.location_id)
 	_dishes.erase(order_id)
@@ -207,6 +221,7 @@ func discard(order_id: StringName) -> bool:
 
 
 func advance(delta: float, elapsed: float) -> void:
+	if _closed: return
 	if not is_finite(delta) or not is_finite(elapsed) or delta <= 0.0 or elapsed <= _elapsed:
 		return
 	var step: float = minf(delta, elapsed - _elapsed)
@@ -288,7 +303,7 @@ func serve(order_id: StringName) -> bool:
 	_orders.complete(order_id, evaluation.score)
 	_results[order_id] = {"score": evaluation.score, "success": evaluation.success,
 		"penalties": evaluation.penalties.duplicate(true), "reasons": evaluation.reasons.duplicate(true),
-		"expected": sample.expected.duplicate(), "actual": sample.actual.duplicate(), "price": order.price}
+		"paid_cost": model.paid_cost, "waste_cost": model.waste_cost, "expected": sample.expected.duplicate(), "actual": sample.actual.duplicate(), "price": order.price}
 	_dishes.erase(order_id)
 	last_error = ""
 	return true
@@ -303,6 +318,7 @@ func _find(order_id: StringName) -> DishModel:
 
 
 func _active_dish(order_id: StringName) -> DishModel:
+	if _closed: return null
 	var order: Dictionary = _orders.snapshot(order_id)
 	if order.is_empty() or order.state != "active":
 		_reject("Нужен активный неоплаченный заказ")
@@ -333,3 +349,6 @@ func _occupied(location_id: StringName) -> bool:
 func _reject(message: String) -> bool:
 	last_error = message
 	return false
+
+func close() -> void:
+	_closed = true
