@@ -18,7 +18,7 @@ func _initialize() -> void:
 	preparation.apply_meat(&"demo:meat", &"board_1", Vector2(0.5, 0.5), 3.0)
 	flow.advance(3.0, 3.0)
 	print("Первый заказ: реальный расход и временные кнопочные сгиб/перенос, один гриль.")
-	print("Таблица цен и формулы оценки provisional; овощи/соусы ещё не наносятся.")
+	print("Таблица цен и формулы оценки provisional; неподвижное нанесение создаёт высокую кучку T12. Овощи/соусы здесь не наносятся.")
 	print("До приготовления: %s" % JSON.stringify(flow.dish(&"1")))
 	flow.fold(&"1")
 	flow.move_to_grill(&"1")
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	print("Выручка %.2f, расход %.2f, прибыль %.2f, курицы осталось %.2f" % [economy.revenue, economy.expenses, economy.profit, inventory.stock(&"chicken").remaining])
 	var repeated: bool = flow.serve(&"1")
 	print("Повторная выдача: %s; выручка %.2f" % [repeated, economy.revenue])
-	if repeated or feedback.score != 70 or economy.revenue != 192.0 or economy.expenses != 43.0 or economy.entries().size() != 3:
+	if repeated or feedback.score != 60 or economy.revenue != 192.0 or economy.expenses != 43.0 or economy.entries().size() != 3:
 		push_error("Контроль первого заказа не совпал; проверьте изменения provisional-баланса")
 		quit(1)
 		return

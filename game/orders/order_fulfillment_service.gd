@@ -47,6 +47,7 @@ func fold(order_id: StringName) -> bool:
 		return false
 	if model.readiness != DishModel.Readiness.ASSEMBLING:
 		return _reject("Блюдо уже свёрнуто")
+	model.untidy_fold = model.geometry().untidy
 	model.readiness = DishModel.Readiness.FOLDED
 	last_error = ""
 	return true
@@ -118,6 +119,7 @@ func serve(order_id: StringName) -> bool:
 	for line: Dictionary in order.lines:
 		sample.expected[line.id] = line.amount
 	sample.actual = model.actual_amounts()
+	sample.untidy_fold = model.untidy_fold
 	sample.categories = _categories.duplicate()
 	sample.heat_ratio = model.heat_seconds / model.required_heat_seconds
 	sample.seconds_after_ready = model.seconds_after_ready

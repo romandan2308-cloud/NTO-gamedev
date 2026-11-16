@@ -74,7 +74,8 @@ func sync(state: Dictionary) -> void:
 		var x: float = (float(cell % PreparationService.COLUMNS) + 0.5) / PreparationService.COLUMNS - 0.5
 		var z: float = (floorf(float(cell) / PreparationService.COLUMNS) + 0.5) / PreparationService.ROWS - 0.5
 		var density: float = clampf(sqrt(cells[cell] / 8.0), 0.15, 1.0)
-		var basis := Basis(Vector3.UP, cell * 0.61).scaled(Vector3(0.09 * density, 0.055, 0.065 * density))
-		_portions.multimesh.set_instance_transform(count, Transform3D(basis, Vector3(x * PreparationService.LAVASH_SIZE.x, 0.045, z * PreparationService.LAVASH_SIZE.y)))
+		var height: float = maxf(0.01, cells[cell] * DishModel.GEOMETRY.height_per_unit)
+		var basis := Basis.IDENTITY.scaled(Vector3(0.125 * density, height, 0.095 * density))
+		_portions.multimesh.set_instance_transform(count, Transform3D(basis, Vector3(x * PreparationService.LAVASH_SIZE.x, 0.01 + height / 2.0, z * PreparationService.LAVASH_SIZE.y)))
 		count += 1
 	_portions.multimesh.visible_instance_count = count

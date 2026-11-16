@@ -7,6 +7,8 @@ var _boards: Dictionary[StringName, KitchenFocusArea] = {}
 var _views: Dictionary[StringName, DraftView] = {}
 var _painting_board: StringName = &""
 var _step: int = 0
+var _spatula_source := Vector2(-1, -1)
+var _remove_mode: bool = false
 var _hud: PanelContainer
 var _readout: Label
 var _message: String = "Начните смену и привяжите заказ через чек."
@@ -33,7 +35,27 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	_readout.custom_minimum_size.x = 324
 	_readout.add_theme_font_size_override("font_size", 17)
 	_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hud.add_child(_readout)
+	var tools := VBoxContainer.new()
+	tools.name = "Tools"
+	tools.add_child(_readout)
+	var spatula := Button.new()
+	spatula.name = "Spatula"
+	spatula.text = "Лопатка"
+	spatula.custom_minimum_size.y = 40
+	spatula.pressed.connect(func() -> void:
+		_shift.interaction.select_tool(InteractionController.ToolMode.SPATULA)
+		_message = "Зажмите кучку и ведите лопатку в другую точку."
+		refresh())
+	tools.add_child(spatula)
+	var remove := CheckButton.new()
+	remove.name = "RemoveMode"
+	remove.text = "Лопаткой в отходы"
+	remove.toggled.connect(func(enabled: bool) -> void:
+		_remove_mode = enabled
+		_shift.interaction.cancel_gesture()
+		_shift.interaction.select_tool(InteractionController.ToolMode.SPATULA))
+	tools.add_child(remove)
+	_hud.add_child(tools)
 	shift.get_node("Overlay").add_child(_hud)
 	shift.interaction.world_pressed.connect(_on_world_pressed)
 	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
@@ -89,6 +111,10 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 			_message = "Лист оплачен. Выберите курицу."
 		else:
 			_message = model.last_error
+	elif _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
+		_painting_board = target.station_id
+		_spatula_source = _surface_uv(target)
+		_message = "Удерживайте лопатку; отпускание останавливает действие."
 	elif _shift.interaction.selected_ingredient_id == PreparationService.MEAT_ID:
 		_painting_board = target.station_id
 		_message = "Удерживайте ЛКМ над лавашем."
@@ -98,27 +124,39 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 
 
 func _advance(delta: float, _elapsed: float) -> void:
-	if _can_work() and not _painting_board.is_empty() and _shift.interaction.selected_ingredient_id == PreparationService.MEAT_ID:
+	if _can_work() and not _painting_board.is_empty():
 		var hit: Dictionary = _shift.interaction.gesture_hit()
 		var area := hit.get("collider") as KitchenFocusArea
 		if area != null and area.station_id == _painting_board:
-			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
-			var board: KitchenFocusArea = _boards[_painting_board]
-			var plane := Plane(Vector3.UP, board.global_position.y + 0.064)
-			var point: Variant = plane.intersects_ray(camera.project_ray_origin(_shift.interaction.pointer_position), camera.project_ray_normal(_shift.interaction.pointer_position))
-			if point != null:
-				var local: Vector3 = board.to_local(point)
-				var uv := Vector2(local.x / PreparationService.LAVASH_SIZE.x + 0.5, local.z / PreparationService.LAVASH_SIZE.y + 0.5)
-				if Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
-					_step += 1
-					var amount: float = model.apply_meat(StringName("prep:meat:%d" % _step), _painting_board, uv, delta)
-					if amount > 0.0:
-						_views[_painting_board].sync(model.draft(_painting_board))
-						_message = "Отпустите ЛКМ, чтобы остановиться."
-					elif not model.last_error.is_empty():
-						_message = model.last_error
-						_stop_painting()
+			var uv: Vector2 = _surface_uv(_boards[_painting_board])
+			if Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
+				_step += 1
+				var amount: float = 0.0
+				if _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
+					var limit: float = DishModel.GEOMETRY.spatula_units_per_second * delta
+					if _remove_mode:
+						amount = model.remove_filling(_painting_board, uv, limit)
+					else:
+						amount = model.move_filling(_painting_board, _spatula_source, uv, limit)
+				elif _shift.interaction.selected_ingredient_id == PreparationService.MEAT_ID:
+					amount = model.apply_meat(StringName("prep:meat:%d" % _step), _painting_board, uv, delta)
+				if amount > 0.0:
+					_views[_painting_board].sync(model.draft(_painting_board))
+					_message = "Отпустите ЛКМ, чтобы остановиться."
+				elif not model.last_error.is_empty():
+					_message = model.last_error
+					_stop_painting()
 	refresh()
+
+
+func _surface_uv(board: KitchenFocusArea) -> Vector2:
+	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var plane := Plane(Vector3.UP, board.global_position.y + 0.064)
+	var point: Variant = plane.intersects_ray(camera.project_ray_origin(_shift.interaction.pointer_position), camera.project_ray_normal(_shift.interaction.pointer_position))
+	if point == null:
+		return Vector2(-1, -1)
+	var local: Vector3 = board.to_local(point)
+	return Vector2(local.x / PreparationService.LAVASH_SIZE.x + 0.5, local.z / PreparationService.LAVASH_SIZE.y + 0.5)
 
 
 func _can_work() -> bool:
