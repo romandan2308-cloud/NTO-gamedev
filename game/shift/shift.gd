@@ -17,27 +17,32 @@ var _previous_picking: bool = false
 @onready var _camera_rig: KitchenCameraRig = $World/CameraRig
 @onready var _view_buttons: HBoxContainer = $Overlay/Navigation/Buttons
 @onready var _view_caption: Label = $Overlay/Navigation/ViewName
+@onready var interaction: InteractionController = $Interaction
+@onready var _help_screen: Control = $Overlay/HelpScreen
 
 
 func _ready() -> void:
 	_previous_picking = get_viewport().physics_object_picking
-	get_viewport().physics_object_picking = true
+	# Весь ввод мира проходит через InteractionController, без второго
+	# обработчика object picking на каждой Area3D.
+	get_viewport().physics_object_picking = false
 	_camera_rig.view_changed.connect(_on_view_changed)
 	for child: Node in _view_buttons.get_children():
 		var button := child as Button
 		button.pressed.connect(_on_view_requested.bind(StringName(button.name)))
-	for child: Node in $World/Kitchen.find_children("*", "Area3D", true, false):
-		var area := child as KitchenFocusArea
-		if area != null:
-			area.focus_requested.connect(_on_view_requested)
+	interaction.view_requested.connect(_on_view_requested)
+	interaction.selection_changed.connect(_refresh_view_caption)
 	_on_view_changed(_camera_rig.current_view)
 	var errors: PackedStringArray = TIMING.validation_errors()
+	var loaded: GameDataCatalog.LoadResult = GameDataCatalog.load_checked()
+	errors.append_array(loaded.errors)
 	if not errors.is_empty():
 		push_error("Некорректные параметры смены: %s" % "; ".join(errors))
 		_status_label.text = "Не удалось открыть смену"
 		_start_button.disabled = true
 		_pause_button.disabled = true
 		return
+	interaction.configure(_camera_rig.camera, loaded.catalog)
 	session = ShiftSession.new(TIMING)
 	session.phase_changed.connect(_on_phase_changed)
 	session.pause_changed.connect(_on_pause_changed)
@@ -86,6 +91,7 @@ func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
 	_update_clock()
 	_sync_tree_pause()
 	_update_view_buttons()
+	_sync_interaction_state()
 
 
 func _on_simulation_advanced(_delta: float, _elapsed: float) -> void:
@@ -97,6 +103,28 @@ func _on_pause_changed(paused: bool) -> void:
 	_pause_screen.visible = paused
 	_sync_tree_pause()
 	_update_view_buttons()
+	_sync_interaction_state()
+
+
+func _on_inspect_pressed() -> void:
+	interaction.clear_selection()
+	get_viewport().set_input_as_handled()
+
+
+func _on_help_pressed() -> void:
+	get_viewport().set_input_as_handled()
+	_help_screen.show()
+
+
+func _on_help_closed() -> void:
+	get_viewport().set_input_as_handled()
+	interaction.cancel_gesture()
+	_help_screen.hide()
+
+
+func _sync_interaction_state() -> void:
+	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
+	interaction.set_ui_blocked(_help_screen.visible)
 
 
 func _on_view_requested(view_id: StringName) -> void:
@@ -106,10 +134,24 @@ func _on_view_requested(view_id: StringName) -> void:
 
 
 func _on_view_changed(view_id: StringName) -> void:
-	_view_caption.text = _camera_rig.view_name(view_id)
+	_refresh_view_caption()
 	for child: Node in _view_buttons.get_children():
 		var button := child as Button
 		button.set_pressed_no_signal(StringName(button.name) == view_id)
+
+
+func _refresh_view_caption() -> void:
+	var names: Dictionary = {
+		InteractionController.ToolMode.INSPECT: "Осмотр",
+		InteractionController.ToolMode.SCOOP: "Продукт",
+		InteractionController.ToolMode.SAUCE: "Соус",
+		InteractionController.ToolMode.LAVASH: "Лаваш",
+		InteractionController.ToolMode.SPATULA: "Лопатка",
+		InteractionController.ToolMode.CARRY: "Перенос",
+	}
+	var ingredient: IngredientDefinition = interaction.selected_ingredient()
+	var tool_name: String = ingredient.display_name if ingredient != null else names[interaction.tool_mode]
+	_view_caption.text = "%s · %s" % [_camera_rig.view_name(_camera_rig.current_view), tool_name]
 
 
 func _update_view_buttons() -> void:

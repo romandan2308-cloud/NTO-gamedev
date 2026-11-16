@@ -1,0 +1,149 @@
+class_name InteractionController
+extends Node
+
+enum ToolMode { INSPECT, SCOOP, SAUCE, LAVASH, SPATULA, CARRY }
+
+signal selection_changed
+signal view_requested(view_id: StringName)
+signal world_pressed(target: KitchenFocusArea, position: Vector3)
+signal world_released(target: KitchenFocusArea, position: Vector3)
+signal gesture_cancelled
+
+var selected_station_id: StringName = &""
+var selected_ingredient_id: StringName = &""
+var tool_mode: ToolMode = ToolMode.INSPECT
+var _camera: Camera3D
+var _catalog: GameDataCatalog
+var _enabled: bool = false
+var _ui_blocked: bool = false
+var _sequence: int = 0
+var _world_gesture: bool = false
+var _pressed_target: WeakRef
+
+var gesture_active: bool:
+	get:
+		return _world_gesture
+
+
+func configure(camera: Camera3D, catalog: GameDataCatalog) -> void:
+	_camera = camera
+	_catalog = catalog
+
+
+func set_enabled(value: bool) -> void:
+	_enabled = value
+	if not value:
+		cancel_gesture()
+
+
+func set_ui_blocked(value: bool) -> void:
+	if _ui_blocked != value:
+		_ui_blocked = value
+		cancel_gesture()
+
+
+func clear_selection() -> void:
+	selected_station_id = &""
+	selected_ingredient_id = &""
+	tool_mode = ToolMode.INSPECT
+	cancel_gesture()
+	selection_changed.emit()
+
+
+func select_tool(mode: ToolMode) -> bool:
+	if mode not in ToolMode.values():
+		return false
+	tool_mode = mode
+	selected_ingredient_id = &""
+	cancel_gesture()
+	selection_changed.emit()
+	return true
+
+
+func selected_ingredient() -> IngredientDefinition:
+	return _catalog.find_ingredient(selected_ingredient_id) if _catalog != null else null
+
+
+func select_station(target: KitchenFocusArea) -> bool:
+	if not is_instance_valid(target) or target.station_id.is_empty():
+		return false
+	selected_station_id = target.station_id
+	var ingredient: IngredientDefinition = _catalog.find_ingredient(target.station_id) if _catalog != null else null
+	if ingredient != null:
+		selected_ingredient_id = ingredient.id
+		match ingredient.category:
+			"sauce": tool_mode = ToolMode.SAUCE
+			"lavash": tool_mode = ToolMode.LAVASH
+			_: tool_mode = ToolMode.SCOOP
+	selection_changed.emit()
+	return true
+
+
+func cancel_gesture() -> void:
+	var was_active: bool = _world_gesture
+	_world_gesture = false
+	_pressed_target = null
+	if was_active:
+		gesture_cancelled.emit()
+
+
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if click.pressed:
+		_sequence += 1
+		cancel_gesture()
+	else:
+		# GUI может поглотить release: после диспетчеризации отменяем
+		# незавершённый мировой жест, не превращая его в отпускание.
+		call_deferred("_cancel_after_release", _sequence)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if not _enabled or _ui_blocked or click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var hit: Dictionary = _pick(click.position)
+	if click.pressed:
+		var target := hit.get("collider") as KitchenFocusArea
+		if target == null:
+			return
+		_world_gesture = true
+		_pressed_target = weakref(target)
+		select_station(target)
+		view_requested.emit(target.view_id)
+		world_pressed.emit(target, hit["position"])
+	elif _world_gesture:
+		var target := _pressed_target.get_ref() as KitchenFocusArea if _pressed_target != null else null
+		if not is_instance_valid(target) or hit.is_empty():
+			cancel_gesture()
+			return
+		_world_gesture = false
+		_pressed_target = null
+		world_released.emit(target, hit["position"])
+	get_viewport().set_input_as_handled()
+
+
+func _pick(position: Vector2) -> Dictionary:
+	if not is_instance_valid(_camera):
+		return {}
+	var origin: Vector3 = _camera.project_ray_origin(position)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + _camera.project_ray_normal(position) * _camera.far, 2)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	return _camera.get_world_3d().direct_space_state.intersect_ray(query)
+
+
+func _cancel_after_release(sequence: int) -> void:
+	if sequence == _sequence:
+		cancel_gesture()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		cancel_gesture()
+
+
+func _exit_tree() -> void:
+	cancel_gesture()
