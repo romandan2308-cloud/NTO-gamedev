@@ -15,6 +15,7 @@ var carry: CarryController
 var preparation: PreparationController
 var fulfillment: OrderFulfillmentService
 var fulfillment_panel: FirstOrderPanel
+var surface: SurfaceController
 var grill: GrillController
 var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
@@ -102,6 +103,9 @@ func _ready() -> void:
 	grill = GrillController.new()
 	add_child(grill)
 	grill.configure(self)
+	surface = SurfaceController.new()
+	add_child(surface)
+	surface.configure(self)
 
 
 func _process(delta: float) -> void:

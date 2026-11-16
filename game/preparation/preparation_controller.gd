@@ -117,6 +117,8 @@ func refresh() -> void:
 	var selected: StringName = _shift.interaction.selected_ingredient_id
 	var stock: Dictionary = _shift.inventory.stock(selected if model.can_apply(selected) else PreparationService.MEAT_ID)
 	lines.append("Запас: %s · расходы: %.2f" % ["∞" if stock.unlimited else "%.1f ед." % stock.remaining, _shift.economy.expenses])
+	if model.dirt.blocked:
+		hint = "Сначала уберите стол"
 	lines.append(hint)
 	_readout.text = "\n".join(lines)
 
@@ -125,6 +127,8 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	_stop_painting()
 	if not _shift.fulfillment.held_order.is_empty():
 		return
+	if target.station_id == &"work_surface":
+		target = _boards[&"board_1" if _position.x < 0.0 else &"board_2"]
 	if not _boards.has(target.station_id):
 		return
 	if not _can_work():
@@ -151,7 +155,7 @@ func _advance(delta: float, _elapsed: float) -> void:
 	if _can_work() and not _painting_board.is_empty():
 		var hit: Dictionary = _shift.interaction.gesture_hit()
 		var area := hit.get("collider") as KitchenFocusArea
-		if area != null and area.station_id == _painting_board:
+		if area != null and (area.station_id == _painting_board or area.station_id == &"work_surface"):
 			var uv: Vector2 = _surface_uv(_boards[_painting_board])
 			if Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
 				_step += 1
@@ -170,6 +174,11 @@ func _advance(delta: float, _elapsed: float) -> void:
 				elif not model.last_error.is_empty():
 					_message = model.last_error
 					_stop_painting()
+			elif model.can_apply(_shift.interaction.selected_ingredient_id):
+				_step += 1
+				model.spill(StringName("prep:spill:%d" % _step), _shift.interaction.selected_ingredient_id, hit.position, delta)
+				_message = model.last_error
+				_stop_painting()
 	refresh()
 
 
