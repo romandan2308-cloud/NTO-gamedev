@@ -180,6 +180,7 @@ func _on_resume_pressed() -> void:
 
 func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
 	if _phase == ShiftSession.Phase.REPORT and fulfillment != null:
+		_help_screen.hide()
 		summary.capture(orders, economy, fulfillment, preparation.model)
 		if report != null: report.show_result()
 	if queue != null and _phase == ShiftSession.Phase.SHIFT:
@@ -225,6 +226,7 @@ func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
 		guests.refresh()
 	preparation.sync_views()
 	fulfillment_panel.refresh()
+	_sync_modal_layers()
 
 
 func _on_pause_changed(paused: bool) -> void:
@@ -253,15 +255,20 @@ func _on_inspect_pressed() -> void:
 func _on_help_pressed() -> void:
 	get_viewport().set_input_as_handled()
 	_help_screen.show()
+	_sync_interaction_state()
 
 
 func _on_help_closed() -> void:
 	get_viewport().set_input_as_handled()
 	interaction.cancel_gesture()
 	_help_screen.hide()
+	_sync_interaction_state()
 
 
 func _sync_interaction_state() -> void:
+	if receipt != null: receipt.refresh()
+	if fulfillment_panel != null: fulfillment_panel.refresh()
+	_sync_modal_layers()
 	if grill != null:
 		grill.refresh()
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
@@ -344,3 +351,26 @@ func _on_back_pressed() -> void:
 	var error: Error = get_tree().change_scene_to_file(MAIN_MENU_PATH)
 	if error != OK:
 		push_error("Не удалось открыть главное меню: %s" % error_string(error))
+
+func _sync_modal_layers() -> void:
+	if session == null: return
+	var receipt_open: bool = receipt != null and receipt.is_open()
+	var dish_open: bool = fulfillment_panel != null and fulfillment_panel.is_open()
+	var menu_open: bool = menu_panel != null and menu_panel.is_open()
+	var blocked: bool = receipt_open or dish_open or menu_open or _help_screen.visible or session.clock.paused or session.phase == ShiftSession.Phase.REPORT
+	_help_screen.z_index = 20
+	for modal: Control in [receipt, fulfillment_panel, menu_panel, _help_screen]:
+		if modal != null and ((modal == _help_screen and _help_screen.visible) or (modal != _help_screen and modal.is_open())):
+			$Overlay.move_child(modal,-1)
+	if receipt != null:
+		receipt.z_index = 10 if receipt_open else 0
+		for button: Button in receipt._summaries.values(): button.visible = button.visible and not blocked
+	if fulfillment_panel != null:
+		fulfillment_panel.z_index = 10 if dish_open else 0
+		for button: Button in fulfillment_panel._summaries.values(): button.visible = button.visible and not blocked
+	if menu_panel != null:
+		menu_panel.z_index = 10 if menu_open else 0
+		menu_panel.get_node("MenuButton").visible = not blocked
+	if falls != null:
+		falls._refresh_button()
+		falls._floor_button.visible = falls._floor_button.visible and not blocked

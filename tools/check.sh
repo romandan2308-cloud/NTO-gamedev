@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/ui_readability_test.gd
+grep -Eq '^PASS: читаемость интерфейса' "$check_log"
 run_godot_check --headless --path . --script tests/integration/guest_visual_test.gd
 grep -Eq '^PASS: персонажи и визуальные состояния' "$check_log"
 run_godot_check --headless --path . --script tests/integration/tutorial_full_test.gd

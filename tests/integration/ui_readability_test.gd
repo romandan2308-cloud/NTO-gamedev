@@ -1,0 +1,54 @@
+extends "res://tests/integration/menu_generation_test.gd"
+var _size_label: String = "720"
+
+func run() -> void:
+	if "--large" in OS.get_cmdline_user_args():
+		_size_label = "1080"
+		root.size = Vector2i(1920,1080)
+	change_scene_to_file("res://game/ui/main_menu.tscn")
+	await settle()
+	for node: Node in current_scene.find_children("*","Button",true,false):
+		expect(fits(node), "Кнопка меню вне экрана: " + String(node.name))
+	await capture("menu")
+	await click(current_scene.get_node("Center/Menu/StartButton"))
+	var shift := current_scene as ShiftController
+	shift.set_process(false)
+	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
+	shift.orders.create_order(&"1",catalog,&"large",[&"beef",&"cheese_lavash",&"garlic_sauce",&"cucumber",&"pickled_cucumber",&"carrot",&"fries"],&"crispy")
+	shift.orders.configure_guest(&"1",0.0,90.0,&"courier")
+	shift.receipt.refresh()
+	await click(shift.receipt.get_node("ReceiptButton"))
+	for id: String in ["Board1","Board2","Cancel","Close"]:
+		expect(fits(shift.receipt.get_node("Modal/CenterContainer/Content/"+id)), "Длинный чек вытеснил действие " + id)
+	expect(shift.receipt._text.text.contains("Картофель фри") and shift.receipt._text.text.contains("Поджарка"), "Длинный чек потерял строки")
+	expect(not shift.menu_panel.get_node("MenuButton").visible and shift.interaction._ui_blocked, "Посторонняя панель перекрывает чек/пропускает ввод")
+	await capture("receipt")
+	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
+	expect(shift.receipt._text.text.is_empty() and shift.receipt.get_node("ReceiptButton").tooltip_text.is_empty(), "Состав остаётся после закрытия")
+	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
+	await click(shift.get_node("Overlay/Margin/Controls/PauseButton"))
+	expect(paused and shift.get_node("Overlay/PauseScreen").visible, "Нет доступной паузы")
+	await capture("pause")
+	await click(shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton"))
+	shift.session.advance(300.0)
+	await click(shift.get_node("Overlay/PhoneButton"))
+	expect(shift.get_node("Overlay/PhoneSubtitles").visible, "Нет субтитров звонка")
+	await capture("phone")
+	shift.session.advance(300.0)
+	expect(shift.report.visible and fits(shift.report.get_node("MenuButton")) and fits(shift.report.get_node("ReplayButton")), "Действия отчёта обрезаны")
+	await capture("report")
+	if failures == 0: print("PASS: читаемость интерфейса (%d проверок)" % checks)
+	quit(0 if failures == 0 else 1)
+
+func fits(control: Control) -> bool:
+	return Rect2(Vector2.ZERO,root.get_visible_rect().size).encloses(control.get_global_rect())
+
+func settle() -> void:
+	await process_frame
+	await process_frame
+
+func capture(label: String) -> void:
+	if "--capture" not in OS.get_cmdline_user_args(): return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t36"))
+	await RenderingServer.frame_post_draw
+	expect(root.get_texture().get_image().save_png("res://docs/test_reports/t36/%s_%s.png" % [label,_size_label]) == OK,"Кадр не сохранён")

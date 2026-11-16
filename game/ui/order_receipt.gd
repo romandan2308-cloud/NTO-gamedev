@@ -34,10 +34,16 @@ func configure(model: OrderService, shift_session: ShiftSession) -> void:
 	box.custom_minimum_size = Vector2(700, 0)
 	box.add_theme_constant_override("separation", 12)
 	center.add_child(box)
+	var scroll := ScrollContainer.new()
+	scroll.name = "TextScroll"
+	scroll.custom_minimum_size = Vector2(850,340)
+	box.add_child(scroll)
 	_text = Label.new()
 	_text.name = "Details"
-	_text.add_theme_font_size_override("font_size", 24)
-	box.add_child(_text)
+	_text.add_theme_font_size_override("font_size", 22)
+	_text.custom_minimum_size.x = 820
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	scroll.add_child(_text)
 	_message = Label.new()
 	_message.add_theme_font_size_override("font_size", 20)
 	box.add_child(_message)
@@ -161,6 +167,11 @@ func _sync_summaries() -> void:
 			bar.position = Vector2(0, 38)
 			bar.size = Vector2(115, 6)
 			bar.show_percentage = false
+			bar.add_theme_font_size_override("font_size",1)
+			for kind: String in ["background","fill"]:
+				var style := StyleBoxFlat.new()
+				style.bg_color = Color(0.13,0.19,0.21) if kind == "background" else Color(0.84,0.61,0.27)
+				bar.add_theme_stylebox_override(kind,style)
 			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			summary.add_child(bar)
 			add_child(summary)

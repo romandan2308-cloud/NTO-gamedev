@@ -65,6 +65,8 @@ func show_result() -> void:
 	_details.text = "Причины: " + ("нет оценённых ошибок" if lines.is_empty() else "\n" + "\n".join(lines))
 	_details.hide()
 	_owner.text = ""
+	z_index = 30
+	get_parent().move_child(self,-1)
 	show()
 	# Ответ владельца появляется после открытия самого отчёта.
 	call_deferred("_owner_call", data)
