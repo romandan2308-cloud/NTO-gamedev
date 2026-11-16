@@ -1,0 +1,61 @@
+extends "res://tests/integration/menu_generation_test.gd"
+const Folding = preload("res://tests/support/folding_steps.gd")
+
+func run() -> void:
+	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
+	var orders := OrderService.new()
+	var generator := OrderGenerator.new(catalog, orders, MenuService.new(catalog), 123)
+	var queue := QueueService.new(orders, generator)
+	queue.start()
+	expect(queue.active().size() == 1, "Первый гость не появился")
+	queue.advance(500.0)
+	expect(queue.active().size() == 4 and orders.snapshots().size() == 4, "В очереди больше четырёх/скрытые заказы")
+	var before: Dictionary = orders.snapshot(&"1")
+	orders.cancel(&"2")
+	queue.advance(500.0)
+	expect(queue.active().size() == 3, "Отмена не освободила место/создала залп")
+	queue.advance(550.0)
+	expect(queue.active().size() == 4 and orders.snapshot(&"1") == before, "Новый гость меняет старый чек")
+	expect(orders.snapshot(&"5").arrived_at == 550.0, "Время прибытия не зафиксировано")
+	change_scene_to_file("res://game/shift/shift.tscn")
+	await process_frame
+	await process_frame
+	var shift := current_scene as ShiftController
+	shift.set_process(false)
+	expect(shift.orders.snapshots().is_empty(), "До начала смены появились заказы")
+	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
+	expect(shift.queue.active().size() == 1 and shift.receipt.has_node("ReceiptButton"), "Игровой старт не создал чек")
+	shift.session.advance(150.0)
+	expect(shift.queue.active().size() == 4, "Нет реальной очереди после времени")
+	await click(shift.receipt.get_node("ReceiptButton2"))
+	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Cancel"))
+	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
+	shift.session.advance(0.1)
+	expect(shift.queue.active().size() == 3, "Отмена из чека не освобождает очередь")
+	var bar: ProgressBar = shift.receipt.get_node("ReceiptButton/Patience")
+	expect(bar.value == 0.0 and shift.orders.snapshot(&"1").state == "active", "Исчерпавший терпение исчез/не показан")
+	var sample := SatisfactionModel.Sample.new()
+	sample.expected = {&"plain_lavash": 1.0}
+	sample.actual = sample.expected.duplicate()
+	sample.categories = {&"plain_lavash": &"lavash"}
+	sample.waited_seconds = 30.0
+	expect(SatisfactionModel.evaluate(sample).penalties.waiting == 0.0, "Нет 30 секунд без штрафа")
+	var late_orders := OrderService.new()
+	late_orders.create_order(&"late", catalog, &"medium", [&"plain_lavash"])
+	late_orders.configure_guest(&"late", 100.0, 120.0)
+	late_orders.bind_board(&"late", &"board_1")
+	var money := EconomyService.new()
+	var stock: InventoryService = InventoryService.create(catalog, money).inventory
+	var prep := PreparationService.new(late_orders, stock, catalog)
+	prep.place_lavash(&"board_1", &"plain_lavash")
+	var flow := OrderFulfillmentService.new(late_orders, prep, money, catalog)
+	Folding.complete(flow, &"late")
+	flow.pickup(&"late")
+	flow.drop(&"grill_1")
+	flow.advance(20.0, 120.0)
+	flow.pickup(&"late")
+	flow.drop(&"delivery_1")
+	expect(not flow.serve(&"other") and money.revenue == 0.0, "Чужой номер получил оплату")
+	expect(flow.serve(&"late") and flow.result(&"late").penalties.waiting == 0.0, "Ожидание считается от старта смены вместо прибытия")
+	if failures == 0: print("PASS: очередь и терпение (%d проверок)" % checks)
+	quit(0 if failures == 0 else 1)

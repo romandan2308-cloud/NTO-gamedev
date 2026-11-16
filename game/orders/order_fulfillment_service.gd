@@ -274,7 +274,8 @@ func serve(order_id: StringName) -> bool:
 	sample.heat_ratio = model.heat / model.heat_target
 	sample.seconds_after_ready = model.seconds_after_ready
 	sample.seconds_since_removed = model.seconds_since_removed
-	sample.waited_seconds = _elapsed
+	sample.waited_seconds = maxf(0.0, _elapsed - float(order.arrived_at))
+	sample.patience_seconds = order.patience_seconds
 	var evaluation: SatisfactionModel.Result = SatisfactionModel.evaluate(sample)
 	if not evaluation.is_valid() or not evaluation.can_serve:
 		return _reject("Подгоревшее или некорректное блюдо выдать нельзя")

@@ -174,6 +174,12 @@ func _label(parent: Node, text: String, font_size: int) -> Label:
 
 func _sync_summaries() -> void:
 	var snapshots: Array[Dictionary] = _shift.orders.snapshots()
+	var shown: Array[StringName] = []
+	for order: Dictionary in snapshots:
+		if order.state == "active": shown.append(order.id)
+	for index: int in range(snapshots.size() - 1, -1, -1):
+		if shown.size() >= 4: break
+		if snapshots[index].id not in shown: shown.append(snapshots[index].id)
 	for index: int in range(snapshots.size()):
 		var order: Dictionary = snapshots[index]
 		if not _summaries.has(order.id):
@@ -186,5 +192,5 @@ func _sync_summaries() -> void:
 			summary.pressed.connect(open_panel.bind(order.id))
 			_summaries[order.id] = summary
 		var button: Button = _summaries[order.id]
-		button.visible = index >= maxi(0, snapshots.size() - 4)
-		button.position = Vector2(24 + (index - maxi(0, snapshots.size() - 4)) * 120, 186)
+		button.visible = order.id in shown
+		button.position = Vector2(24 + shown.find(order.id) * 120, 186)

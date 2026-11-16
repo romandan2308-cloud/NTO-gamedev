@@ -47,7 +47,7 @@ func create_order(order_id: StringName, catalog: GameDataCatalog, size_id: Strin
 	_orders[order_id] = {"id": order_id, "size_id": size_id, "size_name": size.display_name,
 		"size_multiplier": size.multiplier.value,
 		"lines": lines, "roast": roast, "price": price, "state": "active",
-		"rating": null, "board_id": &""}
+		"rating": null, "board_id": &"", "arrived_at": 0.0, "patience_seconds": 120.0, "guest_type": &"normal"}
 	last_error = ""
 	return true
 
@@ -61,6 +61,16 @@ func snapshots() -> Array[Dictionary]:
 	for order: Dictionary in _orders.values():
 		result.append(order.duplicate(true))
 	return result
+
+
+func configure_guest(order_id: StringName, arrived_at: float, patience: float, guest_type: StringName = &"normal") -> bool:
+	if not _orders.has(order_id) or _orders[order_id].has("guest_configured") or not is_finite(arrived_at) or arrived_at < 0.0 or not is_finite(patience) or patience <= 30.0:
+		return _reject("Некорректные параметры гостя")
+	_orders[order_id].arrived_at = arrived_at
+	_orders[order_id].patience_seconds = patience
+	_orders[order_id].guest_type = guest_type
+	_orders[order_id]["guest_configured"] = true
+	return true
 
 
 func board_order(board_id: StringName) -> StringName:

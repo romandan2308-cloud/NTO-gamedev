@@ -27,57 +27,59 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
-run_godot_check --headless --path . --script tests/integration/menu_generation_test.gd
+run_godot_check --headless --path . --script tests/integration/queue_test.gd
+grep -Eq '^PASS: очередь и терпение \([1-9][0-9]* проверок\)$' "$check_log"
+run_godot_check --headless --path . --script tests/integration/menu_generation_test.gd -- --fixture-orders
 grep -Eq '^PASS: меню и генератор \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/dirt_test.gd
+run_godot_check --headless --path . --script tests/integration/dirt_test.gd -- --fixture-orders
 grep -Eq '^PASS: загрязнение и общая блокировка' "$check_log"
-run_godot_check --headless --path . --script tests/integration/cleaning_test.gd
+run_godot_check --headless --path . --script tests/integration/cleaning_test.gd -- --fixture-orders
 grep -Eq '^PASS: уборка лопаткой и мусор' "$check_log"
-run_godot_check --headless --path . --script tests/integration/recycling_test.gd
+run_godot_check --headless --path . --script tests/integration/recycling_test.gd -- --fixture-orders
 grep -Eq '^PASS: три переработки и резерв' "$check_log"
-run_godot_check --headless --path . --script tests/integration/parallel_cooking_test.gd
+run_godot_check --headless --path . --script tests/integration/parallel_cooking_test.gd -- --fixture-orders
 grep -Eq '^PASS: ассортимент и параллельная готовка' "$check_log"
-run_godot_check --headless --path . --script tests/integration/grill_test.gd
+run_godot_check --headless --path . --script tests/integration/grill_test.gd -- --fixture-orders
 grep -Eq '^PASS: два гриля и накопленный нагрев' "$check_log"
-run_godot_check --headless --path . --script tests/integration/thermal_test.gd
+run_godot_check --headless --path . --script tests/integration/thermal_test.gd -- --fixture-orders
 grep -Eq '^PASS: подгорание и остывание' "$check_log"
-run_godot_check --headless --path . --script tests/integration/falls_test.gd
+run_godot_check --headless --path . --script tests/integration/falls_test.gd -- --fixture-orders
 grep -Eq '^PASS: падения, подбор и защита от потери \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/carry_test.gd
+run_godot_check --headless --path . --script tests/integration/carry_test.gd -- --fixture-orders
 grep -Eq '^PASS: захват, перенос и занятость мест \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/folding_test.gd
+run_godot_check --headless --path . --script tests/integration/folding_test.gd -- --fixture-orders
 grep -Eq '^PASS: последовательность сгибов и исправление \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/ingredients_and_sauce_test.gd
+run_godot_check --headless --path . --script tests/integration/ingredients_and_sauce_test.gd -- --fixture-orders
 grep -Eq '^PASS: добавки, соусы и покрытие \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/filling_geometry_test.gd
+run_godot_check --headless --path . --script tests/integration/filling_geometry_test.gd -- --fixture-orders
 grep -Eq '^PASS: геометрия начинки и лопатка \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/first_order_test.gd
+run_godot_check --headless --path . --script tests/integration/first_order_test.gd -- --fixture-orders
 grep -Eq '^PASS: первый заказ от сборки до выдачи \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tools/show_first_order_demo.gd
+run_godot_check --headless --path . --script tools/show_first_order_demo.gd -- --fixture-orders
 grep -Fxq 'VALID: первый заказ выдан и оплачен один раз' "$check_log"
-run_godot_check --headless --path . --script tests/unit/satisfaction_test.gd
+run_godot_check --headless --path . --script tests/unit/satisfaction_test.gd -- --fixture-orders
 grep -Eq '^PASS: довольство и причины оценки \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tools/show_satisfaction_demo.gd
+run_godot_check --headless --path . --script tools/show_satisfaction_demo.gd -- --fixture-orders
 grep -Fxq 'VALID: контрольные примеры довольства проверены' "$check_log"
-run_godot_check --headless --path . --script tests/integration/order_receipt_test.gd
+run_godot_check --headless --path . --script tests/integration/order_receipt_test.gd -- --fixture-orders
 grep -Eq '^PASS: заказ, чек и отмена \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/preparation_test.gd
+run_godot_check --headless --path . --script tests/integration/preparation_test.gd -- --fixture-orders
 grep -Eq '^PASS: лаваш и ручное нанесение мяса \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/startup_smoke.gd
+run_godot_check --headless --path . --script tests/integration/startup_smoke.gd -- --fixture-orders
 grep -Fxq 'PASS: 3 цикла меню → 3D-сцена → меню через нажатия мыши' "$check_log"
 grep -Fxq 'PASS: кнопка «Выйти» завершила приложение' "$check_log"
 grep -Fxq 'PASS: начало смены, пауза, физика, границы и возврат в меню' "$check_log"
-run_godot_check --headless --path . --script tests/integration/kitchen_views_test.gd
+run_godot_check --headless --path . --script tests/integration/kitchen_views_test.gd -- --fixture-orders
 grep -Eq '^PASS: планировка кухни и ракурсы \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/input_priority_test.gd
+run_godot_check --headless --path . --script tests/integration/input_priority_test.gd -- --fixture-orders
 grep -Eq '^PASS: маршрутизация мыши и приоритет UI \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/unit/shift_session_test.gd
+run_godot_check --headless --path . --script tests/unit/shift_session_test.gd -- --fixture-orders
 grep -Eq '^PASS: время и состояния смены \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/unit/game_data_test.gd
+run_godot_check --headless --path . --script tests/unit/game_data_test.gd -- --fixture-orders
 grep -Eq '^PASS: данные продуктов и баланс \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/inventory_economy_test.gd
+run_godot_check --headless --path . --script tests/integration/inventory_economy_test.gd -- --fixture-orders
 grep -Eq '^PASS: остатки и финансовый журнал \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tools/show_inventory_demo.gd
+run_godot_check --headless --path . --script tools/show_inventory_demo.gd -- --fixture-orders
 grep -Fxq 'VALID: модель запасов и финансового журнала проверена' "$check_log"
-run_godot_check --headless --path . --script tools/show_game_data.gd
+run_godot_check --headless --path . --script tools/show_game_data.gd -- --fixture-orders
 grep -Fxq 'VALID: каталог загружен, ошибок данных нет' "$check_log"
