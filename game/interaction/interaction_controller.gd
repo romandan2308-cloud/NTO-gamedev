@@ -1,7 +1,7 @@
 class_name InteractionController
 extends Node
 
-enum ToolMode { INSPECT, SCOOP, SAUCE, LAVASH, SPATULA, CARRY }
+enum ToolMode { INSPECT, SCOOP, SAUCE, LAVASH, SPATULA, CARRY, FOLD }
 
 signal selection_changed
 signal view_requested(view_id: StringName)

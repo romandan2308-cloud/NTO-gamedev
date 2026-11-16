@@ -209,3 +209,8 @@ func _solid_amount(state: Dictionary) -> float:
 	for amount: float in state.cells:
 		total += amount
 	return total
+
+
+func show_message(text: String) -> void:
+	_message = text
+	refresh()

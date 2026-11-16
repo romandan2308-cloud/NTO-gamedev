@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Folding = preload("res://tests/support/folding_steps.gd")
+
 const IDS: Array[StringName] = [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]
 
 class Fixture extends RefCounted:

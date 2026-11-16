@@ -20,9 +20,14 @@ func _initialize() -> void:
 	print("Первый заказ: реальный расход и временные кнопочные сгиб/перенос, один гриль.")
 	print("Таблица цен и формулы оценки provisional; неподвижное нанесение создаёт высокую кучку T12. Овощи/соусы здесь не наносятся.")
 	print("До приготовления: %s" % JSON.stringify(flow.dish(&"1")))
-	flow.fold(&"1")
+	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
+		if not flow.fold_edge(&"1", edge):
+			push_error(flow.last_error)
+			quit(1)
+			return
+		flow.advance(DishModel.GEOMETRY.fold_seconds, flow.elapsed + DishModel.GEOMETRY.fold_seconds)
 	flow.move_to_grill(&"1")
-	flow.advance(20.0, 23.0)
+	flow.advance(20.0, flow.elapsed + 20.0)
 	flow.move_to_delivery(&"1")
 	if not flow.serve(&"1"):
 		push_error(flow.last_error)

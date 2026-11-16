@@ -84,7 +84,7 @@ func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient
 	if not _drafts.has(board_id) or _drafts[board_id].order_id != order.id:
 		_reject("Сначала положите лаваш на доску")
 		return 0.0
-	if _drafts[board_id].readiness != DishModel.Readiness.ASSEMBLING:
+	if _drafts[board_id].readiness != DishModel.Readiness.ASSEMBLING or _drafts[board_id].fold_step > 0 or _drafts[board_id].fold_remaining > 0.0:
 		_reject("Свёрнутое блюдо не принимает начинку")
 		return 0.0
 	var used: EconomyService.Result = _inventory.consume(operation_id, ingredient_id, _sources[ingredient_id].rate * seconds)
@@ -124,7 +124,7 @@ func _edit_filling(board_id: StringName, source: Vector2, target: Vector2, amoun
 	if _active_order(board_id).is_empty() or not _drafts.has(board_id):
 		return 0.0
 	var dish: DishModel = _drafts[board_id]
-	if dish.readiness != DishModel.Readiness.ASSEMBLING:
+	if dish.readiness != DishModel.Readiness.ASSEMBLING or dish.fold_step > 0 or dish.fold_remaining > 0.0:
 		_reject("Исправляйте начинку до сворачивания")
 		return 0.0
 	var from: int = floori(source.y * ROWS) * COLUMNS + floori(source.x * COLUMNS)

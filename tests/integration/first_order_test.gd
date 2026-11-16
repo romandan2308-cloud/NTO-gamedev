@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Folding = preload("res://tests/support/folding_steps.gd")
+
 const IDS: Array[StringName] = [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]
 
 class Fixture extends RefCounted:
@@ -20,7 +22,7 @@ class Fixture extends RefCounted:
 
 
 	func tick(seconds: float) -> void:
-		elapsed += seconds
+		elapsed = maxf(elapsed, flow.elapsed) + seconds
 		flow.advance(seconds, elapsed)
 
 
@@ -31,7 +33,7 @@ class Fixture extends RefCounted:
 
 
 	func deliver(heat: float = 20.0) -> void:
-		flow.fold(&"1")
+		Folding.complete(flow, &"1")
 		flow.move_to_grill(&"1")
 		if heat > 0.0:
 			tick(heat)
@@ -71,10 +73,10 @@ func _run() -> void:
 
 func _test_model_cycle() -> void:
 	var f := Fixture.new(_catalog)
-	_expect(not f.flow.fold(&"1") and not f.flow.serve(&"1") and f.economy.entries().is_empty(), "Пустой заказ получил блюдо или оплату")
+	_expect(not Folding.complete(f.flow, &"1") and not f.flow.serve(&"1") and f.economy.entries().is_empty(), "Пустой заказ получил блюдо или оплату")
 	f.prepare()
 	var id: StringName = f.flow.dish(&"1").id
-	_expect(f.flow.fold(&"1") and not f.flow.fold(&"1"), "Сгиб не защищён от повтора")
+	_expect(Folding.complete(f.flow, &"1") and not Folding.complete(f.flow, &"1"), "Сгиб не защищён от повтора")
 	_expect(f.preparation.apply_meat(&"after-fold", &"board_1", Vector2(0.5, 0.5), 3.0) == 0.0, "Свёрнутое блюдо принимает продукты")
 	_expect(not f.flow.move_to_delivery(&"1") and not f.flow.serve(&"1"), "Выдача обошла расположение блюда")
 	_expect(f.flow.move_to_grill(&"1") and f.preparation.draft(&"board_1").is_empty(), "На гриле создана копия вместо переноса")
@@ -134,7 +136,7 @@ func _test_discard_cancel_and_slots() -> void:
 	var f := Fixture.new(_catalog)
 	f.prepare()
 	var original_id: StringName = f.flow.dish(&"1").id
-	f.flow.fold(&"1")
+	Folding.complete(f.flow, &"1")
 	f.flow.move_to_grill(&"1")
 	f.tick(35.0)
 	_expect(f.flow.dish(&"1").readiness == DishModel.Readiness.BURNT and not f.flow.move_to_delivery(&"1") and not f.flow.serve(&"1"), "Подгоревшее блюдо оплачено")
@@ -152,12 +154,12 @@ func _test_discard_cancel_and_slots() -> void:
 	_expect(cancelled.flow.discard(&"1") and cancelled.orders.snapshot(&"1").state == "cancelled" and cancelled.economy.expenses == 43.0 and cancelled.economy.revenue == 0.0, "Уничтожение отменённого блюда изменило деньги/статус")
 	var slots := Fixture.new(_catalog)
 	slots.prepare()
-	slots.flow.fold(&"1")
+	Folding.complete(slots.flow, &"1")
 	slots.flow.move_to_grill(&"1")
 	slots.orders.create_order(&"2", _catalog, &"medium", IDS)
 	slots.orders.bind_board(&"2", &"board_2")
 	slots.preparation.place_lavash(&"board_2", &"plain_lavash")
-	slots.flow.fold(&"2")
+	Folding.complete(slots.flow, &"2")
 	_expect(not slots.flow.move_to_grill(&"2") and slots.flow.dish(&"2").location_id == &"board_2", "Один слот принял два блюда")
 	slots.flow.move_to_delivery(&"1")
 	_expect(slots.flow.move_to_grill(&"2") and not slots.flow.move_to_delivery(&"2"), "Занятый поднос принял второе блюдо")
@@ -170,7 +172,7 @@ func _test_discard_cancel_and_slots() -> void:
 	stale.orders.discard_draft(&"board_1")
 	stale.orders.create_order(&"2", _catalog, &"medium", IDS)
 	stale.orders.bind_board(&"2", &"board_1")
-	_expect(stale.flow.dish(&"2").is_empty() and not stale.flow.fold(&"2") and stale.economy.revenue == 0.0, "Перепривязка доски присвоила чужое блюдо")
+	_expect(stale.flow.dish(&"2").is_empty() and not Folding.complete(stale.flow, &"2") and stale.economy.revenue == 0.0, "Перепривязка доски присвоила чужое блюдо")
 
 
 func _test_ui() -> void:
@@ -200,8 +202,15 @@ func _test_ui() -> void:
 	var world_before: int = _world_presses
 	await _open_panel()
 	await _click(_button("Fold"))
+	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
+		var area: Node3D = board.get_node("Fold_" + String(edge))
+		var edge_point: Vector2 = rig.camera.unproject_position(area.global_position)
+		_send(edge_point, true)
+		_send(edge_point, false)
+		_shift.session.advance(DishModel.GEOMETRY.fold_seconds)
+		await _settle()
+	world_before = _world_presses
 	_expect((view.get_node("Rolled") as Node3D).visible, "Сгиб не отображён")
-	await _close_panel()
 	await _capture("folded")
 	await _open_panel()
 	await _click(_button("Grill"))
