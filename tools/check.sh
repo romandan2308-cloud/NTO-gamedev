@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/menu_generation_test.gd
+grep -Eq '^PASS: меню и генератор \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/dirt_test.gd
 grep -Eq '^PASS: загрязнение и общая блокировка' "$check_log"
 run_godot_check --headless --path . --script tests/integration/cleaning_test.gd

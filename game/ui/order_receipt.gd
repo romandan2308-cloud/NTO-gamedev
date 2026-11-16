@@ -19,17 +19,7 @@ func configure(model: OrderService, shift_session: ShiftSession) -> void:
 	session = shift_session
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var index: int = 0
-	for order: Dictionary in orders.snapshots():
-		var summary := Button.new()
-		summary.name = "ReceiptButton" if index == 0 else "ReceiptButton" + String(order.id)
-		summary.position = Vector2(24 + index * 120, 130)
-		summary.size = Vector2(115, 48)
-		summary.add_theme_font_size_override("font_size", 18)
-		add_child(summary)
-		summary.pressed.connect(open_receipt.bind(order.id))
-		_summaries[order.id] = summary
-		index += 1
+	_sync_summaries()
 	_panel = ColorRect.new()
 	_panel.name = "Modal"
 	_panel.color = Color(0.02, 0.03, 0.04, 0.98)
@@ -90,6 +80,7 @@ func close_receipt() -> void:
 
 
 func refresh() -> void:
+	_sync_summaries()
 	var order: Dictionary = orders.snapshot(order_id)
 	for id: StringName in _summaries:
 		var state: String = orders.snapshot(id).state
@@ -143,3 +134,21 @@ func _button(parent: Node, id: String, title: String) -> Button:
 	button.add_theme_font_size_override("font_size", 22)
 	parent.add_child(button)
 	return button
+
+
+func _sync_summaries() -> void:
+	var snapshots: Array[Dictionary] = orders.snapshots()
+	for index: int in range(snapshots.size()):
+		var order: Dictionary = snapshots[index]
+		if not _summaries.has(order.id):
+			var summary := Button.new()
+			summary.name = "ReceiptButton" if index == 0 else "ReceiptButton" + String(order.id)
+			summary.size = Vector2(115, 44)
+			summary.add_theme_font_size_override("font_size", 18)
+			add_child(summary)
+			move_child(summary, 0)
+			summary.pressed.connect(open_receipt.bind(order.id))
+			_summaries[order.id] = summary
+		var button: Button = _summaries[order.id]
+		button.visible = index >= maxi(0, snapshots.size() - 4)
+		button.position = Vector2(24 + (index - maxi(0, snapshots.size() - 4)) * 120, 130)

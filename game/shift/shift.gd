@@ -7,6 +7,9 @@ const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.t
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
+var menu: MenuService
+var generator: OrderGenerator
+var menu_panel: MenuPanel
 var orders: OrderService
 var receipt: OrderReceipt
 var folding: FoldingController
@@ -66,6 +69,8 @@ func _ready() -> void:
 	session.simulation_advanced.connect(_on_simulation_advanced)
 	session.prepare_shift()
 	orders = OrderService.new()
+	menu = MenuService.new(loaded.catalog)
+	generator = OrderGenerator.new(loaded.catalog, orders, menu, randi())
 	# Два фиксированных заказа T22; случайный генератор относится к T23.
 	if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
 		push_error(orders.last_error)
@@ -109,6 +114,11 @@ func _ready() -> void:
 	surface = SurfaceController.new()
 	add_child(surface)
 	surface.configure(self)
+	menu_panel = MenuPanel.new()
+	menu_panel.name = "MenuPanel"
+	$Overlay.add_child(menu_panel)
+	menu_panel.configure(self)
+	menu_panel.modal_changed.connect(_sync_interaction_state)
 
 
 func _process(delta: float) -> void:
@@ -138,6 +148,8 @@ func _on_resume_pressed() -> void:
 
 
 func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
+	if menu_panel != null and _phase == ShiftSession.Phase.REPORT:
+		menu_panel.close_panel()
 	if fulfillment_panel != null:
 		if _phase == ShiftSession.Phase.REPORT:
 			fulfillment_panel.close_panel()
@@ -174,6 +186,8 @@ func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
 
 
 func _on_pause_changed(paused: bool) -> void:
+	if menu_panel != null and paused:
+		menu_panel.close_panel()
 	if fulfillment_panel != null:
 		if paused:
 			fulfillment_panel.close_panel()
@@ -209,7 +223,7 @@ func _sync_interaction_state() -> void:
 	if grill != null:
 		grill.refresh()
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
-	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()) or (fulfillment_panel != null and fulfillment_panel.is_open()))
+	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()) or (fulfillment_panel != null and fulfillment_panel.is_open()) or (menu_panel != null and menu_panel.is_open()))
 	if preparation != null:
 		preparation.refresh()
 
