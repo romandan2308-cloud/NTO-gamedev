@@ -76,7 +76,7 @@ func refresh() -> void:
 	if _hud == null:
 		return
 	_hud.position = Vector2(460, 130) if _shift.get_node("World/CameraRig").current_view == &"cleaning" else Vector2(900, 130)
-	_hud.visible = _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+	_hud.visible = _shift.get_node("World/CameraRig").current_view in [&"preparation", &"cleaning"] and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
@@ -113,9 +113,9 @@ func refresh() -> void:
 				if state.location_id in [&"falling", &"floor"]:
 					hint = "Кнопка «Пол»: нажмите на блюдо, чтобы подобрать."
 				lines.append("Падений: %d" % state.falls)
-	if not _shift.fulfillment.result(&"1").is_empty():
-		lines[0] = "Заказ №1 выдан."
-		hint = "Откройте «Отзыв №1» слева."
+	for order: Dictionary in _shift.orders.snapshots():
+		if not _shift.fulfillment.result(order.id).is_empty():
+			lines.append("Заказ №%s выдан · откройте отзыв слева." % order.id)
 	var selected: StringName = _shift.interaction.selected_ingredient_id
 	var stock: Dictionary = _shift.inventory.stock(selected if model.can_apply(selected) else PreparationService.MEAT_ID)
 	lines.append("Запас: %s · расходы: %.2f" % ["∞" if stock.unlimited else "%.1f ед." % stock.remaining, _shift.economy.expenses])

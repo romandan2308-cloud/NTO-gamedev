@@ -57,6 +57,12 @@ func _select(mode: int, index: int) -> void:
 		_shift.fulfillment.set_grill_mode(StringName("grill_%d" % (index + 1)), &"normal" if mode == 0 else &"crispy")
 	refresh()
 
+
+func _exit_tree() -> void:
+	if is_instance_valid(_sound):
+		_sound.stop()
+		_sound.stream = null
+
 func refresh() -> void:
 	_panel.visible = _shift.get_node("World/CameraRig").current_view == &"grill" and not _shift.session.clock.paused and _shift.session.phase != ShiftSession.Phase.REPORT and not _shift.receipt.is_open() and not _shift.fulfillment_panel.is_open() and not (_shift.get_node("Overlay/HelpScreen") as Control).visible and _shift.fulfillment.held_order.is_empty()
 	for index: int in range(2):

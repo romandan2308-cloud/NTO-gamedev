@@ -36,10 +36,13 @@ func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.CARRY:
 		item = flow.at_slot(target_slot)
 	if not flow.held_order.is_empty():
-		if target_slot not in OrderFulfillmentService.SLOTS:
+		if target_slot == &"trash":
+			flow.discard(flow.held_order)
+			_shift.preparation.show_message("Блюдо выброшено без возврата продуктов.")
+		elif target_slot not in OrderFulfillmentService.SLOTS:
 			_release()
 			return
-		if flow.drop(target_slot):
+		elif flow.drop(target_slot):
 			_shift.preparation.show_message("Блюдо помещено на рабочее место.")
 		else:
 			_shift.preparation.show_message(flow.last_error)

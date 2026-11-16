@@ -56,6 +56,13 @@ func snapshot(order_id: StringName) -> Dictionary:
 	return _orders.get(order_id, {}).duplicate(true)
 
 
+func snapshots() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for order: Dictionary in _orders.values():
+		result.append(order.duplicate(true))
+	return result
+
+
 func board_order(board_id: StringName) -> StringName:
 	return _boards.get(board_id, &"")
 

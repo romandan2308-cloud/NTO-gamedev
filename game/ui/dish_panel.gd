@@ -1,10 +1,12 @@
-class_name FirstOrderPanel
+class_name DishPanel
 extends Control
 
 signal modal_changed
 
 var _shift: ShiftController
-var _summary: Button
+var _summaries: Dictionary[StringName, Button] = {}
+var order_id: StringName = &"1"
+var _title: Label
 var _modal: ColorRect
 var _status: Label
 var _feedback: Label
@@ -16,14 +18,17 @@ func configure(shift: ShiftController) -> void:
 	_shift = shift
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_summary = Button.new()
-	_summary.name = "DishButton"
-	_summary.text = "Блюдо №1"
-	_summary.position = Vector2(24, 186)
-	_summary.size = Vector2(235, 44)
-	_summary.add_theme_font_size_override("font_size", 20)
-	add_child(_summary)
-	_summary.pressed.connect(open_panel)
+	var index: int = 0
+	for order: Dictionary in shift.orders.snapshots():
+		var summary := Button.new()
+		summary.name = "DishButton" if index == 0 else "DishButton" + String(order.id)
+		summary.position = Vector2(24 + index * 120, 186)
+		summary.size = Vector2(115, 44)
+		summary.add_theme_font_size_override("font_size", 18)
+		add_child(summary)
+		summary.pressed.connect(open_panel.bind(order.id))
+		_summaries[order.id] = summary
+		index += 1
 	_modal = ColorRect.new()
 	_modal.name = "Modal"
 	_modal.color = Color(0.02, 0.03, 0.04, 0.98)
@@ -36,7 +41,7 @@ func configure(shift: ShiftController) -> void:
 	content.custom_minimum_size.x = 760
 	content.add_theme_constant_override("separation", 12)
 	center.add_child(content)
-	_label(content, "Блюдо №1 · первый заказ", 26)
+	_title = _label(content, "", 26)
 	_label(content, "Сгибы: левый, правый, нижний, скручивание.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
 	_status = _label(content, "", 20)
 	var first_row := HBoxContainer.new()
@@ -45,8 +50,7 @@ func configure(shift: ShiftController) -> void:
 	_add_action(first_row, &"Unfold", "Развернуть")
 	var second_row := HBoxContainer.new()
 	content.add_child(second_row)
-	_add_action(second_row, &"Serve", "Выдать заказ №1")
-	_add_action(second_row, &"Discard", "Временно: выбросить")
+	_add_action(second_row, &"Serve", "Выдать с подноса")
 	var close_button := Button.new()
 	close_button.name = "Close"
 	close_button.text = "Закрыть"
@@ -70,10 +74,13 @@ func is_open() -> bool:
 	return _modal != null and _modal.visible
 
 
-func open_panel() -> void:
+func open_panel(id: StringName = &"1") -> void:
 	if not _can_open():
 		return
 	get_viewport().set_input_as_handled()
+	if _shift.orders.snapshot(id).is_empty():
+		return
+	order_id = id
 	_message.text = ""
 	_modal.show()
 	refresh()
@@ -89,13 +96,15 @@ func close_panel() -> void:
 
 
 func refresh() -> void:
-	_summary.disabled = not _can_open()
-	var feedback: Dictionary = _shift.fulfillment.result(&"1")
-	_summary.text = "Отзыв №1" if not feedback.is_empty() else "Блюдо №1"
+	for id: StringName in _summaries:
+		_summaries[id].disabled = not _can_open()
+		_summaries[id].text = ("Отзыв №%s" if not _shift.fulfillment.result(id).is_empty() else "Блюдо №%s") % id
 	if not is_open():
 		return
-	var dish: Dictionary = _shift.fulfillment.dish(&"1")
-	var order: Dictionary = _shift.orders.snapshot(&"1")
+	_title.text = "Блюдо №%s" % order_id
+	var feedback: Dictionary = _shift.fulfillment.result(order_id)
+	var dish: Dictionary = _shift.fulfillment.dish(order_id)
+	var order: Dictionary = _shift.orders.snapshot(order_id)
 	var text: String = "Привяжите заказ через чек и соберите блюдо."
 	if not dish.is_empty():
 		var states: Dictionary = {DishModel.Readiness.ASSEMBLING: "Сборка", DishModel.Readiness.FOLDED: "Свёрнуто", DishModel.Readiness.COOKED: "Готово", DishModel.Readiness.BURNT: "Подгорело"}
@@ -112,7 +121,6 @@ func refresh() -> void:
 	_buttons[&"Fold"].disabled = not can_act or dish.location_id not in [&"board_1", &"board_2"] or dish.readiness != DishModel.Readiness.ASSEMBLING
 	_buttons[&"Unfold"].disabled = not can_act or dish.heat_seconds > 0.0 or dish.fold_remaining > 0.0 or (dish.fold_step == 0 and dish.readiness != DishModel.Readiness.FOLDED) or dish.location_id not in [&"board_1", &"board_2"]
 	_buttons[&"Serve"].disabled = not can_act or dish.location_id not in [&"delivery_1", &"delivery_2"] or dish.readiness == DishModel.Readiness.BURNT
-	_buttons[&"Discard"].disabled = not _can_act() or dish.is_empty()
 	_feedback.text = ""
 	if not feedback.is_empty():
 		var lines: PackedStringArray = ["Довольство: %d / 100" % feedback.score]
@@ -133,12 +141,12 @@ func _action(id: StringName) -> void:
 	match id:
 		&"Fold":
 			close_panel()
+			(_shift.get_node("World/CameraRig") as KitchenCameraRig).select_view(&"preparation")
 			_shift.interaction.select_tool(InteractionController.ToolMode.FOLD)
 			_shift.folding.refresh()
 			return
-		&"Unfold": applied = _shift.fulfillment.unfold(&"1")
-		&"Serve": applied = _shift.fulfillment.serve(&"1")
-		&"Discard": applied = _shift.fulfillment.discard(&"1")
+		&"Unfold": applied = _shift.fulfillment.unfold(order_id)
+		&"Serve": applied = _shift.fulfillment.serve(order_id)
 	_message.text = "Действие выполнено." if applied else _shift.fulfillment.last_error
 	_shift.preparation.sync_views()
 	_shift._refresh_order_boards()
