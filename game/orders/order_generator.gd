@@ -16,7 +16,7 @@ func _init(catalog: GameDataCatalog, orders: OrderService, menu: MenuService, se
 	_rng.seed = seed_value
 
 
-func generate() -> Dictionary:
+func generate(roast_override: StringName = &"") -> Dictionary:
 	var rules: GenerationRules = RULES
 	while not _orders.snapshot(StringName(str(_next_id))).is_empty():
 		_next_id += 1
@@ -41,6 +41,7 @@ func generate() -> Dictionary:
 		addons.remove_at(picked)
 	var id := StringName(str(_next_id))
 	var roast: StringName = &"normal" if _rng.randi_range(0, 1) == 0 else &"crispy"
+	if roast_override in [&"normal", &"crispy"]: roast = roast_override
 	if not _orders.create_order(id, _catalog, size_id, ingredients, roast):
 		return {}
 	_next_id += 1

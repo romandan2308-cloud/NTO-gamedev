@@ -2,6 +2,7 @@ class_name QueueService
 extends RefCounted
 
 const RULES: FlowRules = preload("res://data/balance/flow_rules.tres")
+const GUESTS: GuestRules = preload("res://data/balance/guest_rules.tres")
 var _orders: OrderService
 var _generator: OrderGenerator
 var _started: bool = false
@@ -11,6 +12,7 @@ var _full: bool = false
 var _events: Array[Dictionary] = []
 var _interval: float
 var _closed: bool = false
+var _arrivals: int = 0
 var rules: FlowRules
 var next_due: float:
 	get: return _next_due
@@ -68,10 +70,16 @@ func advance(now: float) -> void:
 			_full = true
 			_mark_closed(now)
 			return
-		var order: Dictionary = _generator.generate()
+		var guest_type: StringName = &"normal"
+		var guests: GuestRules = GUESTS
+		for type: StringName in guests.profiles:
+			if guests.profiles[type].position == _arrivals + 1:
+				guest_type = type
+		var order: Dictionary = _generator.generate(&"crispy" if guest_type == &"crispy" else &"")
 		if order.is_empty():
 			return
-		_orders.configure_guest(order.id, _next_due, rules.patience)
+		_arrivals += 1
+		_orders.configure_guest(order.id, _next_due, guests.profiles[guest_type].patience, guest_type)
 		_events.append({"kind": "arrival", "id": order.id, "time": _next_due})
 		_next_due += _interval
 		if active().size() >= rules.capacity:

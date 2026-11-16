@@ -27,6 +27,8 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/guest_profiles_test.gd
+grep -Eq '^PASS: постоянные гости \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/arrival_schedule_test.gd
 grep -Eq '^PASS: расписание и закрытие приёма \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/queue_test.gd

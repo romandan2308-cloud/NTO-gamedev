@@ -92,7 +92,8 @@ func refresh() -> void:
 		patience.value = maxf(0.0, 100.0 * (1.0 - maxf(0.0, session.shift_elapsed_seconds - order_state.arrived_at) / order_state.patience_seconds))
 	if not is_open():
 		return
-	var lines: PackedStringArray = ["ЗАКАЗ №%s · %s" % [order_id, order.size_name]]
+	var guest: Dictionary = QueueService.GUESTS.profiles[order.guest_type]
+	var lines: PackedStringArray = ["ЗАКАЗ №%s · %s" % [order_id, order.size_name], guest.name, guest.line]
 	for line: Dictionary in order.lines:
 		lines.append("%s — %s %s" % [line.name, str(line.amount), line.unit])
 	lines.append("Поджарка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
