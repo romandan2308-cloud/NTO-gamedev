@@ -42,7 +42,7 @@ func _run() -> void:
 			return
 		if cycle == 0 and not await _verify_shift_and_pause(shift):
 			return
-		var back_button := shift.get_node("Overlay/Margin/Controls/BackButton") as Button
+		var back_button := shift.get_node("Overlay/ReportPanel/MenuButton" if shift.session.phase == ShiftSession.Phase.REPORT else "Overlay/Margin/Controls/BackButton") as Button
 		if cycle == 1:
 			if not await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button):
 				return
