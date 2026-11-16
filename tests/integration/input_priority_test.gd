@@ -62,7 +62,7 @@ func _run() -> void:
 	_expect(_counts() == before + Vector2i(1, 1) and not _held and _drops == 1, "Следующий намеренный клик не отпускает ровно один раз")
 
 	# Неподвижный фон панели тоже должен перекрывать рабочую зону.
-	point = Vector2(210, 360)
+	point = Vector2(600, 450)
 	await _place_probe(point)
 	await _click_button("Overlay/Margin/Controls/HelpButton")
 	before = _counts()
@@ -78,7 +78,7 @@ func _run() -> void:
 		before = _counts()
 		await _click_at(ui_point)
 		_expect(_counts() == before, "Верхняя панель или её кнопка пропустила клик")
-	point = Vector2(210, 360)
+	point = Vector2(600, 450)
 	await _place_probe(point)
 
 	# Down в UI и up в мире не образуют мировой жест.

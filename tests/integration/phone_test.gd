@@ -29,5 +29,8 @@ func run() -> void:
 	var elapsed: float = shift.session.shift_elapsed_seconds
 	shift.session.advance(1.0)
 	expect(shift.session.shift_elapsed_seconds > elapsed and not shift.session.clock.paused, "Разговор остановил симуляцию")
+	shift.phone._sound.stop()
+	shift.phone._sound.stream = null
+	await process_frame
 	if failures == 0: print("PASS: телефон и задержка поставки (%d проверок)" % checks)
 	quit(0 if failures == 0 else 1)
