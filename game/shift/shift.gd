@@ -7,6 +7,7 @@ const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.t
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
+var summary := ShiftSummary.new()
 var phone: PhoneController
 var guests: GuestQueueView
 var queue: QueueService
@@ -162,6 +163,8 @@ func _on_resume_pressed() -> void:
 
 
 func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
+	if _phase == ShiftSession.Phase.REPORT and fulfillment != null:
+		summary.capture(orders, economy, fulfillment, preparation.model)
 	if queue != null and _phase == ShiftSession.Phase.SHIFT:
 		queue.start()
 		receipt.refresh()

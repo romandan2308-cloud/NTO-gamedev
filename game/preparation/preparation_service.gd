@@ -14,6 +14,8 @@ var _inventory: InventoryService
 var _drafts: Dictionary[StringName, DishModel] = {}
 var _sequence: int = 0
 var _sources: Dictionary[StringName, Dictionary] = {}
+var _closed: bool = false
+var spill_cost: float = 0.0
 var _base_amount: float
 
 
@@ -67,6 +69,7 @@ func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
 	if used.status != EconomyService.Status.APPLIED:
 		return _reject(used.error if not used.is_ok() else "Лист уже учтён")
 	_drafts[board_id] = DishModel.new(StringName("dish:%d" % _sequence), order, board_id, ingredient_id, _base_amount * order.size_multiplier)
+	_drafts[board_id].paid_cost = used.entry.expense
 	_orders._set_dish(order.id, true)
 	last_error = ""
 	return true
@@ -112,11 +115,14 @@ func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient
 	if used.status != EconomyService.Status.APPLIED:
 		return 0.0
 	var cell: int = mini(floori(position.y * ROWS), ROWS - 1) * COLUMNS + mini(floori(position.x * COLUMNS), COLUMNS - 1)
-	_drafts[board_id].add_amount(ingredient_id, _sources[ingredient_id].category, cell, used.entry.amount)
+	_drafts[board_id].add_amount(ingredient_id, _sources[ingredient_id].category, cell, used.entry.amount, used.entry.expense)
 	return used.entry.amount
 
 
 func _active_order(board_id: StringName) -> Dictionary:
+	if _closed:
+		_reject("Смена завершена")
+		return {}
 	var id: StringName = _orders.board_order(board_id)
 	var order: Dictionary = _orders.snapshot(id)
 	if order.is_empty() or order.state != "active":
@@ -160,6 +166,7 @@ func _reject(message: String) -> bool:
 
 
 func spill(operation_id: StringName, ingredient: StringName, position: Vector3, seconds: float) -> float:
+	if _closed: return 0.0
 	if dirt.blocked:
 		_reject("Сначала уберите стол")
 		return 0.0
@@ -169,6 +176,10 @@ func spill(operation_id: StringName, ingredient: StringName, position: Vector3, 
 	if used.status != EconomyService.Status.APPLIED:
 		last_error = used.error
 		return 0.0
+	spill_cost += used.entry.expense
 	dirt.deposit(ingredient, used.entry.amount, position)
 	last_error = "Сначала уберите стол"
 	return used.entry.amount
+
+func close() -> void:
+	_closed = true
