@@ -1,0 +1,171 @@
+class_name OrderFulfillmentService
+extends RefCounted
+
+var last_error: String = ""
+var _orders: OrderService
+var _preparation: PreparationService
+var _economy: EconomyService
+var _dishes: Dictionary[StringName, DishModel] = {}
+var _results: Dictionary[StringName, Dictionary] = {}
+var _categories: Dictionary[StringName, StringName] = {}
+var _names: Dictionary[StringName, String] = {}
+var _elapsed: float = 0.0
+
+
+func _init(orders: OrderService, preparation: PreparationService, economy: EconomyService, catalog: GameDataCatalog) -> void:
+	_orders = orders
+	_preparation = preparation
+	_economy = economy
+	for ingredient: IngredientDefinition in catalog.ingredients:
+		_categories[ingredient.id] = StringName(ingredient.category)
+		_names[ingredient.id] = ingredient.display_name
+
+
+func dish(order_id: StringName) -> Dictionary:
+	var model: DishModel = _find(order_id)
+	return model.snapshot() if model != null else {}
+
+
+func for_board(board_id: StringName) -> Dictionary:
+	for model: DishModel in _dishes.values():
+		if model.origin_board == board_id:
+			return model.snapshot()
+	return {}
+
+
+func result(order_id: StringName) -> Dictionary:
+	return _results.get(order_id, {}).duplicate(true)
+
+
+func ingredient_name(id: StringName) -> String:
+	return _names.get(id, String(id))
+
+
+func fold(order_id: StringName) -> bool:
+	var model: DishModel = _active_dish(order_id)
+	if model == null:
+		return false
+	if model.readiness != DishModel.Readiness.ASSEMBLING:
+		return _reject("Блюдо уже свёрнуто")
+	model.readiness = DishModel.Readiness.FOLDED
+	last_error = ""
+	return true
+
+
+func move_to_grill(order_id: StringName) -> bool:
+	var model: DishModel = _active_dish(order_id)
+	if model == null:
+		return false
+	if model.readiness != DishModel.Readiness.FOLDED or model.reached_target or model.location_id == &"grill_1":
+		return _reject("На гриль можно перенести только свёрнутое недоготовленное блюдо")
+	if _occupied(&"grill_1"):
+		return _reject("Упрощённый гриль занят")
+	if not _dishes.has(order_id):
+		_dishes[order_id] = _preparation._detach_draft(model.origin_board)
+	model.location_id = &"grill_1"
+	last_error = ""
+	return true
+
+
+func move_to_delivery(order_id: StringName) -> bool:
+	var model: DishModel = _active_dish(order_id)
+	if model == null:
+		return false
+	if model.location_id != &"grill_1" or model.readiness == DishModel.Readiness.BURNT:
+		return _reject("Перенесите с гриля блюдо, которое не подгорело")
+	if _occupied(&"delivery_1"):
+		return _reject("Поднос выдачи занят")
+	model.location_id = &"delivery_1"
+	last_error = ""
+	return true
+
+
+func discard(order_id: StringName) -> bool:
+	var model: DishModel = _find(order_id)
+	if model == null:
+		return _reject("Нет блюда для выбрасывания")
+	_preparation._detach_draft(model.origin_board)
+	_dishes.erase(order_id)
+	_orders.discard_draft(model.origin_board)
+	last_error = ""
+	return true
+
+
+func advance(delta: float, elapsed: float) -> void:
+	if not is_finite(delta) or not is_finite(elapsed) or delta <= 0.0 or elapsed <= _elapsed:
+		return
+	var step: float = minf(delta, elapsed - _elapsed)
+	_elapsed = elapsed
+	for model: DishModel in _dishes.values():
+		if model.location_id == &"grill_1" and model.readiness != DishModel.Readiness.BURNT:
+			model.heat_seconds += step
+			if model.heat_seconds >= model.required_heat_seconds:
+				model.reached_target = true
+				model.seconds_after_ready = model.heat_seconds - model.required_heat_seconds
+				model.readiness = DishModel.Readiness.BURNT if model.seconds_after_ready >= SatisfactionModel.DEFAULT_RULES.burn_window.value else DishModel.Readiness.COOKED
+		elif model.reached_target:
+			model.seconds_since_removed += step
+
+
+func serve(order_id: StringName) -> bool:
+	var model: DishModel = _active_dish(order_id)
+	if model == null:
+		return false
+	if model.location_id != &"delivery_1" or model.readiness == DishModel.Readiness.ASSEMBLING:
+		return _reject("Положите свёрнутое блюдо в зону выдачи")
+	var order: Dictionary = _orders.snapshot(order_id)
+	var sample := SatisfactionModel.Sample.new()
+	for line: Dictionary in order.lines:
+		sample.expected[line.id] = line.amount
+	sample.actual = model.actual_amounts()
+	sample.categories = _categories.duplicate()
+	sample.heat_ratio = model.heat_seconds / model.required_heat_seconds
+	sample.seconds_after_ready = model.seconds_after_ready
+	sample.seconds_since_removed = model.seconds_since_removed
+	sample.waited_seconds = _elapsed
+	var evaluation: SatisfactionModel.Result = SatisfactionModel.evaluate(sample)
+	if not evaluation.is_valid() or not evaluation.can_serve:
+		return _reject("Подгоревшее или некорректное блюдо выдать нельзя")
+	# До этой точки нет мутаций. В синхронной команде нет сигналов между
+	# записью оплаты и завершением проверенного активного заказа.
+	var payment: EconomyService.Result = _economy.record_revenue(StringName("serve:%s" % order_id), order.price)
+	if payment.status != EconomyService.Status.APPLIED:
+		return _reject(payment.error if not payment.is_ok() else "Оплата заказа уже учтена")
+	_orders.complete(order_id, evaluation.score)
+	_results[order_id] = {"score": evaluation.score, "success": evaluation.success,
+		"penalties": evaluation.penalties.duplicate(true), "reasons": evaluation.reasons.duplicate(true),
+		"expected": sample.expected.duplicate(), "actual": sample.actual.duplicate(), "price": order.price}
+	_dishes.erase(order_id)
+	last_error = ""
+	return true
+
+
+func _find(order_id: StringName) -> DishModel:
+	if _dishes.has(order_id):
+		return _dishes[order_id]
+	var order: Dictionary = _orders.snapshot(order_id)
+	var model: DishModel = _preparation._dish(order.board_id) if not order.is_empty() else null
+	return model if model != null and model.order_id == order_id else null
+
+
+func _active_dish(order_id: StringName) -> DishModel:
+	var order: Dictionary = _orders.snapshot(order_id)
+	if order.is_empty() or order.state != "active":
+		_reject("Нужен активный неоплаченный заказ")
+		return null
+	var model: DishModel = _find(order_id)
+	if model == null:
+		_reject("Сначала положите лаваш и соберите блюдо")
+	return model
+
+
+func _occupied(location_id: StringName) -> bool:
+	for model: DishModel in _dishes.values():
+		if model.location_id == location_id:
+			return true
+	return false
+
+
+func _reject(message: String) -> bool:
+	last_error = message
+	return false

@@ -47,14 +47,33 @@ func refresh() -> void:
 	if _hud == null:
 		return
 	_hud.visible = not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+	if _shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open():
+		_hud.hide()
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
+	var hint: String = _message
 	for id: StringName in _boards:
 		var state: Dictionary = model.draft(id)
 		if not state.is_empty():
 			lines.append("№%s · курица %.1f / %.0f ед." % [state.order_id, state.meat_amount, state.target_amount])
 			lines.append("Покрытие: %.0f%%" % (100.0 * state.occupied_cells / (PreparationService.COLUMNS * PreparationService.ROWS)))
+			if state.readiness != DishModel.Readiness.ASSEMBLING:
+				lines[0] = "Блюдо №%s свёрнуто." % state.order_id
+				hint = "Перенос — кнопка «Блюдо» слева."
+		else:
+			state = _shift.fulfillment.for_board(id)
+			if not state.is_empty():
+				lines[0] = "Блюдо №%s: %s" % [state.order_id, "на гриле" if state.location_id == &"grill_1" else "на выдаче"]
+				lines.append("Нагрев: %.1f / %.0f с" % [state.heat_seconds, state.required_heat_seconds])
+				hint = "Готово: откройте «Блюдо» слева."
+				if state.readiness == DishModel.Readiness.FOLDED:
+					hint = "Дождитесь готовности." if state.location_id == &"grill_1" else "Недоготовлено: верните на гриль."
+				if state.readiness == DishModel.Readiness.BURNT:
+					hint = "Подгорело: выбросите блюдо."
+	if not _shift.fulfillment.result(&"1").is_empty():
+		lines[0] = "Заказ №1 выдан."
+		hint = "Откройте «Отзыв №1» слева."
 	lines.append("Запас: %.1f ед. · расходы: %.2f" % [_shift.inventory.stock(PreparationService.MEAT_ID).remaining, _shift.economy.expenses])
-	lines.append(_message)
+	lines.append(hint)
 	_readout.text = "\n".join(lines)
 
 
@@ -103,7 +122,30 @@ func _advance(delta: float, _elapsed: float) -> void:
 
 
 func _can_work() -> bool:
-	return not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+	return not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible and not (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open())
+
+
+func sync_views() -> void:
+	for board_id: StringName in _views:
+		var state: Dictionary = model.draft(board_id)
+		if state.is_empty():
+			state = _shift.fulfillment.for_board(board_id)
+		var view: DraftView = _views[board_id]
+		if not state.is_empty():
+			var host: Node3D = _boards[board_id]
+			for area: Node in _shift.get_node("World/Kitchen/Stations").get_children():
+				if area is KitchenFocusArea and area.station_id == state.location_id:
+					host = area
+					break
+			if view.get_parent() != host:
+				view.reparent(host, false)
+			view.position = Vector3(0, 0.055, 0)
+			if state.location_id == &"grill_1":
+				view.position.y = 0.07
+			elif state.location_id == &"delivery_1":
+				view.position.y = -0.075
+		view.sync(state)
+	refresh()
 
 
 func _stop_painting() -> void:

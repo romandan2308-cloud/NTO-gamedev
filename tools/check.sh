@@ -27,6 +27,10 @@ run_godot_check() {
 }
 
 run_godot_check --headless --path . --editor --quit
+run_godot_check --headless --path . --script tests/integration/first_order_test.gd
+grep -Eq '^PASS: первый заказ от сборки до выдачи \([1-9][0-9]* проверок\)$' "$check_log"
+run_godot_check --headless --path . --script tools/show_first_order_demo.gd
+grep -Fxq 'VALID: первый заказ выдан и оплачен один раз' "$check_log"
 run_godot_check --headless --path . --script tests/unit/satisfaction_test.gd
 grep -Eq '^PASS: довольство и причины оценки \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tools/show_satisfaction_demo.gd
