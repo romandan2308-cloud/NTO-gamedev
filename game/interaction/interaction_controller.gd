@@ -13,6 +13,7 @@ signal gesture_cancelled
 var selected_station_id: StringName = &""
 var selected_ingredient_id: StringName = &""
 var tool_mode: ToolMode = ToolMode.INSPECT
+var carrying_dish: bool = false
 var _camera: Camera3D
 var _catalog: GameDataCatalog
 var _enabled: bool = false
@@ -135,7 +136,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pointer_available = true
 		_pressed_target = weakref(target)
 		select_station(target)
-		if target.station_id != &"work_surface":
+		if target.station_id != &"work_surface" and not carrying_dish:
 			view_requested.emit(target.view_id)
 		world_pressed.emit(target, hit["position"])
 	elif _world_gesture:

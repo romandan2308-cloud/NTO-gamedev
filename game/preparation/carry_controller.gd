@@ -40,7 +40,7 @@ func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
 			flow.discard(flow.held_order)
 			_shift.preparation.show_message("Блюдо выброшено без возврата продуктов.")
 		elif target_slot not in OrderFulfillmentService.SLOTS:
-			_release()
+			_release(_point)
 			return
 		elif flow.drop(target_slot):
 			_shift.preparation.show_message("Блюдо помещено на рабочее место.")
@@ -66,9 +66,10 @@ func _empty_pressed(_position: Vector2) -> void:
 		_release()
 
 
-func _release() -> void:
+func _release(at_point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	_process(0.0)
-	if _shift.fulfillment.release_held(_shift.get_node("World/CarriedDish").global_position):
+	var position: Vector3 = at_point + Vector3(0, 0.04, 0) if at_point.is_finite() else _shift.get_node("World/CarriedDish").global_position
+	if _shift.fulfillment.release_held(position):
 		_shift.preparation.show_message("Блюдо падает. Подобрать можно через «Пол».")
 	_shift.preparation.sync_views()
 	_shift._refresh_order_boards()
