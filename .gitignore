@@ -24,6 +24,7 @@ mono_crash.*.json
 Thumbs.db
 .idea/
 .vscode/
+__pycache__/
 .env
 .env.*
 !.env.example

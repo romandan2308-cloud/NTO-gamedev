@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "not_run",
+  "source_commit": null,
+  "archive_sha256": null,
+  "participant_id": null,
+  "first_time_player": null,
+  "platform": null,
+  "hardware": {"cpu": null, "gpu": null, "ram_gib": null, "resolution": null},
+  "tutorial_seconds_without_pauses": null,
+  "total_seconds_without_pauses": null,
+  "stages": {"launch_without_editor": "not_run", "tutorial": "not_run", "shift": "not_run", "report": "not_run", "replay": "not_run"},
+  "windows_native_run": "not_run",
+  "assistance": [],
+  "observations": [],
+  "player_feedback": null
+}
