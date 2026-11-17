@@ -1,0 +1,9 @@
+{
+  "engine": "4.6.3-stable (official)",
+  "errors": 0,
+  "scenario": "tutorial entry, cooked/paid dish, report, replay, clean state",
+  "test_kind": "PCK integration with standard Godot 4.6.3 on Linux",
+  "pack_target": "windows",
+  "native_windows_runtime": "not_run",
+  "source_commit": "2608b5d238ffe8066cf819c0aa72214ef6a81c56"
+}

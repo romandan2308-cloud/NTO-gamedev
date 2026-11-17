@@ -1,0 +1,10 @@
+{
+  "archive": "Shaurma-windows-T42.zip",
+  "bytes": 37638396,
+  "sha256": "a8d991bfc78253e5b3ca9541e0370a8fbdb1da705f33569b096e2254e5891ebc",
+  "source_commit": "2608b5d238ffe8066cf819c0aa72214ef6a81c56",
+  "platform": "windows",
+  "integrity": "passed",
+  "runtime": "not_tested_by_this_tool",
+  "external_playtest": "not_tested_by_this_tool"
+}

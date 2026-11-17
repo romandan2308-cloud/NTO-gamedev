@@ -1,0 +1,20 @@
+{
+  "source_commit": "2608b5d238ffe8066cf819c0aa72214ef6a81c56",
+  "engine": "4.6.3 standard stable",
+  "renderer": "OpenGL Compatibility",
+  "stage": "T42 technical_candidate awaiting_windows_validation",
+  "windows_runtime_test": "not_run",
+  "external_playtest": "not_run",
+  "executables": {
+    "windows": {
+      "file": "Shaurma.exe",
+      "bytes": 106795096,
+      "sha256": "0742fc90af795a855ada22f7640aa241e88b850b2584c09abea8f8ec7e2ada60"
+    },
+    "linux": {
+      "file": "Shaurma.x86_64",
+      "bytes": 73211496,
+      "sha256": "581ea317fa04343c9b9b5c8b60315c5d4c75654f07f5159d58d34d84510f8174"
+    }
+  }
+}
