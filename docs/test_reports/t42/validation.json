@@ -1,0 +1,18 @@
+{
+  "source_commit": "2608b5d238ffe8066cf819c0aa72214ef6a81c56",
+  "date": "2026-11-17",
+  "windows_archive_integrity": "passed",
+  "linux_archive_integrity": "passed",
+  "native_linux_headless_startup": "passed_exit_0_10_iterations",
+  "native_linux_x11_menu": "passed_screenshot_then_process_terminated",
+  "linux_pck_cycle": "passed_standard_engine_on_Linux",
+  "windows_pck_cycle": "passed_standard_engine_on_Linux",
+  "native_release_full_cycle": "not_run",
+  "native_windows_runtime": "not_run",
+  "full_external_playtest": "not_run",
+  "fixes": [
+    "PT-01",
+    "PT-02"
+  ],
+  "publication": "not_performed"
+}
