@@ -1,0 +1,24 @@
+{
+  "recorded_date": "2026-11-17",
+  "status": "partial_feedback",
+  "source": "owner message in this chat",
+  "reported_build_commit": null,
+  "first_time_player": null,
+  "full_playthrough": false,
+  "tutorial_seconds": null,
+  "windows_runtime": "not_confirmed",
+  "quote": "Полностью игра не проходилась, есть ошибка с тем, что не понятно как заворачивать шаурму, когда ее переносишь в любое другое место, она проваливается сквозь текстуры",
+  "observations": [
+    {
+      "id": "PT-01",
+      "problem": "Неясно, как сворачивать шаурму",
+      "reproduction": "pending_T41"
+    },
+    {
+      "id": "PT-02",
+      "problem": "При переносе в другое место блюдо проваливается сквозь видимые поверхности",
+      "reproduction": "pending_T41"
+    }
+  ],
+  "acceptance": "Исправить оба сообщённых затруднения в T41; длительность/полное прохождение не подтверждены"
+}

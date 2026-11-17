@@ -1,0 +1,10 @@
+{
+  "archive": "Shaurma-windows-T40.zip",
+  "bytes": 37638605,
+  "sha256": "c1eaefddf8985dee7887a6ddf8c89f5b05f5f67213328c1419fb21510b829744",
+  "source_commit": "d12fb7117c2e455143e9cb9604202fdf1ce128be",
+  "platform": "windows",
+  "integrity": "passed",
+  "runtime": "not_tested_by_this_tool",
+  "external_playtest": "not_tested_by_this_tool"
+}
