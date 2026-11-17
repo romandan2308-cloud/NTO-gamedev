@@ -5,6 +5,8 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+import subprocess
+import sys
 from zipfile import ZipFile
 
 spec = importlib.util.spec_from_file_location('verify_package', Path(__file__).parents[2] / 'tools/verify_package.py')
@@ -68,6 +70,21 @@ class PackageVerificationTest(unittest.TestCase):
                 self.make(extra=extra)
                 with self.assertRaises(ValueError):
                     module.verify(self.path)
+
+    def test_packaging_modes_write_archives_in_output(self):
+        tool = Path(__file__).parents[2] / 'tools/package_playtest.py'
+        for mode, suffix in [('playtest', 'T40'), ('candidate', 'T42')]:
+            with self.subTest(mode=mode):
+                output = Path(self.temp.name) / mode
+                for platform, binary in [('windows', 'Shaurma.exe'), ('linux', 'Shaurma.x86_64')]:
+                    (output / platform).mkdir(parents=True)
+                    (output / platform / binary).write_bytes(b'package-fixture')
+                subprocess.run([sys.executable, str(tool), str(output), 'b' * 40, mode], cwd=self.temp.name, check=True, capture_output=True)
+                for platform in ['windows', 'linux']:
+                    self.assertTrue((output / f'Shaurma-{platform}-{suffix}.zip').exists())
+                result = json.loads((output / 'manifest.json').read_text())
+                self.assertTrue(result['stage'].startswith(suffix))
+                self.assertEqual(result['windows_runtime_test'], 'not_run')
 
 
 if __name__ == '__main__':
