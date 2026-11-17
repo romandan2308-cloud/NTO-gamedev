@@ -50,6 +50,7 @@ func _ready() -> void:
 	$World.add_child(art)
 	art.configure($World/Kitchen)
 	KitchenArtFinish.apply($World/Kitchen, art)
+	KitchenSolids.apply($World/Kitchen)
 	_previous_picking = get_viewport().physics_object_picking
 	# Весь ввод мира проходит через InteractionController, без второго
 	# обработчика object picking на каждой Area3D.

@@ -28,7 +28,9 @@ func configure(state: Dictionary, flow: OrderFulfillmentService) -> void:
 	var height: float = 0.34 if rolled else maxf(0.06, state.geometry.max_height + 0.02)
 	box.size = Vector3(0.86, height, 0.34) if rolled else Vector3(1.24, height, 0.74)
 	collision.shape = box
-	collision.position.y = height / 2.0
+	# Свёрнутый меш центрирован на 0,145, его нижняя кромка ниже origin.
+	# Коллайдер охватывает изображение, а не оставляет кромку внутри стола.
+	collision.position.y = 0.145 if rolled else height / 2.0 - 0.01
 	add_child(collision)
 	body_entered.connect(_contact)
 

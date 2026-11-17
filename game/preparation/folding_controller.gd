@@ -28,10 +28,20 @@ func configure(shift: ShiftController) -> void:
 			box.size = Vector3(shape.size.x, 0.012, shape.size.z)
 			marker.mesh = box
 			var material := StandardMaterial3D.new()
-			material.albedo_color = Color(0.4, 0.65, 0.75, 0.5)
+			material.albedo_color = Color(1.0, 0.55, 0.08, 0.8)
+			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			marker.material_override = material
 			edge.add_child(marker)
+			var label := Label3D.new()
+			label.name = "StepLabel"
+			label.text = "%d · %s" % [OrderFulfillmentService.FOLD_EDGES.find(id) + 1, {&"left": "Левый", &"right": "Правый", &"bottom": "Нижний", &"roll": "Скрутить"}[id]]
+			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			label.position.y = 0.18
+			label.font_size = 44
+			label.pixel_size = 0.005
+			label.modulate = Color(1.0, 0.85, 0.3)
+			edge.add_child(label)
 			board.add_child(edge)
 			_edges.append(edge)
 	shift.interaction.world_pressed.connect(_pressed)
@@ -46,8 +56,11 @@ func refresh() -> void:
 		var dish: Dictionary = _shift.preparation.model.draft(board_id)
 		var enabled: bool = _shift.interaction.tool_mode == InteractionController.ToolMode.FOLD and not dish.is_empty() and dish.readiness == DishModel.Readiness.ASSEMBLING
 		edge.visible = enabled
+		var step: int = OrderFulfillmentService.FOLD_EDGES.find(StringName(String(edge.station_id).split(":")[2]))
+		var current: bool = enabled and dish.fold_step == step and dish.fold_remaining == 0.0
 		for child: Node in edge.get_children():
-			if child is MeshInstance3D: child.visible = _shift.tutorial_mode
+			if child is MeshInstance3D or child is Label3D:
+				child.visible = current
 		edge.collision_layer = 2 if enabled else 0
 
 

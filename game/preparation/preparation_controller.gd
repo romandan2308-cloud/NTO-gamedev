@@ -59,6 +59,15 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 		_shift.interaction.select_tool(InteractionController.ToolMode.CARRY)
 		sync_views())
 	tools.add_child(carry)
+	var fold := Button.new()
+	fold.name = "FoldTool"
+	fold.text = "Свернуть шаурму"
+	fold.custom_minimum_size.y = 40
+	fold.pressed.connect(func() -> void:
+		_shift.interaction.select_tool(InteractionController.ToolMode.FOLD)
+		_message = "Нажимайте подсвеченный край лаваша по порядку."
+		refresh())
+	tools.add_child(fold)
 	var remove := CheckButton.new()
 	remove.name = "RemoveMode"
 	remove.text = "Начинку из лаваша в отходы"
@@ -88,6 +97,8 @@ func refresh() -> void:
 	_progress.visible = _shift.tutorial_mode and model.can_apply(_shift.interaction.selected_ingredient_id)
 	_progress.value = 0.0
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
+	if _shift.interaction.tool_mode == InteractionController.ToolMode.FOLD:
+		lines[0] = "Сверните шаурму по четырём краям."
 	var hint: String = _message
 	for id: StringName in _boards:
 		var state: Dictionary = model.draft(id)
@@ -107,6 +118,10 @@ func refresh() -> void:
 			if state.readiness != DishModel.Readiness.ASSEMBLING:
 				lines[0] = "Блюдо №%s свёрнуто." % state.order_id
 				hint = "Нажмите на свёрнутое блюдо для переноса."
+			elif _shift.interaction.tool_mode == InteractionController.ToolMode.FOLD:
+				var names: Array[String] = ["левый край", "правый край", "нижний край", "дальний край — скрутить"]
+				lines.append("№%s · сгиб %d/4: %s" % [state.order_id, state.fold_step + 1, names[mini(state.fold_step, 3)]])
+				hint = "Дождитесь сгиба…" if state.fold_remaining > 0.0 else "ЛКМ: нажмите подсвеченный край лаваша."
 		else:
 			state = _shift.fulfillment.for_board(id)
 			if not state.is_empty():
@@ -229,6 +244,7 @@ func _can_work() -> bool:
 
 
 func sync_views() -> void:
+	_shift.interaction.carrying_dish = not _shift.fulfillment.held_order.is_empty()
 	var alive: Dictionary[StringName, bool] = {}
 	for state: Dictionary in _shift.fulfillment.all_dishes():
 		var id: StringName = state.id

@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-17",
+  "feedback": [
+    "PT-01",
+    "PT-02"
+  ],
+  "before": {
+    "hidden_fold_markers": 4,
+    "penetrating_work_surfaces": 6
+  },
+  "after": {
+    "headless_checks": 38,
+    "render_checks": 40,
+    "surfaces": [
+      "board_1",
+      "board_2",
+      "grill_1",
+      "grill_2",
+      "delivery_1",
+      "delivery_2"
+    ],
+    "max_allowed_penetration_m": 0.025
+  },
+  "balance_changed": false,
+  "external_retest": "not_run",
+  "windows_runtime": "not_run"
+}

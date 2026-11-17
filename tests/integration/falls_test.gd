@@ -62,7 +62,8 @@ func _test_physics_and_pickup() -> void:
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect(_shift.fulfillment.held_order == &"1", "UI вызвал физическое отпускание")
 	# Настоящее мировое нажатие вне Area3D, не команда модели.
-	var release_point: Vector2 = rig.camera.unproject_position(Vector3(0, 1.7, 2.8))
+	var release_point: Vector2 = rig.camera.unproject_position(Vector3(0, 1.7, 3.2))
+	_expect(_shift.interaction._pick(release_point).is_empty(), "Тест свободного падения попал в рабочую зону")
 	_send_button(release_point, true)
 	_send_button(release_point, false)
 	await _settle()
