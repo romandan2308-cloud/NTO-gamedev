@@ -10,7 +10,15 @@ roughness = 0.8
 
 [sub_resource type="BoxMesh" id="R20"]
 material = SubResource("R5")
-size = Vector3(9.4, 4, 0.16)
+size = Vector3(7.8, 0.8, 0.16)
+
+[sub_resource type="BoxMesh" id="BackWallTopMesh"]
+material = SubResource("R5")
+size = Vector3(7.8, 0.7, 0.16)
+
+[sub_resource type="BoxMesh" id="BackWallSideMesh"]
+material = SubResource("R5")
+size = Vector3(0.8, 4, 0.16)
 
 [sub_resource type="BoxMesh" id="R21"]
 material = SubResource("R5")
@@ -21,9 +29,14 @@ albedo_color = Color(0.035, 0.075, 0.15, 1)
 metallic = 0.15
 roughness = 0.8
 
+[sub_resource type="StandardMaterial3D" id="WindowGlass"]
+transparency = 1
+albedo_color = Color(0.8, 0.9, 1, 0.04)
+roughness = 0.12
+
 [sub_resource type="BoxMesh" id="R22"]
-material = SubResource("R6")
-size = Vector3(7.7, 2.4, 0.035)
+material = SubResource("WindowGlass")
+size = Vector3(7.8, 2.5, 0.035)
 
 [sub_resource type="StandardMaterial3D" id="R4"]
 albedo_color = Color(0.1, 0.12, 0.14, 1)
@@ -412,8 +425,20 @@ size = Vector3(0.055, 0.6, 1.07)
 [node name="Room" type="Node3D" parent="." unique_id=24166632]
 
 [node name="BackWall" type="MeshInstance3D" parent="Room" unique_id=264864697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -3.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -3.7)
 mesh = SubResource("R20")
+
+[node name="BackWallTop" type="MeshInstance3D" parent="Room"]
+position = Vector3(0, 3.65, -3.7)
+mesh = SubResource("BackWallTopMesh")
+
+[node name="BackWallLeft" type="MeshInstance3D" parent="Room"]
+position = Vector3(-4.3, 2, -3.7)
+mesh = SubResource("BackWallSideMesh")
+
+[node name="BackWallRight" type="MeshInstance3D" parent="Room"]
+position = Vector3(4.3, 2, -3.7)
+mesh = SubResource("BackWallSideMesh")
 
 [node name="LeftWall" type="MeshInstance3D" parent="Room" unique_id=1917284435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 2, -0.5)
@@ -425,6 +450,7 @@ mesh = SubResource("R21")
 
 [node name="Window" type="MeshInstance3D" parent="Room" unique_id=251415442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -3.59)
+cast_shadow = 0
 mesh = SubResource("R22")
 
 [node name="WindowFrameLeft" type="MeshInstance3D" parent="Room" unique_id=1884901894]

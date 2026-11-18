@@ -6,9 +6,6 @@ func configure(kitchen: Node3D) -> void:
 	wood.shader = preload("res://assets/materials/wood.gdshader")
 	var steel := ShaderMaterial.new()
 	steel.shader = preload("res://assets/materials/steel.gdshader")
-	var glass := ShaderMaterial.new()
-	glass.shader = preload("res://assets/materials/rain_city.gdshader")
-	kitchen.get_node("Room/Window").material_override = glass
 	kitchen.get_node("MainCounter/Surface").material_override = steel
 	var board: MeshInstance3D = kitchen.get_node("Stations/Board1/Board")
 	board.mesh = ArtShapes.bevel_board(Vector3(1.45,0.08,1.0))
