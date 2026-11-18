@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dtnp8txnrt1s4" path="res://game/interaction/kitchen_focus_area.gd" id="1_focus"]
 [ext_resource type="Script" uid="uid://cfuqocncf52uk" path="res://game/interaction/kitchen_camera_rig.gd" id="1_rig"]
+[ext_resource type="Script" path="res://game/interaction/kitchen_view_marker.gd" id="3_view_marker"]
 
 [sub_resource type="StandardMaterial3D" id="R5"]
 albedo_color = Color(0.25, 0.17, 0.13, 1)
@@ -1656,42 +1657,77 @@ far = 80.0
 
 [node name="overview" type="Marker3D" parent="CameraRig/Views" unique_id=328232301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 5)
+script = ExtResource("3_view_marker")
+look_left_degrees = 2.0
+look_right_degrees = 2.0
+look_up_degrees = 1.0
+look_down_degrees = 1.5
 metadata/target = Vector3(0, 1.3, -0.4)
 metadata/display_name = "Общий вид"
-metadata/fov = 55.0
+metadata/fov = 66.0
 
 [node name="preparation" type="Marker3D" parent="CameraRig/Views" unique_id=1062765172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5879045, 3.27639)
+script = ExtResource("3_view_marker")
+look_left_degrees = 2.2
+look_right_degrees = 2.2
+look_up_degrees = 0.8
+look_down_degrees = 1.3
 metadata/target = Vector3(0, 1.08, 0.45)
 metadata/display_name = "Сборка"
 metadata/fov = 62.0
 
 [node name="grill" type="Marker3D" parent="CameraRig/Views" unique_id=815505314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 2.7, 2.9)
+script = ExtResource("3_view_marker")
+look_left_degrees = 2.4
+look_right_degrees = 1.3
+look_up_degrees = 0.9
+look_down_degrees = 1.4
 metadata/target = Vector3(2.85, 1.3, 0.05)
 metadata/display_name = "Гриль"
 metadata/fov = 48.0
 
 [node name="delivery" type="Marker3D" parent="CameraRig/Views" unique_id=501789343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.5, 0.7)
+script = ExtResource("3_view_marker")
+look_left_degrees = 1.8
+look_right_degrees = 2.4
+look_up_degrees = 1.0
+look_down_degrees = 1.2
 metadata/target = Vector3(0.4, 1.45, -1.7)
 metadata/display_name = "Выдача"
 metadata/fov = 65.0
 
 [node name="orders" type="Marker3D" parent="CameraRig/Views" unique_id=1690759981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.5, 0.8)
+script = ExtResource("3_view_marker")
+look_left_degrees = 1.2
+look_right_degrees = 1.8
+look_up_degrees = 0.7
+look_down_degrees = 0.8
 metadata/target = Vector3(-0.7, 2.4, -2.35)
 metadata/display_name = "Чеки"
 metadata/fov = 52.0
 
 [node name="phone" type="Marker3D" parent="CameraRig/Views" unique_id=426048554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.4, 1.6)
+script = ExtResource("3_view_marker")
+look_left_degrees = 1.0
+look_right_degrees = 1.7
+look_up_degrees = 0.7
+look_down_degrees = 0.8
 metadata/target = Vector3(-4.05, 1.8, -0.9)
 metadata/display_name = "Телефон"
 metadata/fov = 52.0
 
 [node name="cleaning" type="Marker3D" parent="CameraRig/Views" unique_id=1724656503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 5.0125113)
+script = ExtResource("3_view_marker")
+look_left_degrees = 2.2
+look_right_degrees = 2.2
+look_up_degrees = 1.0
+look_down_degrees = 1.5
 metadata/target = Vector3(0, 0.9, 1.8)
 metadata/display_name = "Уборка"
 metadata/fov = 62.0

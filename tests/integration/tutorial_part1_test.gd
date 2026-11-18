@@ -34,7 +34,9 @@ func part1() -> void:
 	await click(kitchen.receipt.get_node("ReceiptButton"))
 	await click(kitchen.receipt.get_node("Modal/CenterContainer/Content/Board1"))
 	await click(kitchen.receipt.get_node("Modal/CenterContainer/Content/Close"))
-	await click(kitchen.get_node("Overlay/Navigation/Buttons/preparation"))
+	kitchen._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	await ingredient(&"plain_lavash")
 	tap(board_point(Vector2(0.5, 0.5)))
 	kitchen.observe()
@@ -64,7 +66,9 @@ func part1() -> void:
 		kitchen.set_process(false)
 		expect(kitchen.step == 6 and kitchen.economy.expenses < 50.0 and kitchen.preparation.model.recycling.charges == 3 and kitchen.fulfillment.all_dishes().size() == 1 and kitchen.orders.snapshots().size() == 1, "Восстановление дублирует ресурсы/расходы")
 	await lesson()
-	await click(kitchen.get_node("Overlay/Navigation/Buttons/preparation"))
+	kitchen._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	await click(kitchen.get_node("Overlay/PreparationStatus/Tools/Spatula"))
 	var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
 	var spot: Vector2 = camera.unproject_position(Vector3(0, 1.031, 1.1))
@@ -72,7 +76,9 @@ func part1() -> void:
 	kitchen.session.advance(1.0)
 	send(spot, false)
 	expect(kitchen.preparation.model.dirt.held_amount > 0.0, "Пятно недоступно мышью")
-	await click(kitchen.get_node("Overlay/Navigation/Buttons/cleaning"))
+	kitchen._camera_rig.select_view(&"cleaning")
+	await process_frame
+	await process_frame
 	await ingredient(InventoryService.RECOVERED_INGREDIENT, false)
 	kitchen.observe()
 	expect(kitchen.step == 7 and kitchen.explaining and kitchen.preparation.model.recycling.charges == 2, "Уборка/переработка не завершили часть 1")

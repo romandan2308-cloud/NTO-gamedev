@@ -137,26 +137,34 @@ func _test_mouse_cleaning() -> void:
 	_expect(_shift.get_node("World/SurfaceDirt").get_child_count() == 1, "Число пятен после сбора неверно")
 	_expect((_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text.contains("На лопатке:"), "Нет подсказки о выгрузке")
 	await _capture_cleaning("spatula")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/cleaning"))
+	_shift._camera_rig.select_view(&"cleaning")
+	await process_frame
+	await process_frame
 	var trash: Node3D = _shift.get_node("World/Kitchen/Stations/Trash")
 	point = camera.unproject_position(trash.global_position)
 	_send_button(point, true)
 	_send_button(point, false)
 	_expect(_shift.interaction.selected_station_id == &"trash" and dirt.held_amount == 0.0 and dirt.has_residue, "Первая выгрузка убрала вторую кучку")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/preparation"))
+	_shift._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	point = camera.unproject_position(second)
 	_send_button(point, true)
 	_shift.session.advance(1.0)
 	_send_button(point, false)
 	_expect(dirt.snapshot().is_empty() and dirt.has_residue and dirt.held_amount == 6.0, "Удержание над столешницей не собрало второй участок")
 	_expect(_shift.get_node("World/SurfaceDirt").get_child_count() == 0, "Второе пятно осталось после сбора")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/cleaning"))
+	_shift._camera_rig.select_view(&"cleaning")
+	await process_frame
+	await process_frame
 	point = camera.unproject_position(trash.global_position)
 	_send_button(point, true)
 	_send_button(point, false)
 	_expect(not dirt.has_residue, "После полной выгрузки остались следы")
 	_expect(_shift.economy.expenses == expenses and _shift.inventory.stock(&"chicken").remaining == 680.0, "Мышиная уборка изменила расходы/запас")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/preparation"))
+	_shift._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	await _capture_cleaning("clean")
 	# Новый вход сбрасывает и поверхность, и содержимое лопатки.
 	dirt.deposit(&"chicken", 1.0, Vector3.ZERO)

@@ -36,7 +36,9 @@ func run() -> void:
 	shift.fulfillment.drop(&"grill_1")
 	shift.session.advance(40.0)
 	shift.preparation.sync_views()
-	await click(shift.get_node("Overlay/Navigation/Buttons/grill"))
+	shift._camera_rig.select_view(&"grill")
+	await process_frame
+	await process_frame
 	expect(fits(shift.grill._panel),"Подпись готового гриля вытесняет панель за экран")
 	await capture("grill")
 	await click(shift.get_node("Overlay/Margin/Controls/PauseButton"))

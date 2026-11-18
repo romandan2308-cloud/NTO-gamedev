@@ -89,12 +89,16 @@ func _test_recycling_mouse() -> void:
 	_shift.session.advance(1.0)
 	_send_button(point, false)
 	_expect(dirt.held_amount > 0.0, "Мышь не собрала кучку")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/cleaning"))
+	_shift._camera_rig.select_view(&"cleaning")
+	await process_frame
+	await process_frame
 	await _click_area(&"mystery_filling")
 	_expect(not dirt.has_residue and _shift.inventory.recovered_amount == 100.0 and _shift.preparation.model.recycling.charges == 2, "Контейнер не переработал собранное")
 	await _click_area(&"mystery_filling")
 	_expect(_shift.inventory.recovered_amount == 100.0, "Повторный клик добавил резерв")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/preparation"))
+	_shift._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	point = _board_point(Vector2.ONE * 0.5)
 	_send_button(point, true)
 	_shift.session.advance(3.0)

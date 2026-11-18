@@ -72,7 +72,9 @@ func _test_two_orders() -> void:
 	await _move(&"board_2", &"grill_2")
 	_shift.session.advance(20.0)
 	_expect(_shift.fulfillment.dish(&"1").reached_target and not _shift.fulfillment.dish(&"2").reached_target, "Два режима/цели нагрева смешались")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/grill"))
+	_shift._camera_rig.select_view(&"grill")
+	await process_frame
+	await process_frame
 	await _capture_parallel("grills")
 	await _move(&"grill_1", &"delivery_1")
 	_shift.session.advance(10.0)
@@ -97,7 +99,7 @@ func _test_two_orders() -> void:
 	_near(_shift.economy.revenue, _shift.orders.snapshot(&"1").price + _shift.orders.snapshot(&"2").price, "Оплата двух заказов")
 	_near(_shift.economy.expenses, expense, "Выдача повторно списала продукты")
 	_expect(not _shift.fulfillment.serve(&"2") and not _shift.fulfillment.serve(&"1") and _shift.fulfillment.all_dishes().is_empty(), "Повтор выдачи/призрачные блюда")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/overview"))
+	_shift._camera_rig.select_view(&"overview")
 	await _capture_parallel("served")
 
 
@@ -148,7 +150,9 @@ func _test_whole_dish_trash() -> void:
 	_press_board(1, Vector2.ONE * 0.5, true)
 	_press_board(1, Vector2.ONE * 0.5, false)
 	_expect(_shift.fulfillment.held_order == &"1", "Лист не поднят для мусора")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/cleaning"))
+	_shift._camera_rig.select_view(&"cleaning")
+	await process_frame
+	await process_frame
 	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	var trash: Node3D = _shift.get_node("World/Kitchen/Stations/Trash")
 	var point: Vector2 = camera.unproject_position(trash.global_position)

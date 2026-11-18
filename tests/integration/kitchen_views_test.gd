@@ -21,7 +21,7 @@ func _run() -> void:
 	var kitchen: Node3D = shift.get_node("World/Kitchen")
 	_expect(rig.scene_file_path.is_empty() and rig.owner == kitchen and rig.camera.owner == kitchen, "Камера должна редактироваться в сцене кухни")
 	for marker: Node in rig.get_node("Views").get_children():
-		_expect(marker is Marker3D and marker.owner == kitchen, "Маркер должен редактироваться в сцене кухни")
+		_expect(marker is KitchenViewMarker and marker.owner == kitchen, "Маркер должен редактироваться в сцене кухни")
 	var camera_id: int = rig.camera.get_instance_id()
 	var kitchen_id: int = kitchen.get_instance_id()
 	var node_count: int = kitchen.find_children("*", "", true, false).size()
@@ -48,40 +48,64 @@ func _run() -> void:
 		for ingredient: IngredientDefinition in loaded.catalog.ingredients:
 			_expect(areas.has(ingredient.id), "У продукта нет контейнера: %s" % ingredient.id)
 	_expect(rig.view_ids().size() == 7 and rig.current_view == &"overview", "Нет семи ракурсов или общего вида по умолчанию")
-	for view_id: StringName in rig.view_ids():
-		await _click(shift.get_node("Overlay/Navigation/Buttons/" + String(view_id)) as Button)
-		_expect(rig.current_view == view_id, "Кнопка не переключает ракурс %s" % view_id)
+	var return_button: Button = shift.get_node("Overlay/Navigation/ReturnToOverview")
+	_expect(not return_button.visible, "Стрелка видна в общем ракурсе")
+	_expect(not rig.select_view(&"unknown"), "Неизвестный ракурс не отклонён")
+	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"phone", &"receipts", &"cash_register", &"trash", &"mystery_filling"]:
+		await _click_station(rig, areas[id])
+		_expect(rig.current_view == areas[id].view_id, "Нажатие на 3D-зону не открывает её ракурс: %s" % id)
 		_expect(root.get_camera_3d() == rig.camera and rig.camera.get_instance_id() == camera_id, "Переключение создаёт или теряет камеру")
 		_expect(kitchen.get_instance_id() == kitchen_id and kitchen.find_children("*", "", true, false).size() == node_count, "Переключение создаёт новые объекты кухни")
-		for id: StringName in areas:
-			_expect(areas[id].get_instance_id() == ids[id] and areas[id].global_transform == transforms[id], "Переключение меняет объект %s" % id)
+		for station_id: StringName in areas:
+			_expect(areas[station_id].get_instance_id() == ids[station_id] and areas[station_id].global_transform == transforms[station_id], "Переключение меняет объект %s" % station_id)
 		_expect(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0, "Камера изменила состояние смены")
-	_expect(not rig.select_view(&"unknown") and rig.current_view != &"unknown", "Неизвестный ракурс не отклонён")
-	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"phone", &"receipts", &"cash_register", &"trash", &"mystery_filling"]:
-		await _click(shift.get_node("Overlay/Navigation/Buttons/overview") as Button)
-		var area: KitchenFocusArea = areas[id]
-		var position: Vector2 = rig.camera.unproject_position(area.global_position)
-		_expect(not rig.camera.is_position_behind(area.global_position) and root.get_visible_rect().has_point(position), "Рабочая зона вне общего кадра: %s" % id)
-		_send_click(position)
-		await physics_frame
-		await physics_frame
-		await process_frame
-		_expect(rig.current_view == area.view_id, "Нажатие на 3D-зону не открывает её ракурс: %s" % id)
 		if id == &"cash_register":
 			_expect(shift.fulfillment_panel.is_open(), "Касса не открывает выбор номера")
+			_expect(not return_button.visible, "Стрелка видна поверх кассы")
 			await _click(shift.fulfillment_panel._modal.find_child("Close", true, false))
-	await _click(shift.get_node("Overlay/Navigation/Buttons/grill") as Button)
+		await _click(return_button)
+		_expect(rig.current_view == &"overview" and not return_button.visible, "Стрелка не вернула общий вид")
+	await _click_station(rig, areas[&"grill_1"])
+	_check_cursor_look(rig)
 	await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button)
 	await _click(shift.get_node("Overlay/Margin/Controls/PauseButton") as Button)
 	_expect(paused and not kitchen.is_visible_in_tree(), "Кухня не скрывается на паузе")
-	_expect((shift.get_node("Overlay/Navigation/Buttons/overview") as Button).disabled, "Ракурсы доступны на паузе")
+	_expect(not return_button.visible, "Ракурсы доступны на паузе")
 	await _click(shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton") as Button)
 	_expect(not paused and kitchen.is_visible_in_tree() and rig.current_view == &"grill", "Продолжение теряет кухню или выбранный ракурс")
-	await _click(shift.get_node("Overlay/Navigation/Buttons/overview") as Button)
+	await _click(return_button)
 	_expect(rig.current_view == &"overview", "Нет возврата к общему виду после паузы")
 	if _failures == 0:
 		print("PASS: планировка кухни и ракурсы (%d проверок)" % _checks)
 	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
+
+
+func _click_station(rig: KitchenCameraRig, area: KitchenFocusArea) -> void:
+	var position: Vector2 = rig.camera.unproject_position(area.global_position)
+	_expect(not rig.camera.is_position_behind(area.global_position) and root.get_visible_rect().has_point(position), "Рабочая зона вне общего кадра: %s" % area.station_id)
+	_send_click(position)
+	await physics_frame
+	await physics_frame
+	await process_frame
+
+
+func _check_cursor_look(rig: KitchenCameraRig) -> void:
+	var marker: KitchenViewMarker = rig.get_node("Views/grill")
+	var base: Basis = rig.camera.basis
+	var position: Vector3 = rig.camera.position
+	var size: Vector2 = root.get_visible_rect().size
+	for cursor: Vector2 in [Vector2.ZERO, size]:
+		var motion := InputEventMouseMotion.new()
+		motion.position = cursor
+		motion.global_position = cursor
+		root.push_input(motion, true)
+		rig._process(2.0)
+		var top_left: bool = cursor == Vector2.ZERO
+		var pitch: float = marker.look_up_degrees if top_left else -marker.look_down_degrees
+		var yaw: float = marker.look_left_degrees if top_left else -marker.look_right_degrees
+		var expected: Basis = base * Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0.0))
+		_expect(rig.camera.basis.is_equal_approx(expected), "Камера не учитывает настройки направления маркера")
+		_expect(rig.camera.position == position, "Наклон изменил позицию камеры")
 
 
 func _click(button: Button) -> void:

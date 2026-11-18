@@ -184,7 +184,9 @@ func _test_ui() -> void:
 	_shift = current_scene as ShiftController
 	_shift.set_process(false)
 	_shift.interaction.world_pressed.connect(func(_area: KitchenFocusArea, _point: Vector3) -> void: _world_presses += 1)
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/preparation"))
+	_shift._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	await _click(_shift.receipt.get_node("ReceiptButton"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Board1"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
@@ -216,7 +218,9 @@ func _test_ui() -> void:
 	_expect((view.get_node("Rolled") as Node3D).visible, "Сгиб не отображён")
 	await _capture("folded")
 	await _transport(&"board_1", &"grill_1")
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/grill"))
+	_shift._camera_rig.select_view(&"grill")
+	await process_frame
+	await process_frame
 	_expect(view.get_parent() == _shift.get_node("World/Kitchen/Stations/Grill1") and view.get_instance_id() == view_id, "Визуальный перенос пересоздал/потерял блюдо")
 	_shift.session.advance(10.0)
 	_expect(not (_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text.contains("Нагрев:"), "Технический нагрев виден вне гриля")
@@ -231,7 +235,9 @@ func _test_ui() -> void:
 	await _capture("grill")
 	await _transport(&"grill_1", &"delivery_1")
 	world_before = _world_presses
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/delivery"))
+	_shift._camera_rig.select_view(&"delivery")
+	await process_frame
+	await process_frame
 	_expect(view.get_parent() == _shift.get_node("World/Kitchen/Stations/Delivery1") and view.is_visible_in_tree(), "Блюдо не оказалось на подносе")
 	await _capture("delivery")
 	await _open_panel()
