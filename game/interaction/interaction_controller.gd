@@ -136,7 +136,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pointer_available = true
 		_pressed_target = weakref(target)
 		select_station(target)
-		if target.station_id != &"work_surface" and not carrying_dish:
+		if _can_request_view(target):
 			view_requested.emit(target.view_id)
 		world_pressed.emit(target, hit["position"])
 	elif _world_gesture:
@@ -148,6 +148,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressed_target = null
 		world_released.emit(target, hit["position"])
 	get_viewport().set_input_as_handled()
+
+
+func camera_hover_target(position: Vector2, rig: KitchenCameraRig) -> KitchenFocusArea:
+	if not _enabled or _ui_blocked or _world_gesture or carrying_dish:
+		return null
+	var target := _pick(position).get("collider") as KitchenFocusArea
+	if target == null or not _can_request_view(target) or target.view_id == rig.current_view:
+		return null
+	return target if rig.has_view(target.view_id) else null
+
+
+func _can_request_view(target: KitchenFocusArea) -> bool:
+	return target.station_id != &"work_surface" and not carrying_dish
 
 
 func gesture_hit() -> Dictionary:
