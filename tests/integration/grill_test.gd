@@ -19,7 +19,6 @@ class Kitchen extends RefCounted:
 			var id := StringName(str(index))
 			var board := StringName("board_%d" % index)
 			orders.create_order(id, catalog, &"medium", [&"plain_lavash"], &"normal" if index == 1 else &"crispy")
-			orders.bind_board(id, board)
 			prep.place_lavash(board, &"plain_lavash")
 			Fold.complete(flow, id)
 

@@ -25,6 +25,8 @@ func run() -> void:
 	expect(shift.orders.snapshots().is_empty(), "До начала смены появились заказы")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	expect(shift.queue.active().size() == 1 and shift.receipt.has_node("ReceiptButton"), "Игровой старт не создал чек")
+	expect(shift.orders.board_order(&"board_1") == &"1" and shift.orders.board_order(&"board_2").is_empty(),
+		"Первый гость не получил первую свободную доску")
 	var bar: ProgressBar = shift.receipt.get_node("ReceiptButton/Patience")
 	shift.session.advance(29.9)
 	expect(bar.value == 100.0, "До 30 секунд полоска не полная")
@@ -34,6 +36,7 @@ func run() -> void:
 	expect(bar.value < 100.0 and bar.value > 0.0, "После 30 секунд полоска не убывает")
 	shift.session.advance(19.0)
 	var second: ProgressBar = shift.receipt.get_node("ReceiptButton2/Patience")
+	expect(shift.orders.board_order(&"board_2") == &"2", "Второй гость не получил свободную доску")
 	expect(second.value == 100.0 and bar.value < 100.0, "Новый гость получил таймер другого гостя")
 	shift.session.advance(30.0)
 	expect(second.value == 100.0, "Льготное время позднего гостя не считается от его появления")
@@ -46,11 +49,15 @@ func run() -> void:
 	shift.session.resume()
 	shift.session.advance(69.75)
 	expect(shift.queue.active().size() == 4, "Нет реальной очереди после времени")
+	expect(shift.orders.snapshot(&"3").board_id == &"" and shift.orders.snapshot(&"4").board_id == &"",
+		"Следующие гости вытеснили назначенные заказы")
 	await click(shift.receipt.get_node("ReceiptButton2"))
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Cancel"))
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	shift.session.advance(0.1)
 	expect(shift.queue.active().size() == 3, "Отмена из чека не освобождает очередь")
+	expect(shift.orders.board_order(&"board_2") == &"3" and shift.orders.snapshot(&"4").board_id == &"",
+		"После отмены доску получил заказ вне очереди")
 	expect(bar.value == 0.0 and shift.orders.snapshot(&"1").state == "active", "Исчерпавший терпение исчез/не показан")
 	var sample := SatisfactionModel.Sample.new()
 	sample.expected = {&"plain_lavash": 1.0}
@@ -61,7 +68,6 @@ func run() -> void:
 	var late_orders := OrderService.new()
 	late_orders.create_order(&"late", catalog, &"medium", [&"plain_lavash"])
 	late_orders.configure_guest(&"late", 100.0, 120.0)
-	late_orders.bind_board(&"late", &"board_1")
 	var money := EconomyService.new()
 	var stock: InventoryService = InventoryService.create(catalog, money).inventory
 	var prep := PreparationService.new(late_orders, stock, catalog)

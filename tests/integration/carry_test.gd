@@ -17,15 +17,15 @@ func _test_slots() -> void:
 	var flow := OrderFulfillmentService.new(f.orders, f.model, f.economy, _catalog)
 	var id: StringName = flow.dish(&"1").id
 	_expect(flow.pickup(&"1") and flow.at_slot(&"board_1").is_empty(), "Захват не освободил доску")
-	_expect(not f.orders.bind_board(&"1", &"board_1") and not f.model.place_lavash(&"board_1", &"plain_lavash") and flow.all_dishes().size() == 1, "Чек создал второе блюдо, пока первое в руках")
+	_expect(not f.model.place_lavash(&"board_1", &"plain_lavash") and flow.all_dishes().size() == 1, "Чек создал второе блюдо, пока первое в руках")
 	_expect(not flow.pickup(&"1") and flow.all_dishes().size() == 1, "Повторный захват дублировал блюдо")
 	_expect(not flow.drop(&"grill_1") and flow.held_order == &"1", "Несвёрнутое блюдо положено на гриль/потеряно")
-	_expect(flow.drop(&"board_2") and f.orders.board_order(&"board_2") == &"1", "Перенос на другую доску не изменил привязку")
+	_expect(flow.drop(&"board_2") and f.orders.board_order(&"board_2") == &"1", "Перенос на пустую доску с заказом недоступен")
+	_expect(f.orders.board_order(&"board_1") == &"2", "Заказ без заготовки не занял освободившуюся доску")
 	_expect(f.model.draft(&"board_1").is_empty() and f.model.draft(&"board_2").id == id, "Перенос между досками создал новую модель")
 	_expect(Folding.complete(flow, &"1"), "После переноса нельзя свернуть блюдо")
 	_expect(Carrying.move(flow, &"1", &"grill_1"), "Перенос на первый гриль")
 	# Новое блюдо на той же исходной доске имеет отдельный ID/владельца.
-	f.orders.bind_board(&"2", &"board_1")
 	f.model.place_lavash(&"board_1", &"plain_lavash")
 	Folding.complete(flow, &"2")
 	_expect(flow.all_dishes().size() == 2, "Повторное использование доски потеряло первое блюдо")
@@ -84,9 +84,7 @@ func _test_mouse_carry() -> void:
 	_shift.session.pause()
 	_expect(_shift.fulfillment.held_order == &"1" and not view.is_visible_in_tree(), "Пауза потеряла/не скрыла предмет")
 	_shift.session.resume()
-	# Занятое место создано только тестом; игровой генератор не добавляется.
-	_shift.orders.create_order(&"2", _catalog, &"medium", IDS)
-	_shift.orders.bind_board(&"2", &"board_2")
+	# Второй заказ появился вместе со сменой и уже закреплён за второй доской.
 	_shift.preparation.model.place_lavash(&"board_2", &"plain_lavash")
 	_shift.preparation.sync_views()
 	await _click_slot(&"board_2")

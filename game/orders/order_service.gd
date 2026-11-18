@@ -1,8 +1,12 @@
 class_name OrderService
 extends RefCounted
 
+signal changed
+
+const BOARD_IDS: Array[StringName] = [&"board_1", &"board_2"]
+
 # Снимки не содержат Resource: изменение каталога или результата чтения
-# не меняет принятый заказ. Привязка одной заготовки — provisional (T08).
+# не меняет принятый заказ.
 var _orders: Dictionary[StringName, Dictionary] = {}
 var _boards: Dictionary[StringName, StringName] = {}
 var _dish_orders: Dictionary[StringName, bool] = {}
@@ -51,6 +55,7 @@ func create_order(order_id: StringName, catalog: GameDataCatalog, size_id: Strin
 		"lines": lines, "roast": roast, "price": price, "state": "active",
 		"rating": null, "board_id": &"", "arrived_at": 0.0, "patience_seconds": 120.0, "guest_type": &"normal"}
 	last_error = ""
+	_assign_waiting()
 	return true
 
 
@@ -80,34 +85,23 @@ func board_order(board_id: StringName) -> StringName:
 	return _boards.get(board_id, &"")
 
 
-func bind_board(order_id: StringName, board_id: StringName) -> bool:
-	if _closed: return _reject("Смена завершена")
-	if board_id not in [&"board_1", &"board_2"] or not _orders.has(order_id):
-		return _reject("Неизвестная доска или заказ")
-	var order: Dictionary = _orders[order_id]
-	if order.state != "active":
-		return _reject("Отменённый заказ нельзя привязать")
-	if order.board_id == board_id:
-		last_error = ""
-		return true
-	if has_dish(order_id):
-		return _reject("У заказа уже есть блюдо: перенесите его на доску")
-	if not StringName(order.board_id).is_empty() or _boards.has(board_id):
-		return _reject("Одна заготовка на заказ; доска должна быть свободна")
-	order.board_id = board_id
-	_boards[board_id] = order_id
-	last_error = ""
-	return true
-
-
-# Будущее уничтожение блюда освобождает доску, но не меняет заказ/расходы.
-func discard_draft(board_id: StringName) -> bool:
-	if not _boards.has(board_id):
-		return _reject("На доске нет заготовки")
-	_orders[_boards[board_id]].board_id = &""
-	_boards.erase(board_id)
-	last_error = ""
-	return true
+# Empty boards receive the oldest active orders that do not already have a dish.
+func _assign_waiting() -> void:
+	if _closed:
+		return
+	var free: Array[StringName] = []
+	for board: StringName in BOARD_IDS:
+		if not _boards.has(board):
+			free.append(board)
+	for order: Dictionary in _orders.values():
+		if free.is_empty():
+			break
+		if order.state != "active" or not StringName(order.board_id).is_empty() or has_dish(order.id):
+			continue
+		var board: StringName = free.pop_front()
+		order.board_id = board
+		_boards[board] = order.id
+	changed.emit()
 
 
 func cancel(order_id: StringName) -> bool:
@@ -119,7 +113,10 @@ func cancel(order_id: StringName) -> bool:
 	# Повтор не создаёт ни второй оценки, ни финансовой операции.
 	_orders[order_id].state = "cancelled"
 	_orders[order_id].rating = 0.0
+	if not has_dish(order_id):
+		_release_board(order_id)
 	last_error = ""
+	_assign_waiting()
 	return true
 
 
@@ -130,12 +127,12 @@ func complete(order_id: StringName, rating: float) -> bool:
 	if not is_finite(rating) or rating < 0.0 or rating > 100.0:
 		return _reject("Некорректная оценка выдачи")
 	var order: Dictionary = _orders[order_id]
-	_boards.erase(order.board_id)
-	order.board_id = &""
+	_release_board(order_id)
 	order.state = "served"
 	_dish_orders.erase(order_id)
 	order.rating = rating
 	last_error = ""
+	_assign_waiting()
 	return true
 
 
@@ -167,10 +164,13 @@ func _release_board(order_id: StringName) -> void:
 
 func _relocate_board(order_id: StringName, board_id: StringName) -> bool:
 	if _closed: return _reject("Смена завершена")
-	if not _orders.has(order_id) or _orders[order_id].state == "served" or board_id not in [&"board_1", &"board_2"]:
-		return _reject("Недопустимая привязка переносимого блюда")
-	if _boards.has(board_id) and _boards[board_id] != order_id:
-		return _reject("Доска занята")
+	if not _orders.has(order_id) or _orders[order_id].state == "served" or board_id not in BOARD_IDS:
+		return _reject("Недопустимая доска для блюда")
+	var reserved: StringName = board_order(board_id)
+	if reserved != &"" and reserved != order_id:
+		if has_dish(reserved):
+			return _reject("На доске уже есть блюдо")
+		_release_board(reserved)
 	_release_board(order_id)
 	_boards[board_id] = order_id
 	_orders[order_id].board_id = board_id

@@ -17,7 +17,6 @@ class Fixture extends RefCounted:
 	func _init(catalog: GameDataCatalog) -> void:
 		inventory = InventoryService.create(catalog, economy).inventory
 		orders.create_order(&"1", catalog, &"medium", IDS)
-		orders.bind_board(&"1", &"board_1")
 		preparation = PreparationService.new(orders, inventory, catalog)
 		flow = OrderFulfillmentService.new(orders, preparation, economy, catalog)
 
@@ -143,7 +142,7 @@ func _test_discard_cancel_and_slots() -> void:
 	f.tick(35.0)
 	_expect(f.flow.dish(&"1").readiness == DishModel.Readiness.BURNT and not f.flow.drop(&"delivery_1") and not f.flow.serve(&"1"), "Подгоревшее блюдо оплачено")
 	_expect(f.flow.discard(&"1") and f.economy.expenses == 43.0 and f.economy.revenue == 0.0, "Выбрасывание вернуло расходы")
-	_expect(f.orders.bind_board(&"1", &"board_1"), "После отходов нельзя повторить заказ")
+	_expect(f.orders.board_order(&"board_1") == &"1", "После отходов нельзя повторить заказ")
 	f.prepare()
 	_expect(f.flow.dish(&"1").id != original_id and f.economy.expenses == 86.0 and f.inventory.stock(&"chicken").remaining == 500.0, "Повторная попытка бесплатна или вернула продукты")
 	f.deliver()
@@ -159,8 +158,7 @@ func _test_discard_cancel_and_slots() -> void:
 	Folding.complete(slots.flow, &"1")
 	Carrying.move(slots.flow, &"1", &"grill_1")
 	slots.orders.create_order(&"2", _catalog, &"medium", IDS)
-	slots.orders.bind_board(&"2", &"board_2")
-	slots.preparation.place_lavash(&"board_2", &"plain_lavash")
+	slots.preparation.place_lavash(&"board_1", &"plain_lavash")
 	Folding.complete(slots.flow, &"2")
 	_expect(not Carrying.move(slots.flow, &"2", &"grill_1") and slots.flow.dish(&"2").location_id == &"held", "Один слот принял два блюда")
 	slots.flow.drop(&"board_2")
@@ -169,13 +167,11 @@ func _test_discard_cancel_and_slots() -> void:
 	var snap: Dictionary = slots.flow.dish(&"2")
 	snap.location_id = &"delivery_1"
 	_expect(slots.flow.dish(&"2").location_id == &"held", "Снимок изменил расположение")
-	# Старый API привязки не должен позволять выдать чужую оставшуюся заготовку.
+	# Новому заказу нельзя присвоить уже начатую заготовку.
 	var stale := Fixture.new(_catalog)
 	stale.prepare()
-	stale.orders.discard_draft(&"board_1")
 	stale.orders.create_order(&"2", _catalog, &"medium", IDS)
-	stale.orders.bind_board(&"2", &"board_1")
-	_expect(stale.flow.dish(&"2").is_empty() and not Folding.complete(stale.flow, &"2") and stale.economy.revenue == 0.0, "Перепривязка доски присвоила чужое блюдо")
+	_expect(stale.flow.dish(&"2").is_empty() and not Folding.complete(stale.flow, &"2") and stale.economy.revenue == 0.0, "Автоназначение присвоило чужое блюдо")
 
 
 func _test_ui() -> void:
@@ -188,7 +184,6 @@ func _test_ui() -> void:
 	await process_frame
 	await process_frame
 	await _click(_shift.receipt.get_node("ReceiptButton"))
-	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Board1"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	await _click(_shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	await _select(&"plain_lavash")

@@ -49,17 +49,13 @@ func _test_model() -> void:
 	_expect(not orders.create_order(&"bad", fresh, &"medium", [&"missing"]), "Принят неизвестный продукт")
 	_expect(not orders.create_order(&"bad", fresh, &"medium", [&"chicken", &"chicken"]), "Принят повтор продукта")
 	_expect(not orders.create_order(&"bad", fresh, &"medium", [&"chicken", &"beef"]), "Приняты два мяса")
-	_expect(orders.bind_board(&"1", &"board_1"), "Не удалось привязать доску")
-	_expect(orders.bind_board(&"1", &"board_1"), "Повтор привязки не идемпотентен")
-	_expect(not orders.bind_board(&"1", &"board_2"), "Один заказ занял обе доски")
-	_expect(not orders.bind_board(&"2", &"board_1"), "Доска занята двумя заказами")
+	_expect(orders.board_order(&"board_1") == &"1" and orders.board_order(&"board_2") == &"2", "Первые два заказа не получили доски")
+	for id: StringName in [&"3", &"4"]:
+		_expect(orders.create_order(id, fresh, &"medium", IDS) and orders.snapshot(id).board_id == &"", "Заказ перехватил занятую доску")
 	_expect(orders.cancel(&"1") and orders.cancel(&"1"), "Повторная отмена некорректна")
-	_expect(orders.snapshot(&"1").rating == 0.0, "Отмена не дала ноль")
-	_expect(orders.board_order(&"board_1") == &"1", "Отмена уничтожила заготовку")
-	_expect(not orders.bind_board(&"1", &"board_2"), "Отменённый заказ перепривязан")
-	_expect(orders.discard_draft(&"board_1"), "Не удалена отменённая заготовка")
-	_expect(orders.bind_board(&"2", &"board_1"), "Доска не освободилась")
-	_expect(orders.discard_draft(&"board_1") and orders.bind_board(&"2", &"board_2"), "Нельзя повторить приготовление после потери")
+	_expect(orders.snapshot(&"1").rating == 0.0 and orders.snapshot(&"1").board_id == &"", "Отмена сохранила резерв доски")
+	_expect(orders.board_order(&"board_1") == &"3" and orders.snapshot(&"4").board_id == &"", "Освободившаяся доска нарушила очередь")
+	_expect(orders.complete(&"2", 100.0) and orders.board_order(&"board_2") == &"4", "Завершение заказа не продвинуло очередь")
 	_expect(not orders.cancel(&"missing") and orders.snapshot(&"missing").is_empty(), "Принят неизвестный заказ")
 
 
@@ -74,8 +70,8 @@ func _test_ui() -> void:
 	_expect(not receipt.is_open() and details.text.is_empty(), "Закрытый чек раскрывает состав")
 	await _click(receipt.get_node("ReceiptButton"))
 	_expect(receipt.is_open() and details.text.contains("Курица") and details.text.contains("192"), "Крупный чек не содержит состав/цену")
-	await _click(receipt.get_node("Modal/CenterContainer/Content/Board1"))
-	_expect(shift.orders.board_order(&"board_1") == &"1", "UI не привязал доску")
+	_expect(shift.orders.board_order(&"board_1") == &"1" and receipt.find_child("Board1", true, false) == null,
+		"Заказ требует ручного назначения доски")
 	var label: Label3D = shift.get_node("World/Kitchen/Stations/Board1/Label")
 	_expect(label.text.contains("№1") and not label.text.contains("Курица"), "Доска должна показывать только номер")
 	await _capture("bound")
@@ -83,6 +79,19 @@ func _test_ui() -> void:
 	_expect(not receipt.is_open() and details.text.is_empty(), "Состав остался после закрытия")
 	_expect(not shift.interaction.gesture_active and _world_presses == 0, "Клики чека прошли в мир")
 	await _capture("closed")
+	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
+	for id: StringName in [&"3", &"4"]:
+		shift.orders.create_order(id, catalog, &"large", [&"cheese_lavash", &"mystery_filling", &"garlic_sauce", &"carrot", &"fries", &"cucumber"])
+	_expect(receipt._papers[0].text.contains("Курица") and receipt._papers[0].text.contains("На доске 1")
+		and receipt._papers[3].text.contains("№4") and receipt._papers[3].text.contains("Таинственная начинка")
+		and receipt._papers[3].text.contains("Ждёт доску") and receipt._papers[3].is_visible_in_tree(),
+		"Четыре заказа не напечатаны на рейке")
+	if "--capture-order-rack" in OS.get_cmdline_user_args():
+		receipt.refresh()
+		shift._camera_rig.select_view(&"orders")
+		await process_frame
+		await RenderingServer.frame_post_draw
+		_expect(root.get_texture().get_image().save_png("user://order-rack.png") == OK, "Кадр рейки не записан")
 	shift.session.start_shift()
 	await _click(receipt.get_node("ReceiptButton"))
 	shift.session.advance(2.0)
@@ -90,6 +99,7 @@ func _test_ui() -> void:
 	shift.session.pause()
 	_expect(not receipt.is_open() and details.text.is_empty(), "Чек остался поверх паузы")
 	shift.session.resume()
+	_expect(shift.preparation.model.place_lavash(&"board_1", &"plain_lavash"), "Нельзя начать автоматический заказ")
 	var used: EconomyService.Result = shift.inventory.consume(&"test:used", &"chicken", 25.0)
 	_expect(used.is_ok(), "Не подготовлены расходы начатого блюда")
 	var expenses: float = shift.economy.expenses
@@ -99,6 +109,10 @@ func _test_ui() -> void:
 	_expect(shift.orders.snapshot(&"1").state == "cancelled" and shift.orders.snapshot(&"1").rating == 0.0, "Отмена UI не записана")
 	_expect(shift.economy.revenue == 0.0 and shift.economy.expenses == expenses and shift.economy.entries().size() == entries, "Отмена изменила финансы")
 	_expect(shift.orders.board_order(&"board_1") == &"1" and label.text.contains("отменена"), "Отмена убрала заготовку")
+	_expect(receipt._papers[0].text.begins_with("№2") and not receipt._papers[3].get_parent().visible,
+		"Отменённый чек остался на рейке")
+	_expect(shift.fulfillment.discard(&"1") and shift.orders.board_order(&"board_1") == &"3",
+		"Выбрасывание заготовки не передало доску следующему заказу")
 	await _capture("cancelled")
 	await _click(receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect(details.text.is_empty() and _world_presses == 0, "Закрытие отменённого чека пропустило клик")
@@ -110,7 +124,7 @@ func _test_ui() -> void:
 	_expect(change_scene_to_file("res://game/shift/shift.tscn") == OK, "Повторный вход не выполнен")
 	await _settle()
 	shift = current_scene as ShiftController
-	_expect(shift.orders.snapshot(&"1").state == "active" and shift.orders.board_order(&"board_1").is_empty() and shift.economy.expenses == 0.0, "Смена сохранила старый заказ/расход")
+	_expect(shift.orders.snapshot(&"1").state == "active" and shift.orders.board_order(&"board_1") == &"1" and shift.economy.expenses == 0.0, "Смена сохранила старый заказ/расход")
 	await _capture("receipt")
 
 

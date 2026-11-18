@@ -37,6 +37,36 @@ func retarget(landing: Vector3) -> void:
 	_landing = landing
 
 
+static func liquid_contour(center: Vector2, radius: Vector2, angle: float, rng: RandomNumberGenerator) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var phase: float = rng.randf_range(0.0, TAU)
+	var lobes: float = rng.randi_range(3, 5)
+	for index: int in range(24):
+		var t: float = TAU * index / 24.0
+		var edge: float = 1.0 + sin(t * lobes + phase) * 0.21 + cos(t * 2.0 - phase) * 0.12
+		points.append(center + (Vector2.from_angle(t) * radius * edge).rotated(angle))
+	return points
+
+
+static func liquid_stamp(seed_value: int, material: StandardMaterial3D) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var angle: float = rng.randf_range(-PI, PI)
+	var shapes: Array[PackedVector2Array] = [liquid_contour(Vector2.ZERO, Vector2(0.38, 0.28), angle, rng)]
+	for index: int in range(2):
+		var center: Vector2 = Vector2.from_angle(angle + index * 2.4) * rng.randf_range(0.39, 0.44)
+		shapes.append(liquid_contour(center, Vector2(0.055, 0.043), angle, rng))
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	builder.set_material(material)
+	for contour: PackedVector2Array in shapes:
+		for index: int in Geometry2D.triangulate_polygon(contour):
+			var point: Vector2 = contour[index]
+			builder.set_normal(Vector3.UP)
+			builder.add_vertex(Vector3(point.x, 0.5, point.y))
+	return builder.commit()
+
+
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	var air: float = maxf(0.0, 0.5 * GRAVITY * (_flight * _flight - _elapsed * _elapsed))

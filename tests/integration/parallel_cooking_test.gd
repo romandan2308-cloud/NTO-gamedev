@@ -26,7 +26,7 @@ func _test_assortment() -> void:
 			var model := PreparationService.new(orders, inventory, _catalog)
 			var lavash: StringName = &"cheese_lavash" if index == 1 else &"plain_lavash"
 			var recipe: Array[StringName] = [meats[index], lavash, sauces[index], &"cucumber", &"pickled_cucumber", &"carrot", &"fries"]
-			_expect(orders.create_order(&"1", _catalog, size.id, recipe) and orders.bind_board(&"1", &"board_1"), "Не создан состав/размер %s" % size.id)
+			_expect(orders.create_order(&"1", _catalog, size.id, recipe), "Не создан состав/размер %s" % size.id)
 			_expect(model.place_lavash(&"board_1", lavash), "Не уложен лаваш %s" % lavash)
 			var expense: float = _catalog.find_ingredient(lavash).cost_per_portion.value
 			for id: StringName in recipe:
@@ -50,7 +50,6 @@ func _test_two_orders() -> void:
 	_expect(_shift.fulfillment_panel.find_child("Discard", true, false) == null, "Временный обход выбрасывания остался")
 	await _click(_shift.receipt.get_node("ReceiptButton2"))
 	_expect(_shift.receipt.order_id == &"2", "Открыт чужой чек")
-	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Board2"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	await _click_area(&"cheese_lavash")
 	_press_board(2, Vector2.ONE * 0.5, true)

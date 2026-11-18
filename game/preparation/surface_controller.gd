@@ -103,13 +103,14 @@ func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer
 func _draw_mark(group: Node3D, center: Vector2, launch_offset: Vector2, radius: Vector2, angle: float, surface: int, height: float,
 		material: StandardMaterial3D, liquid: bool, rng: RandomNumberGenerator) -> void:
 	var contour := PackedVector2Array()
-	var segments: int = 24 if liquid else rng.randi_range(5, 9)
-	var phase: float = rng.randf_range(0.0, TAU)
-	var lobes: float = rng.randi_range(3, 5)
-	for index: int in range(segments):
-		var t: float = TAU * index / segments
-		var edge: float = 1.0 + sin(t * lobes + phase) * 0.21 + cos(t * 2.0 - phase) * 0.12 if liquid else rng.randf_range(0.63, 1.25)
-		contour.append(center + (Vector2.from_angle(t) * radius * edge).rotated(angle))
+	if liquid:
+		contour = SpillMark.liquid_contour(center, radius, angle, rng)
+	else:
+		var segments: int = rng.randi_range(5, 9)
+		for index: int in range(segments):
+			var t: float = TAU * index / segments
+			var edge: float = rng.randf_range(0.63, 1.25)
+			contour.append(center + (Vector2.from_angle(t) * radius * edge).rotated(angle))
 	var builder := SurfaceTool.new()
 	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var vertex_count: int = 0

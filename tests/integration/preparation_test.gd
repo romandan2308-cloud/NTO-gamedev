@@ -50,13 +50,13 @@ func _run() -> void:
 
 func _test_lavash_and_guards() -> void:
 	var f := Fixture.new(_catalog)
-	_expect(not f.model.place_lavash(&"board_1", &"plain_lavash") and f.economy.expenses == 0.0, "Лист оплачен без привязанного заказа")
-	f.orders.bind_board(&"1", &"board_1")
+	var empty := PreparationService.new(OrderService.new(), f.inventory, _catalog)
+	_expect(not empty.place_lavash(&"board_1", &"plain_lavash") and f.economy.expenses == 0.0, "Лист оплачен на доске без заказа")
+	_expect(f.orders.board_order(&"board_1") == &"1" and f.orders.board_order(&"board_2") == &"2", "Заказы не назначились автоматически")
 	_expect(f.model.apply_meat(&"no-sheet", &"board_1", Vector2(0.5, 0.5), 3.0) == 0.0 and f.economy.entries().is_empty(), "Мясо нанесено до лаваша")
 	_expect(not f.model.place_lavash(&"board_1", &"chicken"), "Курица принята за лист")
 	_expect(f.model.place_lavash(&"board_1", &"plain_lavash") and f.economy.expenses == 8.0, "Лист не оплачен ровно один раз")
 	_expect(not f.model.place_lavash(&"board_1", &"plain_lavash") and not f.model.place_lavash(&"board_1", &"cheese_lavash") and f.economy.expenses == 8.0, "Повторное нажатие заменило/повторно оплатило лист")
-	f.orders.bind_board(&"2", &"board_2")
 	_expect(f.model.place_lavash(&"board_2", &"cheese_lavash") and f.inventory.stock(&"cheese_lavash").remaining == 7.0 and f.economy.expenses == 22.0, "Сырный лист не уменьшил конечный запас")
 	_expect(f.model.draft(&"board_1").target_amount == 100.0 and f.model.draft(&"board_2").target_amount == 125.0, "Норма мяса не учитывает размер заказа")
 	for point: Vector2 in [Vector2(-0.01, 0.5), Vector2(0.5, 1.01), Vector2(NAN, 0.5)]:
@@ -103,7 +103,6 @@ func _test_depletion_and_snapshots() -> void:
 	_expect(f.model.draft(&"board_1").meat_amount == 0.25 and f.model.draft(&"board_1").cells[0] == 0.0, "Изменение снимка изменило заготовку")
 	var source := ResourceLoader.load(GameDataCatalog.DEFAULT_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as GameDataCatalog
 	var isolated := Fixture.new(source)
-	isolated.orders.bind_board(&"1", &"board_1")
 	source.find_size(&"medium").multiplier.value = 2.0
 	source.find_ingredient(&"chicken").base_amount.value = 999.0
 	source.balance.ingredient_application_seconds.value = 999.0
@@ -211,7 +210,6 @@ func _open_working_scene() -> void:
 	await process_frame
 	await process_frame
 	await _click(_shift.receipt.get_node("ReceiptButton"))
-	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Board1"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	await _click(_shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	await _click_area(&"plain_lavash")
@@ -227,7 +225,6 @@ func _open_working_scene() -> void:
 
 func _ready_fixture() -> Fixture:
 	var fixture := Fixture.new(_catalog)
-	fixture.orders.bind_board(&"1", &"board_1")
 	fixture.model.place_lavash(&"board_1", &"plain_lavash")
 	return fixture
 

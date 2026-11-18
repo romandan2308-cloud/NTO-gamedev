@@ -122,7 +122,7 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 func _arrange_sauce(sauce: StringName, cell: int, index: int, top: float, before: float, pour_position: Vector2) -> void:
 	var batch: MultiMesh = _layers[sauce]
 	var center: Vector2 = _cell_center(cell)
-	var size := Vector3(CELL_SIZE.x * 0.83, SAUCE_HEIGHT, CELL_SIZE.y * 0.83)
+	var size := Vector3(CELL_SIZE.x * 0.90, SAUCE_HEIGHT, CELL_SIZE.y * 0.90)
 	var landing := Vector3(center.x, top + SAUCE_HEIGHT / 2.0, center.y)
 	var drop: SauceDrop = _sauce_drops[sauce].get(cell)
 	if drop == null and pour_position.is_finite():
@@ -255,12 +255,12 @@ func _cell_center(cell: int) -> Vector2:
 
 
 func _piece_size(ingredient: StringName) -> Vector3:
-	var size := Vector3(0.039, PIECE_HEIGHT, 0.037)
+	var size := Vector3(0.052, PIECE_HEIGHT, 0.049)
 	match ingredient:
 		&"cucumber", &"pickled_cucumber":
-			size = Vector3(0.043, 0.009, 0.041)
+			size = Vector3(0.056, 0.011, 0.053)
 		&"carrot", &"fries":
-			size = Vector3(0.052, 0.012, 0.013)
+			size = Vector3(0.068, 0.015, 0.018)
 	return size * Vector3(_rng.randf_range(0.73, 1.0), _rng.randf_range(0.72, 1.0), _rng.randf_range(0.78, 1.0))
 
 
@@ -268,8 +268,11 @@ func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:
 	var material := StandardMaterial3D.new()
 	PALETTE.tint(material, ingredient)
 	material.roughness = 0.22 if sauce else 0.85
-	var mesh: PrimitiveMesh
-	if sauce or ingredient in [&"cucumber", &"pickled_cucumber"]:
+	var mesh: Mesh
+	if sauce:
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh = SpillMark.liquid_stamp(ingredient.hash(), material)
+	elif ingredient in [&"cucumber", &"pickled_cucumber"]:
 		var slice := CylinderMesh.new()
 		slice.top_radius = 0.5
 		slice.bottom_radius = 0.5
@@ -285,7 +288,8 @@ func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:
 		mesh = nugget
 	else:
 		mesh = BoxMesh.new()
-	mesh.material = material
+	if mesh is PrimitiveMesh:
+		(mesh as PrimitiveMesh).material = material
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = mesh

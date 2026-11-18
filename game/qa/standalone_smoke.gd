@@ -19,7 +19,6 @@ func run() -> void:
 	shift.set_process(false)
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	check(shift.orders.snapshot(&"1").state == "active","Нет гостя в автономной сборке")
-	shift.orders.bind_board(&"1",&"board_1")
 	var order: Dictionary = shift.orders.snapshot(&"1")
 	for line: Dictionary in order.lines:
 		if String(line.id).ends_with("lavash"): shift.preparation.model.place_lavash(&"board_1",line.id)

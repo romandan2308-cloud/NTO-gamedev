@@ -27,7 +27,6 @@ func stress_scene() -> ShiftController:
 	for number: int in [1,2]:
 		var board := StringName("board_%d" % number)
 		var id := StringName(str(number))
-		shift.orders.bind_board(id,board)
 		shift.preparation.model.place_lavash(board,&"plain_lavash")
 		for ingredient: IngredientDefinition in catalog.ingredients:
 			if not shift.preparation.model.can_apply(ingredient.id): continue

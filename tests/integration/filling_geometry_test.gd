@@ -79,7 +79,9 @@ func _test_drop() -> void:
 	_expect(start.y > target.y + 0.20 and filling.is_physics_processing(), "Кусочки появились на лаваше без падения")
 	_expect(target.y < 0.14 and piece.size.y <= FillingView.PIECE_HEIGHT, "Кучка вытянула кусок по высоте")
 	var destinations: Array[Vector2] = []
+	var widest: float = 0.0
 	for crumb: FillingView.Piece in pieces.values():
+		widest = maxf(widest, crumb.size.x)
 		var landing := Vector2(crumb.center.x, crumb.center.z)
 		destinations.append(landing)
 		var half_diagonal: float = Vector2(crumb.size.x, crumb.size.z).length() * 0.5
@@ -87,6 +89,7 @@ func _test_drop() -> void:
 			and absf(landing.y) + half_diagonal <= FillingView.CELL_SIZE.y * 0.5 + 0.0001,
 			"Кусочек осел за пределами области работы лопатки")
 	_expect(destinations[0].distance_to(destinations[1]) > 0.02, "Кусочки приземляются в одну точку")
+	_expect(widest > 0.049, "Кусочки мяса остались прежнего размера")
 	_expect(filling.settled_top < 0.14, "Вся кучка всё ещё вытягивается вверх")
 	_shift.preparation.sync_views()
 	_expect(piece.transform().origin.is_equal_approx(start), "Обновление сцены заново запустило падение")

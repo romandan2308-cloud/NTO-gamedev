@@ -5,7 +5,6 @@ func run() -> void:
 	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
 	var orders := OrderService.new()
 	orders.create_order(&"1", catalog, &"medium", [&"chicken", &"plain_lavash"])
-	orders.bind_board(&"1", &"board_1")
 	var money := EconomyService.new()
 	var stock: InventoryService = InventoryService.create(catalog, money).inventory
 	var prep := PreparationService.new(orders, stock, catalog)
@@ -34,7 +33,6 @@ func run() -> void:
 	for index: int in [1, 2]:
 		var id := StringName(str(index))
 		var board := StringName("board_%d" % index)
-		shift.orders.bind_board(id, board)
 		shift.preparation.model.place_lavash(board, &"plain_lavash")
 		Folding.complete(shift.fulfillment, id)
 	shift.session.advance(shift.fulfillment.elapsed)

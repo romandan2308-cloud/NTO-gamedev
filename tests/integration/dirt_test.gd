@@ -21,7 +21,7 @@ func _run() -> void:
 	check(f.preparation.spill(&"spill", &"chicken", position, 0.3) == 0.0 and is_equal_approx(f.economy.expenses, 3.5), "Повтор загрязнения повторно оплачен")
 	check(f.preparation.spill(&"other", &"basic_sauce", Vector3(1, 1.03, 0), 2.0) > 0.0, "Нельзя пролить продукт, пока есть другая лужа")
 	check(f.preparation.place_lavash(&"board_1", &"plain_lavash"), "Лужи заблокировали первую доску")
-	check(f.orders.create_order(&"2", catalog, &"medium", First.IDS) and f.orders.bind_board(&"2", &"board_2") and f.preparation.place_lavash(&"board_2", &"plain_lavash"), "Лужи заблокировали вторую доску")
+	check(f.orders.create_order(&"2", catalog, &"medium", First.IDS) and f.preparation.place_lavash(&"board_2", &"plain_lavash"), "Лужи заблокировали вторую доску")
 	check(f.preparation.apply_meat(&"apply", &"board_1", Vector2(0.5, 0.5), 0.3) > 0.0, "Остатки заблокировали нанесение")
 	check(f.preparation.move_filling(&"board_1", Vector2(0.5, 0.5), Vector2(0.65, 0.5), 5.0) > 0.0, "Лужи заблокировали правку начинки")
 	check(f.flow.pickup(&"1") and f.flow.drop(&"board_1"), "Лужи заблокировали перенос несвёрнутого блюда")

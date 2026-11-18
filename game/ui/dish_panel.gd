@@ -103,7 +103,7 @@ func refresh() -> void:
 	var feedback: Dictionary = _shift.fulfillment.result(order_id)
 	var dish: Dictionary = _shift.fulfillment.dish(order_id)
 	var order: Dictionary = _shift.orders.snapshot(order_id)
-	var text: String = "Привяжите заказ через чек и соберите блюдо."
+	var text: String = "Доска выбирается автоматически. Соберите блюдо на назначенной доске."
 	if not dish.is_empty():
 		var states: Dictionary = {DishModel.Readiness.ASSEMBLING: "Сборка", DishModel.Readiness.FOLDED: "Свёрнуто", DishModel.Readiness.COOKED: "Готово", DishModel.Readiness.BURNT: "Подгорело"}
 		var locations: Dictionary = {&"board_1": "Доска 1", &"board_2": "Доска 2", &"grill_1": "Гриль 1", &"grill_2": "Гриль 2", &"delivery_1": "Выдача 1", &"delivery_2": "Выдача 2", &"held": "В руках", &"falling": "Падает", &"floor": "На полу"}
