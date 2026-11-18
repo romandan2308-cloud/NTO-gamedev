@@ -1,6 +1,8 @@
 class_name KitchenArtFinish
 extends RefCounted
 
+const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
+
 static func apply(kitchen: Node3D, art: Node3D) -> void:
 	var wood := ShaderMaterial.new()
 	wood.shader = preload("res://assets/materials/wood.gdshader")
@@ -27,10 +29,14 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 		elif String(id).begins_with("delivery_"):
 			for child: Node in station.get_children():
 				if child is MeshInstance3D: child.material_override = steel
-		elif id in [&"chicken",&"beef",&"cucumber",&"pickled_cucumber",&"carrot",&"fries"]:
+		elif id in [&"chicken",&"beef",&"cucumber",&"pickled_cucumber",&"carrot",&"fries", IngredientPalette.MYSTERY]:
 			for child: Node in station.get_children():
 				if child is MeshInstance3D and child.name in [&"Bottom",&"Front",&"Back",&"Left",&"Right"]: child.material_override = steel
 			if id != &"chicken": _food(station, id)
+		elif id in [&"basic_sauce", &"cheese_sauce", &"garlic_sauce"]:
+			var material := ArtShapes.material(Color.WHITE, 0.0, 0.35)
+			PALETTE.tint(material, id)
+			station.get_node("Bottle").material_override = material
 	# Плитка под окном: одна инстансная сетка, без дополнительных коллизий.
 	var tiles := MultiMeshInstance3D.new()
 	tiles.name = "BacksplashTiles"
@@ -49,9 +55,18 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 static func _food(station: Node3D, id: StringName) -> void:
 	for child: Node in station.get_children():
 		if child is MeshInstance3D and (child.name == "Contents" or String(child.name).begins_with("Portion")): child.hide()
-	var palette: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
 	var mesh: PrimitiveMesh
-	if id in [&"cucumber",&"pickled_cucumber"]:
+	if id == IngredientPalette.MYSTERY:
+		var piece := SphereMesh.new()
+		piece.radius = 0.048
+		piece.height = 0.071
+		piece.radial_segments = 6
+		piece.rings = 3
+		mesh = piece
+		var lamp: OmniLight3D = PALETTE.mystery_light()
+		lamp.position.y = 0.14
+		station.add_child(lamp)
+	elif id in [&"cucumber",&"pickled_cucumber"]:
 		var slice := CylinderMesh.new()
 		slice.top_radius = 0.055
 		slice.bottom_radius = 0.055
@@ -66,7 +81,9 @@ static func _food(station: Node3D, id: StringName) -> void:
 		var stick := BoxMesh.new()
 		stick.size = Vector3(0.032,0.03,0.19)
 		mesh = stick
-	mesh.material = ArtShapes.material(palette.colors[id])
+	var material := ArtShapes.material(Color.WHITE)
+	PALETTE.tint(material, id)
+	mesh.material = material
 	var pieces := MultiMeshInstance3D.new()
 	pieces.name = "StyledFood"
 	var mm := MultiMesh.new()

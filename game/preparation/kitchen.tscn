@@ -379,19 +379,7 @@ material = SubResource("R2")
 size = Vector3(0.6, 0.035, 0.6)
 
 [sub_resource type="BoxShape3D" id="R92"]
-size = Vector3(0.85, 1.25, 0.85)
-
-[sub_resource type="StandardMaterial3D" id="R8"]
-albedo_color = Color(0.24, 0.09, 0.38, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="R93"]
-material = SubResource("R8")
-size = Vector3(0.85, 1.16, 0.85)
-
-[sub_resource type="BoxMesh" id="R94"]
-material = SubResource("R8")
-size = Vector3(0.94, 0.12, 0.94)
+size = Vector3(0.63, 0.31, 0.47)
 
 [sub_resource type="BoxMesh" id="R36"]
 material = SubResource("R1")
@@ -861,7 +849,7 @@ font_size = 40
 outline_size = 8
 
 [node name="Ingredient_beef" type="Area3D" parent="Stations" unique_id=1810694166]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 1.17, -0.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.09, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -932,7 +920,7 @@ font_size = 40
 outline_size = 8
 
 [node name="Ingredient_cucumber" type="Area3D" parent="Stations" unique_id=1403801233]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.17, -0.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1003,7 +991,7 @@ font_size = 40
 outline_size = 8
 
 [node name="Ingredient_pickled_cucumber" type="Area3D" parent="Stations" unique_id=2066544623]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.17, -0.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1074,7 +1062,7 @@ font_size = 40
 outline_size = 8
 
 [node name="Ingredient_carrot" type="Area3D" parent="Stations" unique_id=2092566445]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.17, -0.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1145,7 +1133,7 @@ font_size = 40
 outline_size = 8
 
 [node name="Ingredient_fries" type="Area3D" parent="Stations" unique_id=1967860041]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.17, -0.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1565,7 +1553,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"trash"
-view_id = &"cleaning"
+view_id = &"overview"
 display_name = "Мусор"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Trash" unique_id=569024920]
@@ -1593,35 +1581,52 @@ font_size = 46
 outline_size = 8
 
 [node name="Mystery" type="Area3D" parent="Stations" unique_id=754928270]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.7, 1.95)
+position = Vector3(1.44, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"mystery_filling"
-view_id = &"cleaning"
+view_id = &"preparation"
 display_name = "Таинственная начинка"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Mystery" unique_id=133245650]
 shape = SubResource("R92")
 
-[node name="Bin" type="MeshInstance3D" parent="Stations/Mystery" unique_id=1381295931]
-mesh = SubResource("R93")
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Mystery"]
+position = Vector3(0, -0.11, 0)
+scale = Vector3(0.9, 1, 0.84)
+mesh = SubResource("R46")
 
-[node name="Lid" type="MeshInstance3D" parent="Stations/Mystery" unique_id=1757482325]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.63, 0)
-mesh = SubResource("R94")
+[node name="Front" type="MeshInstance3D" parent="Stations/Mystery"]
+position = Vector3(0, -0.01, 0.229)
+scale = Vector3(0.9, 1, 1)
+mesh = SubResource("R47")
+
+[node name="Back" type="MeshInstance3D" parent="Stations/Mystery"]
+position = Vector3(0, -0.01, -0.229)
+scale = Vector3(0.9, 1, 1)
+mesh = SubResource("R47")
+
+[node name="Left" type="MeshInstance3D" parent="Stations/Mystery"]
+position = Vector3(-0.30, -0.01, 0)
+scale = Vector3(1, 1, 0.84)
+mesh = SubResource("R48")
+
+[node name="Right" type="MeshInstance3D" parent="Stations/Mystery"]
+position = Vector3(0.30, -0.01, 0)
+scale = Vector3(1, 1, 0.84)
+mesh = SubResource("R48")
 
 [node name="Label" type="Label3D" parent="Stations/Mystery" unique_id=1797166562]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.49)
-pixel_size = 0.003
+position = Vector3(0, 0.09, 0.282)
+pixel_size = 0.0025
 billboard = 1
 modulate = Color(0.88, 0.72, 1, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-text = "?
-Таинственная
+text = "Таинственная
 начинка"
-font_size = 34
+font_size = 32
 outline_size = 8
 
 [node name="GrillBase" type="MeshInstance3D" parent="." unique_id=1591592657]
@@ -1746,14 +1751,3 @@ look_down_degrees = 0.8
 metadata/target = Vector3(-4.05, 1.8, -0.9)
 metadata/display_name = "Телефон"
 metadata/fov = 52.0
-
-[node name="cleaning" type="Marker3D" parent="CameraRig/Views" unique_id=1724656503]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 5.0125113)
-script = ExtResource("3_view_marker")
-look_left_degrees = 2.2
-look_right_degrees = 2.2
-look_up_degrees = 1.0
-look_down_degrees = 1.5
-metadata/target = Vector3(0, 0.9, 1.8)
-metadata/display_name = "Уборка"
-metadata/fov = 62.0

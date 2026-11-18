@@ -80,7 +80,6 @@ func _test_sizes_and_balance() -> void:
 	_expect(is_equal_approx(_catalog.balance.base_work_price.value, 40.0), "Неверная базовая цена работы")
 	_expect(is_equal_approx(_catalog.balance.ingredient_application_seconds.value, 3.0), "Неверное предложенное время нанесения")
 	_expect(is_equal_approx(_catalog.balance.sauce_application_seconds.value, 2.0), "Неверное предложенное время соуса")
-	_expect(is_equal_approx(_catalog.balance.recovered_meat_amount.value, 100.0), "Неверная предложенная восстановленная порция")
 	_expect(_catalog.find_ingredient(&"missing") == null, "Поиск неизвестного продукта должен вернуть null")
 	_expect(_catalog.find_size(&"missing") == null, "Поиск неизвестного размера должен вернуть null")
 

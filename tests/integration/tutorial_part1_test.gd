@@ -3,7 +3,7 @@ var kitchen: TutorialController
 
 func run() -> void:
 	await part1()
-	if failures == 0: print("PASS: обучение кухня и уборка (%d проверок)" % checks)
+	if failures == 0: print("PASS: обучение кухня и таинственная начинка (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 
 func part1() -> void:
@@ -64,24 +64,14 @@ func part1() -> void:
 		await settle()
 		kitchen = current_scene as TutorialController
 		kitchen.set_process(false)
-		expect(kitchen.step == 6 and kitchen.economy.expenses < 50.0 and kitchen.preparation.model.recycling.charges == 3 and kitchen.fulfillment.all_dishes().size() == 1 and kitchen.orders.snapshots().size() == 1, "Восстановление дублирует ресурсы/расходы")
+		expect(kitchen.step == 6 and kitchen.economy.expenses < 50.0 and kitchen.preparation.model.dirt.has_residue and kitchen.fulfillment.all_dishes().size() == 1 and kitchen.orders.snapshots().size() == 1, "Восстановление дублирует ресурсы/расходы")
 	await lesson()
 	kitchen._camera_rig.select_view(&"preparation")
 	await process_frame
 	await process_frame
-	await click(kitchen.get_node("Overlay/PreparationStatus/Tools/Spatula"))
-	var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
-	var spot: Vector2 = camera.unproject_position(Vector3(0, 1.031, 1.1))
-	send(spot, true)
-	kitchen.session.advance(1.0)
-	send(spot, false)
-	expect(kitchen.preparation.model.dirt.held_amount > 0.0, "Пятно недоступно мышью")
-	kitchen._camera_rig.select_view(&"cleaning")
-	await process_frame
-	await process_frame
-	await ingredient(InventoryService.RECOVERED_INGREDIENT, false)
+	await ingredient(&"mystery_filling")
 	kitchen.observe()
-	expect(kitchen.step == 7 and kitchen.explaining and kitchen.preparation.model.recycling.charges == 2, "Уборка/переработка не завершили часть 1")
+	expect(kitchen.step == 7 and kitchen.explaining and kitchen.preparation.model.dirt.has_residue, "Выбор начинки не завершил урок или убрал пятно")
 	expect(kitchen.session.shift_elapsed_seconds == 0.0 and kitchen.phone.model.state == &"idle", "Учебные процессы создали время/события смены")
 	if "--capture-part1" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t31"))
