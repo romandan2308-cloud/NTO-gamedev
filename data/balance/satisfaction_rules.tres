@@ -1,26 +1,12 @@
-[gd_resource type="Resource" script_class="SatisfactionRules" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="SatisfactionRules" format=3 uid="uid://dsp8fcmugqhlq"]
 
-[ext_resource type="Script" path="res://game/orders/satisfaction_rules.gd" id="1_rules"]
-[ext_resource type="Script" path="res://game/core/data/design_value.gd" id="2_value"]
+[ext_resource type="Script" uid="uid://c843eqrpj5ake" path="res://game/orders/satisfaction_rules.gd" id="1_rules"]
+[ext_resource type="Script" uid="uid://cu6nshblj5df1" path="res://game/core/data/design_value.gd" id="2_value"]
 
-[sub_resource type="Resource" id="initial_score"]
+[sub_resource type="Resource" id="burn_window"]
 script = ExtResource("2_value")
-value = 100.0
-unit = &"score"
-status = "provisional"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="composition_mismatch"]
-script = ExtResource("2_value")
-value = 10.0
-unit = &"score"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="meat_replacement"]
-script = ExtResource("2_value")
-value = 20.0
-unit = &"score"
+value = 15.0
+unit = &"seconds"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
@@ -31,80 +17,17 @@ unit = &"score"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
-[sub_resource type="Resource" id="quantity_tolerance"]
-script = ExtResource("2_value")
-value = 0.1
-unit = &"ratio"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="quantity_saturation"]
-script = ExtResource("2_value")
-value = 0.5
-unit = &"ratio"
-status = "provisional"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="quantity_per_ingredient"]
-script = ExtResource("2_value")
-value = 10.0
-unit = &"score"
-status = "provisional"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="quantity_cap"]
-script = ExtResource("2_value")
-value = 30.0
-unit = &"score"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="folding"]
+[sub_resource type="Resource" id="composition_mismatch"]
 script = ExtResource("2_value")
 value = 10.0
 unit = &"score"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
-[sub_resource type="Resource" id="fall"]
-script = ExtResource("2_value")
-value = 5.0
-unit = &"score"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="fall_cap"]
-script = ExtResource("2_value")
-value = 15.0
-unit = &"score"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="sauce_cap"]
-script = ExtResource("2_value")
-value = 10.0
-unit = &"score"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="undercooked_cap"]
-script = ExtResource("2_value")
-value = 30.0
-unit = &"score"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="overcooked_cap"]
+[sub_resource type="Resource" id="cooling_cap"]
 script = ExtResource("2_value")
 value = 20.0
 unit = &"score"
-status = "approved"
-source = "docs/game_design.md#10-расчёт-довольства"
-
-[sub_resource type="Resource" id="burn_window"]
-script = ExtResource("2_value")
-value = 15.0
-unit = &"seconds"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
@@ -122,23 +45,43 @@ unit = &"seconds"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
-[sub_resource type="Resource" id="cooling_cap"]
+[sub_resource type="Resource" id="crispy_multiplier"]
 script = ExtResource("2_value")
-value = 20.0
+value = 1.5
+unit = &"ratio"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("2_value")
+value = 5.0
 unit = &"score"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
-[sub_resource type="Resource" id="waiting_grace"]
+[sub_resource type="Resource" id="fall_cap"]
 script = ExtResource("2_value")
-value = 30.0
-unit = &"seconds"
+value = 15.0
+unit = &"score"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
-[sub_resource type="Resource" id="waiting_cap"]
+[sub_resource type="Resource" id="folding"]
 script = ExtResource("2_value")
-value = 30.0
+value = 10.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="initial_score"]
+script = ExtResource("2_value")
+value = 100.0
+unit = &"score"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="meat_replacement"]
+script = ExtResource("2_value")
+value = 20.0
 unit = &"score"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
@@ -147,13 +90,12 @@ source = "docs/game_design.md#10-расчёт-довольства"
 script = ExtResource("2_value")
 value = 1.5
 unit = &"ratio"
-status = "provisional"
 source = "docs/game_design.md#10-расчёт-довольства"
 
-[sub_resource type="Resource" id="crispy_multiplier"]
+[sub_resource type="Resource" id="overcooked_cap"]
 script = ExtResource("2_value")
-value = 1.5
-unit = &"ratio"
+value = 20.0
+unit = &"score"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
@@ -164,10 +106,64 @@ unit = &"score"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
+[sub_resource type="Resource" id="quantity_cap"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="quantity_per_ingredient"]
+script = ExtResource("2_value")
+value = 10.0
+unit = &"score"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="quantity_saturation"]
+script = ExtResource("2_value")
+value = 0.5
+unit = &"ratio"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="quantity_tolerance"]
+script = ExtResource("2_value")
+value = 0.1
+unit = &"ratio"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="sauce_cap"]
+script = ExtResource("2_value")
+value = 10.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
 [sub_resource type="Resource" id="success_threshold"]
 script = ExtResource("2_value")
 value = 70.0
 unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="undercooked_cap"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="waiting_cap"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="waiting_grace"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"seconds"
 status = "approved"
 source = "docs/game_design.md#10-расчёт-довольства"
 
