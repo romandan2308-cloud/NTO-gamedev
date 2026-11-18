@@ -1,9 +1,8 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://bwsrnapi750lh"]
 
-[ext_resource type="Script" path="res://game/shift/shift.gd" id="1_script"]
-
-[ext_resource type="PackedScene" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
-[ext_resource type="Script" path="res://game/interaction/interaction_controller.gd" id="4_input"]
+[ext_resource type="Script" uid="uid://bvefiudhwu73n" path="res://game/shift/shift.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cb2oj1lm8b47t" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
+[ext_resource type="Script" uid="uid://c51287unttlji" path="res://game/interaction/interaction_controller.gd" id="4_input"]
 
 [sub_resource type="Environment" id="Environment_kitchen"]
 background_mode = 1
@@ -32,105 +31,102 @@ content_margin_bottom = 12.0
 bg_color = Color(0.035, 0.045, 0.06, 0.96)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
-[node name="Shift" type="Node3D"]
+[node name="Shift" type="Node3D" unique_id=1964052592]
 script = ExtResource("1_script")
 
-[node name="Interaction" type="Node" parent="."]
+[node name="Interaction" type="Node" parent="." unique_id=1705536045]
 script = ExtResource("4_input")
 
-[node name="World" type="Node3D" parent="."]
+[node name="World" type="Node3D" parent="." unique_id=484876895]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1783211606]
 environment = SubResource("Environment_kitchen")
 
-[node name="Kitchen" parent="World" instance=ExtResource("2_kitchen")]
+[node name="Kitchen" parent="World" unique_id=544424563 instance=ExtResource("2_kitchen")]
 
-[node name="KeyLight" type="DirectionalLight3D" parent="World"]
-rotation_degrees = Vector3(-55, -30, 0)
+[node name="KeyLight" type="DirectionalLight3D" parent="World" unique_id=807716842]
+transform = Transform3D(0.8660254, 0.40957603, -0.28678823, 0, 0.57357645, 0.81915206, 0.5, -0.7094065, 0.49673176, 0, 0, 0)
 light_color = Color(1, 0.87, 0.68, 1)
 light_energy = 1.2
 shadow_enabled = true
 
-[node name="Floor" type="StaticBody3D" parent="World"]
+[node name="Floor" type="StaticBody3D" parent="World" unique_id=160755536]
 
-[node name="Mesh" type="MeshInstance3D" parent="World/Floor"]
+[node name="Mesh" type="MeshInstance3D" parent="World/Floor" unique_id=1185929906]
 mesh = SubResource("Mesh_floor")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor"]
-position = Vector3(0, -0.1, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor" unique_id=1044123294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("Shape_floor")
 
-[node name="Overlay" type="CanvasLayer" parent="."]
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=758693574]
 process_mode = 3
 
-[node name="Margin" type="PanelContainer" parent="Overlay"]
-theme_override_styles/panel = SubResource("Style_hud")
+[node name="Margin" type="PanelContainer" parent="Overlay" unique_id=786169428]
 offset_left = 24.0
 offset_top = 16.0
 offset_right = 1256.0
 offset_bottom = 110.0
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_styles/panel = SubResource("Style_hud")
 
-[node name="Controls" type="HFlowContainer" parent="Overlay/Margin"]
+[node name="Controls" type="HFlowContainer" parent="Overlay/Margin" unique_id=1593084664]
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
 
-[node name="Title" type="Label" parent="Overlay/Margin/Controls"]
+[node name="Title" type="Label" parent="Overlay/Margin/Controls" unique_id=108018012]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Шаурма на районе"
 
-[node name="Clock" type="Label" parent="Overlay/Margin/Controls"]
+[node name="Clock" type="Label" parent="Overlay/Margin/Controls" unique_id=484181235]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
 theme_override_font_sizes/font_size = 22
 text = "Смена: 00:00"
 
-[node name="Status" type="Label" parent="Overlay/Margin/Controls"]
+[node name="Status" type="Label" parent="Overlay/Margin/Controls" unique_id=184841521]
+custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Подготовка к смене"
-custom_minimum_size = Vector2(210, 0)
 
-[node name="StartShiftButton" type="Button" parent="Overlay/Margin/Controls"]
+[node name="StartShiftButton" type="Button" parent="Overlay/Margin/Controls" unique_id=420034160]
 custom_minimum_size = Vector2(145, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Начать смену"
 
-[node name="PauseButton" type="Button" parent="Overlay/Margin/Controls"]
+[node name="PauseButton" type="Button" parent="Overlay/Margin/Controls" unique_id=738253046]
 visible = false
 custom_minimum_size = Vector2(100, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Пауза"
 
-[node name="BackButton" type="Button" parent="Overlay/Margin/Controls"]
+[node name="BackButton" type="Button" parent="Overlay/Margin/Controls" unique_id=166447345]
 custom_minimum_size = Vector2(100, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "В меню"
 
-[node name="InspectButton" type="Button" parent="Overlay/Margin/Controls"]
+[node name="InspectButton" type="Button" parent="Overlay/Margin/Controls" unique_id=1931356533]
 custom_minimum_size = Vector2(105, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Осмотр"
 
-[node name="HelpButton" type="Button" parent="Overlay/Margin/Controls"]
+[node name="HelpButton" type="Button" parent="Overlay/Margin/Controls" unique_id=2034586736]
 custom_minimum_size = Vector2(105, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Помощь"
 
-[node name="Navigation" type="Control" parent="Overlay"]
+[node name="Navigation" type="Control" parent="Overlay" unique_id=196477681]
+layout_mode = 3
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -143,20 +139,22 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="ViewName" type="Label" parent="Overlay/Navigation"]
+[node name="ViewName" type="Label" parent="Overlay/Navigation" unique_id=1815596661]
+visible = false
 layout_mode = 1
+anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 30.0
 grow_horizontal = 2
-horizontal_alignment = 1
 theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("Style_hud")
 text = "Общий вид"
-mouse_filter = 2
+horizontal_alignment = 1
 
-[node name="ReturnToOverview" type="Button" parent="Overlay/Navigation"]
+[node name="ReturnToOverview" type="Button" parent="Overlay/Navigation" unique_id=783566235]
 visible = false
 layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -210.0
@@ -164,11 +162,11 @@ offset_top = 34.0
 offset_right = 210.0
 offset_bottom = 86.0
 grow_horizontal = 2
+tooltip_text = "Вернуться к общему виду"
 theme_override_font_sizes/font_size = 23
 text = "↓  Общий вид"
-tooltip_text = "Вернуться к общему виду"
 
-[node name="HelpScreen" type="Control" parent="Overlay"]
+[node name="HelpScreen" type="Control" parent="Overlay" unique_id=1851778718]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -177,7 +175,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Background" type="ColorRect" parent="Overlay/HelpScreen"]
+[node name="Background" type="ColorRect" parent="Overlay/HelpScreen" unique_id=33487493]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -186,7 +184,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.025, 0.035, 0.05, 0.7)
 
-[node name="Center" type="CenterContainer" parent="Overlay/HelpScreen"]
+[node name="Center" type="CenterContainer" parent="Overlay/HelpScreen" unique_id=9775305]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -194,35 +192,41 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Overlay/HelpScreen/Center"]
+[node name="Panel" type="PanelContainer" parent="Overlay/HelpScreen/Center" unique_id=1306270912]
 layout_mode = 2
 theme_override_styles/panel = SubResource("Style_hud")
 
-[node name="Buttons" type="VBoxContainer" parent="Overlay/HelpScreen/Center/Panel"]
+[node name="Buttons" type="VBoxContainer" parent="Overlay/HelpScreen/Center/Panel" unique_id=1111461944]
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons"]
+[node name="Title" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1773067940]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_override_font_sizes/font_size = 30
 text = "Управление"
 horizontal_alignment = 1
 
-[node name="Instructions" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons"]
+[node name="Instructions" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1377026662]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Нажмите на рабочую зону, чтобы приблизить её.\n\nКонтейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.\n\n«Осмотр» сбрасывает выбор. Стрелка внизу возвращает к общему виду.\n\nОкно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
+text = "Нажмите на рабочую зону, чтобы приблизить её.
+
+Контейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.
+
+«Осмотр» сбрасывает выбор. Стрелка внизу возвращает к общему виду.
+
+Окно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
 autowrap_mode = 3
 
-[node name="CloseButton" type="Button" parent="Overlay/HelpScreen/Center/Panel/Buttons"]
+[node name="CloseButton" type="Button" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1646924253]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Закрыть"
 
-[node name="PauseScreen" type="Control" parent="Overlay"]
+[node name="PauseScreen" type="Control" parent="Overlay" unique_id=51473848]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -231,7 +235,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Background" type="ColorRect" parent="Overlay/PauseScreen"]
+[node name="Background" type="ColorRect" parent="Overlay/PauseScreen" unique_id=1880031314]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -240,7 +244,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.065, 0.08, 1)
 
-[node name="Center" type="CenterContainer" parent="Overlay/PauseScreen"]
+[node name="Center" type="CenterContainer" parent="Overlay/PauseScreen" unique_id=611565948]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -248,33 +252,33 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Buttons" type="VBoxContainer" parent="Overlay/PauseScreen/Center"]
+[node name="Buttons" type="VBoxContainer" parent="Overlay/PauseScreen/Center" unique_id=1305131547]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="Overlay/PauseScreen/Center/Buttons"]
+[node name="Title" type="Label" parent="Overlay/PauseScreen/Center/Buttons" unique_id=410126597]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
 theme_override_font_sizes/font_size = 36
 text = "Пауза"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons"]
+[node name="ResumeButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons" unique_id=1050140606]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Продолжить"
 
-[node name="MenuButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons"]
+[node name="MenuButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons" unique_id=1454922918]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "В меню"
 
-[connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/InspectButton" to="." method="_on_inspect_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/HelpButton" to="." method="_on_help_pressed"]
 [connection signal="visibility_changed" from="Overlay/HelpScreen" to="." method="_sync_interaction_state"]
