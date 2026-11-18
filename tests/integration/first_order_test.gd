@@ -191,7 +191,7 @@ func _test_ui() -> void:
 	await _click(_shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	await _select(&"plain_lavash")
 	var board: Node3D = _shift.get_node("World/Kitchen/Stations/Board1")
-	var rig: KitchenCameraRig = _shift.get_node("World/CameraRig")
+	var rig: KitchenCameraRig = _shift.get_node("World/Kitchen/CameraRig")
 	var point: Vector2 = rig.camera.unproject_position(board.to_global(Vector3(0, 0.064, 0)))
 	_send(point, true)
 	_send(point, false)
@@ -277,7 +277,7 @@ func _close_panel() -> void:
 func _select(id: StringName) -> void:
 	for area: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if area is KitchenFocusArea and area.station_id == id:
-			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 			var point: Vector2 = camera.unproject_position(area.global_position)
 			_send(point, true)
 			_send(point, false)
@@ -340,7 +340,7 @@ func _transport(source: StringName, target: StringName) -> void:
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == source:
 			# Целимся в само блюдо, выше коллизии станции.
-			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 			var point: Vector2 = camera.unproject_position(node.to_global(Vector3(0, 0.22, 0)))
 			_send(point, true)
 			_send(point, false)
@@ -349,7 +349,7 @@ func _transport(source: StringName, target: StringName) -> void:
 	_expect(_shift.fulfillment.held_order == &"1", "Клик не захватил блюдо")
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == target:
-			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 			var point: Vector2 = camera.unproject_position(node.global_position)
 			_send(point, true)
 			_send(point, false)

@@ -1,9 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/shift/shift.gd" id="1_script"]
 
 [ext_resource type="PackedScene" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
-[ext_resource type="PackedScene" path="res://game/interaction/kitchen_camera_rig.tscn" id="3_camera"]
 [ext_resource type="Script" path="res://game/interaction/interaction_controller.gd" id="4_input"]
 
 [sub_resource type="Environment" id="Environment_kitchen"]
@@ -46,8 +45,6 @@ script = ExtResource("4_input")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("Environment_kitchen")
-
-[node name="CameraRig" parent="World" instance=ExtResource("3_camera")]
 
 [node name="Kitchen" parent="World" instance=ExtResource("2_kitchen")]
 

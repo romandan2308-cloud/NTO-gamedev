@@ -21,7 +21,7 @@ func run() -> void:
 	shift.fulfillment.pickup(&"1")
 	shift.fulfillment.drop(&"grill_1")
 	shift.session.advance(shift.fulfillment.dish(&"1").heat_target)
-	expect(shift.grill._sound.playing and shift.get_node("World/CameraRig").current_view == &"overview" and not shift.grill._panel.visible,"Сигнал гриля не работает в общем виде/вынесена шкала")
+	expect(shift.grill._sound.playing and shift.get_node("World/Kitchen/CameraRig").current_view == &"overview" and not shift.grill._panel.visible,"Сигнал гриля не работает в общем виде/вынесена шкала")
 	shift.session.pause()
 	expect(shift.audio.players[&"rain"].stream_paused and shift.audio.players[&"music"].stream_paused and shift.grill._sound.stream_paused,"Пауза не останавливает звук")
 	shift.session.resume()

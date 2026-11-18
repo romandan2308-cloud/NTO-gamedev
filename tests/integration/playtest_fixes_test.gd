@@ -14,7 +14,7 @@ func _run() -> void:
 		var edge: KitchenFocusArea = _shift.get_node("World/Kitchen/Stations/Board1/Fold_" + String(id))
 		var markers: Array[Node] = edge.find_children("*", "MeshInstance3D", false, false)
 		_expect(not markers.is_empty() and (markers[0] as Node3D).is_visible_in_tree(), "PT-01: активный край не виден в обычной смене: %s" % id)
-		var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+		var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 		var point: Vector2 = camera.unproject_position(edge.global_position)
 		_send_button(point, true)
 		_send_button(point, false)
@@ -43,9 +43,9 @@ func _run() -> void:
 		_expect(bottom >= top - 0.025, "PT-02: блюдо прошло сквозь %s: низ %.3f < верх %.3f" % [station_name, bottom, top])
 		_expect(_shift.fulfillment.dish(&"1").id == id and _shift.economy.expenses == expense, "Изменился ID/расход при падении")
 		if station_name == "Grill1":
-			(_shift.get_node("World/CameraRig") as KitchenCameraRig).select_view(&"grill")
+			(_shift.get_node("World/Kitchen/CameraRig") as KitchenCameraRig).select_view(&"grill")
 			await _capture_fix("resting-grill")
-	var rig: KitchenCameraRig = _shift.get_node("World/CameraRig")
+	var rig: KitchenCameraRig = _shift.get_node("World/Kitchen/CameraRig")
 	rig.select_view(&"overview")
 	_shift.fulfillment.pickup(&"1")
 	_shift.interaction.select_tool(InteractionController.ToolMode.CARRY)

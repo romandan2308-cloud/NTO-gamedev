@@ -101,7 +101,7 @@ func _test_mouse_cleaning() -> void:
 	await _capture_cleaning("dirty")
 	var expenses: float = _shift.economy.expenses
 	await _click(_shift.get_node("Overlay/PreparationStatus/Tools/Spatula"))
-	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	point = camera.unproject_position(spill)
 	_send_button(point, true)
 	_shift.session.advance(0.05)

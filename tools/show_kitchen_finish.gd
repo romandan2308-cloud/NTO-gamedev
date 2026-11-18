@@ -38,7 +38,7 @@ func run() -> void:
 	await AudioTestCleanup.finish(self)
 
 func capture(shift: ShiftController, view: StringName, label: String) -> void:
-	shift.get_node("World/CameraRig").select_view(view)
+	shift.get_node("World/Kitchen/CameraRig").select_view(view)
 	if DisplayServer.get_name() == "headless": return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/" + ("t37" if "--atmosphere" in OS.get_cmdline_user_args() else "t34")))
 	await process_frame

@@ -122,7 +122,7 @@ func _fold_order(id: StringName, board: int) -> void:
 	await _click(_shift.fulfillment_panel.find_child("Fold", true, false))
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		var area: Node3D = _shift.get_node("World/Kitchen/Stations/Board%d/Fold_%s" % [board, edge])
-		var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+		var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 		var point: Vector2 = camera.unproject_position(area.global_position)
 		_send_button(point, true)
 		_send_button(point, false)
@@ -132,7 +132,7 @@ func _fold_order(id: StringName, board: int) -> void:
 
 
 func _move(from: StringName, to: StringName) -> void:
-	var rig: KitchenCameraRig = _shift.get_node("World/CameraRig")
+	var rig: KitchenCameraRig = _shift.get_node("World/Kitchen/CameraRig")
 	for slot: StringName in [from, to]:
 		for area: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 			if area is KitchenFocusArea and area.station_id == slot:
@@ -149,7 +149,7 @@ func _test_whole_dish_trash() -> void:
 	_press_board(1, Vector2.ONE * 0.5, false)
 	_expect(_shift.fulfillment.held_order == &"1", "Лист не поднят для мусора")
 	await _click(_shift.get_node("Overlay/Navigation/Buttons/cleaning"))
-	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	var trash: Node3D = _shift.get_node("World/Kitchen/Stations/Trash")
 	var point: Vector2 = camera.unproject_position(trash.global_position)
 	_send_button(point, true)
@@ -164,7 +164,7 @@ func _press_board(board: int, uv: Vector2, pressed: bool) -> void:
 
 func _point(number: int, uv: Vector2) -> Vector2:
 	var board: Node3D = _shift.get_node("World/Kitchen/Stations/Board%d" % number)
-	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	return camera.unproject_position(board.to_global(Vector3((uv.x - 0.5) * PreparationService.LAVASH_SIZE.x, 0.064, (uv.y - 0.5) * PreparationService.LAVASH_SIZE.y)))
 
 

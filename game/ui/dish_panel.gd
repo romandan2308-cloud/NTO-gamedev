@@ -139,7 +139,7 @@ func _action(id: StringName) -> void:
 	match id:
 		&"Fold":
 			close_panel()
-			(_shift.get_node("World/CameraRig") as KitchenCameraRig).select_view(&"preparation")
+			(_shift.get_node("World/Kitchen/CameraRig") as KitchenCameraRig).select_view(&"preparation")
 			_shift.interaction.select_tool(InteractionController.ToolMode.FOLD)
 			_shift.folding.refresh()
 			return

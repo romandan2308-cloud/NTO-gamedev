@@ -70,7 +70,7 @@ func configure(shift: ShiftController) -> void:
 	shift.fulfillment.grill_ready.connect(func(_id: StringName) -> void: _sound.play())
 	shift.session.simulation_advanced.connect(func(_delta: float, _elapsed: float) -> void: refresh())
 	shift.session.pause_changed.connect(func(_paused: bool) -> void: refresh())
-	shift.get_node("World/CameraRig").view_changed.connect(func(_view: StringName) -> void: refresh())
+	shift.get_node("World/Kitchen/CameraRig").view_changed.connect(func(_view: StringName) -> void: refresh())
 	shift.receipt.modal_changed.connect(refresh)
 	shift.fulfillment_panel.modal_changed.connect(refresh)
 	refresh()
@@ -87,7 +87,7 @@ func _exit_tree() -> void:
 		_sound.stream = null
 
 func refresh() -> void:
-	_panel.visible = _shift.get_node("World/CameraRig").current_view == &"grill" and not _shift.session.clock.paused and _shift.session.phase != ShiftSession.Phase.REPORT and not _shift.receipt.is_open() and not _shift.fulfillment_panel.is_open() and not (_shift.get_node("Overlay/HelpScreen") as Control).visible and _shift.fulfillment.held_order.is_empty()
+	_panel.visible = _shift.get_node("World/Kitchen/CameraRig").current_view == &"grill" and not _shift.session.clock.paused and _shift.session.phase != ShiftSession.Phase.REPORT and not _shift.receipt.is_open() and not _shift.fulfillment_panel.is_open() and not (_shift.get_node("Overlay/HelpScreen") as Control).visible and _shift.fulfillment.held_order.is_empty()
 	for index: int in range(2):
 		var slot: StringName = StringName("grill_%d" % (index + 1))
 		var dish: Dictionary = _shift.fulfillment.at_slot(slot)

@@ -61,13 +61,13 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var shift := current_scene as ShiftController
-	shift.get_node("World/CameraRig").select_view(&"grill")
+	shift.get_node("World/Kitchen/CameraRig").select_view(&"grill")
 	await process_frame
 	var choice: OptionButton = shift.get_node("Overlay/GrillStatus").find_child("Mode1", true, false)
 	choice.select(1)
 	choice.item_selected.emit(1)
 	check(shift.fulfillment.grill_mode(&"grill_1") == &"crispy" and (shift.get_node("Overlay/GrillStatus") as Control).visible, "UI не переключает режим")
-	shift.get_node("World/CameraRig").select_view(&"overview")
+	shift.get_node("World/Kitchen/CameraRig").select_view(&"overview")
 	check(not (shift.get_node("Overlay/GrillStatus") as Control).visible, "Полоски гриля видны в общем виде")
 	if _errors == 0:
 		print("PASS: два гриля и накопленный нагрев (%d проверок)" % _checks)

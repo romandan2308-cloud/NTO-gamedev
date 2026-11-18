@@ -13,7 +13,7 @@ func configure(shift: ShiftController) -> void:
 func _process(_delta: float) -> void:
 	if _shift == null or _shift.fulfillment.held_order.is_empty():
 		return
-	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	var cursor: Vector2 = _shift.interaction.pointer_position
 	var plane := Plane(Vector3.UP, 1.7)
 	var point: Variant = plane.intersects_ray(camera.project_ray_origin(cursor), camera.project_ray_normal(cursor))
@@ -49,7 +49,7 @@ func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
 	elif not item.is_empty():
 		if flow.pickup(item.order_id):
 			_shift.interaction.select_tool(InteractionController.ToolMode.CARRY)
-			(_shift.get_node("World/CameraRig") as KitchenCameraRig).select_view(&"overview")
+			(_shift.get_node("World/Kitchen/CameraRig") as KitchenCameraRig).select_view(&"overview")
 			_shift.preparation.show_message("Блюдо №%s в руках. Нажмите на свободное место." % item.order_id)
 		else:
 			_shift.preparation.show_message(flow.last_error)
