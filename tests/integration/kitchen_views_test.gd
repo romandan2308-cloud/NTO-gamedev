@@ -17,8 +17,11 @@ func _run() -> void:
 	await process_frame
 	await physics_frame
 	var shift := current_scene as ShiftController
-	var rig: KitchenCameraRig = shift.get_node("World/CameraRig")
+	var rig: KitchenCameraRig = shift.get_node("World/Kitchen/CameraRig")
 	var kitchen: Node3D = shift.get_node("World/Kitchen")
+	_expect(rig.scene_file_path.is_empty() and rig.owner == kitchen and rig.camera.owner == kitchen, "Камера должна редактироваться в сцене кухни")
+	for marker: Node in rig.get_node("Views").get_children():
+		_expect(marker is Marker3D and marker.owner == kitchen, "Маркер должен редактироваться в сцене кухни")
 	var camera_id: int = rig.camera.get_instance_id()
 	var kitchen_id: int = kitchen.get_instance_id()
 	var node_count: int = kitchen.find_children("*", "", true, false).size()

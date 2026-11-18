@@ -13,7 +13,7 @@ func run() -> void:
 		shift.orders.configure_guest(id,0.0,120.0,profiles[index])
 	shift.guests.refresh()
 	expect(shift.guests._guests.size() == 4, "Максимальная очередь не показана")
-	var camera: Camera3D = shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = shift.get_node("World/Kitchen/CameraRig").camera
 	for guest: Node3D in shift.guests._guests.values():
 		expect(root.get_visible_rect().has_point(camera.unproject_position(guest.global_position + Vector3.UP*1.6)), "Голова гостя за кадром")
 	if "--capture" in OS.get_cmdline_user_args():

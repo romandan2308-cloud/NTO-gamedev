@@ -66,7 +66,7 @@ func part1() -> void:
 	await lesson()
 	await click(kitchen.get_node("Overlay/Navigation/Buttons/preparation"))
 	await click(kitchen.get_node("Overlay/PreparationStatus/Tools/Spatula"))
-	var camera: Camera3D = kitchen.get_node("World/CameraRig").camera
+	var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
 	var spot: Vector2 = camera.unproject_position(Vector3(0, 1.031, 1.1))
 	send(spot, true)
 	kitchen.session.advance(1.0)
@@ -110,13 +110,13 @@ func tap(point: Vector2) -> void:
 
 func board_point(uv: Vector2) -> Vector2:
 	var board: Node3D = kitchen.get_node("World/Kitchen/Stations/Board1")
-	var camera: Camera3D = kitchen.get_node("World/CameraRig").camera
+	var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
 	return camera.unproject_position(board.to_global(Vector3((uv.x - 0.5) * PreparationService.LAVASH_SIZE.x, 0.064, (uv.y - 0.5) * PreparationService.LAVASH_SIZE.y)))
 
 func ingredient(id: StringName, check_selected: bool = true) -> void:
 	for node: Node in kitchen.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == id:
-			var camera: Camera3D = kitchen.get_node("World/CameraRig").camera
+			var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
 			tap(camera.unproject_position(node.global_position))
 			await settle()
 			if check_selected: expect(kitchen.interaction.selected_ingredient_id == id, "Не выбран продукт %s" % id)

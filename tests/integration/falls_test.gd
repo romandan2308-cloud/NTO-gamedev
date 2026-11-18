@@ -46,7 +46,7 @@ func _test_physics_and_pickup() -> void:
 	_send_button(_board_point(Vector2(0.5, 0.5)), false)
 	await _click(_shift.fulfillment_panel.get_node("DishButton"))
 	await _click(_shift.fulfillment_panel.find_child("Fold", true, false))
-	var rig: KitchenCameraRig = _shift.get_node("World/CameraRig")
+	var rig: KitchenCameraRig = _shift.get_node("World/Kitchen/CameraRig")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		var area: Node3D = _shift.get_node("World/Kitchen/Stations/Board1/Fold_" + String(edge))
 		var point: Vector2 = rig.camera.unproject_position(area.global_position)

@@ -27,7 +27,7 @@ func _run() -> void:
 	await _settle()
 	_shift = current_scene as ShiftController
 	_shift.set_process(false)
-	_rig = _shift.get_node("World/CameraRig")
+	_rig = _shift.get_node("World/Kitchen/CameraRig")
 	_router = _shift.interaction
 	_router.world_pressed.connect(_on_world_pressed)
 	_router.world_released.connect(_on_world_released)

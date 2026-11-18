@@ -23,7 +23,7 @@ func _run() -> void:
 	await process_frame
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
-	var rig: KitchenCameraRig = shift.get_node("World/CameraRig")
+	var rig: KitchenCameraRig = shift.get_node("World/Kitchen/CameraRig")
 	for view_id: StringName in rig.view_ids():
 		rig.select_view(view_id)
 		await process_frame

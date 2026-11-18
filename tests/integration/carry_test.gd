@@ -60,7 +60,7 @@ func _test_mouse_carry() -> void:
 	_send_button(_board_point(Vector2(0.5, 0.5)), false)
 	await _click(_shift.fulfillment_panel.get_node("DishButton"))
 	await _click(_shift.fulfillment_panel.find_child("Fold", true, false))
-	var rig: KitchenCameraRig = _shift.get_node("World/CameraRig")
+	var rig: KitchenCameraRig = _shift.get_node("World/Kitchen/CameraRig")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		var area: Node3D = _shift.get_node("World/Kitchen/Stations/Board1/Fold_" + String(edge))
 		var point: Vector2 = rig.camera.unproject_position(area.global_position)
@@ -108,7 +108,7 @@ func _test_mouse_carry() -> void:
 func _click_dish_at(slot: StringName) -> void:
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == slot:
-			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 			var point: Vector2 = camera.unproject_position(node.to_global(Vector3(0, 0.22, 0)))
 			_send_button(point, true)
 			_send_button(point, false)
@@ -119,7 +119,7 @@ func _click_dish_at(slot: StringName) -> void:
 func _click_slot(slot: StringName) -> void:
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == slot:
-			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 			var point: Vector2 = camera.unproject_position(node.global_position)
 			_send_button(point, true)
 			_send_button(point, false)

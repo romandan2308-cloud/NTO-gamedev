@@ -235,14 +235,14 @@ func _mass() -> float:
 
 func _board_point(uv: Vector2) -> Vector2:
 	var board: Node3D = _shift.get_node("World/Kitchen/Stations/Board1")
-	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	return camera.unproject_position(board.to_global(Vector3((uv.x - 0.5) * PreparationService.LAVASH_SIZE.x, 0.064, (uv.y - 0.5) * PreparationService.LAVASH_SIZE.y)))
 
 
 func _click_area(id: StringName) -> void:
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == id:
-			var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 			var point: Vector2 = camera.unproject_position(node.global_position)
 			_send_button(point, true)
 			_send_button(point, false)

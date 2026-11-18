@@ -63,7 +63,7 @@ func _run() -> void:
 
 func _edge(id: StringName) -> void:
 	var area: Node3D = _shift.get_node("World/Kitchen/Stations/Board1/Fold_" + String(id))
-	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	await _click_at_edge(camera.unproject_position(area.global_position))
 
 

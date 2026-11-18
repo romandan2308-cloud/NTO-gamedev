@@ -82,7 +82,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
 	shift.interaction.gesture_cancelled.connect(_stop_painting)
 	shift.interaction.selection_changed.connect(sync_views)
-	shift.get_node("World/CameraRig").view_changed.connect(func(_view: StringName) -> void: refresh())
+	shift.get_node("World/Kitchen/CameraRig").view_changed.connect(func(_view: StringName) -> void: refresh())
 	shift.session.simulation_advanced.connect(_advance)
 	refresh()
 
@@ -90,8 +90,8 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 func refresh() -> void:
 	if _hud == null:
 		return
-	_hud.position = Vector2(460, 130) if _shift.get_node("World/CameraRig").current_view == &"cleaning" else Vector2(900, 130)
-	_hud.visible = _shift.get_node("World/CameraRig").current_view in [&"preparation", &"cleaning"] and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+	_hud.position = Vector2(460, 130) if _shift.get_node("World/Kitchen/CameraRig").current_view == &"cleaning" else Vector2(900, 130)
+	_hud.visible = _shift.get_node("World/Kitchen/CameraRig").current_view in [&"preparation", &"cleaning"] and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
 	_progress.visible = _shift.tutorial_mode and model.can_apply(_shift.interaction.selected_ingredient_id)
@@ -230,7 +230,7 @@ func _advance(delta: float, _elapsed: float) -> void:
 
 
 func _surface_uv(board: KitchenFocusArea) -> Vector2:
-	var camera: Camera3D = _shift.get_node("World/CameraRig").camera
+	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 	var plane := Plane(Vector3.UP, board.global_position.y + 0.064)
 	var point: Variant = plane.intersects_ray(camera.project_ray_origin(_shift.interaction.pointer_position), camera.project_ray_normal(_shift.interaction.pointer_position))
 	if point == null:

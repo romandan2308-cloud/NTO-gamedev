@@ -32,7 +32,6 @@ bash tools/build_candidate.sh /absolute/new/output
 
 ## Документы
 
-- [Онбординг: структура проекта, механики и карта скриптов](docs/onboarding.md).
 - [Актуальный backlog](docs/backlog.md), [handoff](docs/handoff.md), карточки в `docs/tasks/`.
 - [Игровой дизайн](docs/game_design.md), [визуальное направление](docs/art_direction.md), [образец материалов](docs/art_sample.md).
 - [Источники и лицензии](assets/licenses.md), [данные и предложенный баланс](data/README.md).

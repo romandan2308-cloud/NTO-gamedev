@@ -19,7 +19,7 @@ func configure(shift: ShiftController) -> void:
 	button.pressed.connect(func() -> void:
 		if _shift.preparation._can_work():
 			get_viewport().set_input_as_handled()
-			(_shift.get_node("World/CameraRig") as KitchenCameraRig).select_floor_view())
+			(_shift.get_node("World/Kitchen/CameraRig") as KitchenCameraRig).select_floor_view())
 	shift.session.pause_changed.connect(func(_paused: bool) -> void: _refresh_button())
 	shift.session.phase_changed.connect(func(_phase: ShiftSession.Phase) -> void: _refresh_button())
 	_refresh_button()
