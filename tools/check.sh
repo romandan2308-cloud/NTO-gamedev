@@ -58,7 +58,7 @@ grep -Eq '^PASS: очередь и терпение \([1-9][0-9]* проверо
 run_godot_check --headless --path . --script tests/integration/menu_generation_test.gd -- --fixture-orders
 grep -Eq '^PASS: меню и генератор \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/dirt_test.gd -- --fixture-orders
-grep -Eq '^PASS: загрязнение и общая блокировка' "$check_log"
+grep -Eq '^PASS: остатки не блокируют сборку' "$check_log"
 run_godot_check --headless --path . --script tests/integration/cleaning_test.gd -- --fixture-orders
 grep -Eq '^PASS: уборка лопаткой и мусор' "$check_log"
 run_godot_check --headless --path . --script tests/integration/recycling_test.gd -- --fixture-orders

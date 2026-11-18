@@ -73,8 +73,6 @@ func ingredient_name(id: StringName) -> String:
 
 
 func fold_edge(order_id: StringName, edge: StringName) -> bool:
-	if _preparation.dirt.blocked:
-		return _reject("Сначала уберите стол")
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
@@ -88,8 +86,6 @@ func fold_edge(order_id: StringName, edge: StringName) -> bool:
 
 
 func unfold(order_id: StringName) -> bool:
-	if _preparation.dirt.blocked:
-		return _reject("Сначала уберите стол")
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
@@ -126,8 +122,6 @@ func pickup(order_id: StringName) -> bool:
 	var model: DishModel = _find(order_id)
 	if model == null or (model.location_id not in SLOTS and model.location_id not in [&"falling", &"floor"]):
 		return _reject("Нет блюда для захвата")
-	if _preparation.dirt.blocked and model.readiness == DishModel.Readiness.ASSEMBLING:
-		return _reject("Сначала уберите стол")
 	if model.fold_remaining > 0.0 or (model.readiness == DishModel.Readiness.ASSEMBLING and model.fold_step > 0):
 		return _reject("Закончите сгибы или разверните блюдо перед переносом")
 	if model.location_id in [&"grill_1", &"grill_2"]:

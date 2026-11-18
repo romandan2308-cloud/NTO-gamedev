@@ -1,16 +1,19 @@
 class_name SurfaceDirt
 extends RefCounted
 
-const CELL_SIZE: float = 0.08 # provisional: видимая клетка поверхности, не порция переработки
+enum Surface { COUNTER, BOARD_1, BOARD_2 }
+
+const CELL_SIZE: float = 0.08 # provisional: шаг группировки остатков
 const PICK_RADIUS: float = 0.12 # provisional: радиус лопатки в плоскости XZ
-var _cells: Dictionary[Vector2i, Dictionary] = {}
+const NEIGHBOURS: Array[Vector3i] = [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]
+var _cells: Dictionary[Vector3i, Dictionary] = {}
 var _spatula: Dictionary[StringName, float] = {}
 var _held_pile: int = -1
 var _next_pile: int = 0
 var _ineligible: Dictionary[int, bool] = {}
 var last_error: String = ""
 
-var blocked: bool:
+var has_residue: bool:
 	get:
 		return not _cells.is_empty() or not _spatula.is_empty()
 
@@ -18,11 +21,11 @@ var held_amount: float:
 	get:
 		return _total(_spatula)
 
-func deposit(ingredient: StringName, amount: float, position: Vector3) -> void:
+func deposit(ingredient: StringName, amount: float, position: Vector3, surface_id: Surface = Surface.COUNTER) -> void:
 	assert(amount > 0.0 and is_finite(amount) and position.is_finite())
-	var key := Vector2i(floori(position.x / CELL_SIZE), floori(position.z / CELL_SIZE))
+	var key := Vector3i(floori(position.x / CELL_SIZE), surface_id, floori(position.z / CELL_SIZE))
 	var joined: Array[int] = []
-	for offset: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+	for offset: Vector3i in NEIGHBOURS:
 		if _cells.has(key + offset):
 			var neighbour: int = _cells[key + offset].pile_id
 			if not joined.has(neighbour):
@@ -56,14 +59,16 @@ func held_snapshot() -> Dictionary:
 	return {"pile_id": _held_pile, "amounts": _spatula.duplicate(true)}
 
 
-func collect(position: Vector3, amount: float) -> float:
+func collect(position: Vector3, amount: float, surface_id: Surface = Surface.COUNTER) -> float:
 	last_error = ""
 	if not position.is_finite() or not is_finite(amount) or amount <= 0.0:
 		return 0.0
-	var nearest := Vector2i.ZERO
+	var nearest := Vector3i.ZERO
 	var distance: float = PICK_RADIUS * PICK_RADIUS
 	var found: bool = false
-	for key: Vector2i in _cells:
+	for key: Vector3i in _cells:
+		if key.y != surface_id:
+			continue
 		var point: Vector3 = _cells[key].position
 		var squared: float = Vector2(point.x - position.x, point.z - position.z).length_squared()
 		if squared <= distance:

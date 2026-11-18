@@ -76,7 +76,7 @@ func run() -> void:
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
 	expect(not shift.tutorial_mode and shift.session.phase == ShiftSession.Phase.READY and not paused, "Нет перехода в обычную подготовку")
-	expect(shift.orders.snapshots().is_empty() and shift.economy.entries().is_empty() and shift.fulfillment.all_dishes().is_empty() and not shift.preparation.model.dirt.blocked and shift.preparation.model.recycling.charges == 3 and shift.inventory.recovered_amount == 0.0, "Учебные ресурсы попали в смену")
+	expect(shift.orders.snapshots().is_empty() and shift.economy.entries().is_empty() and shift.fulfillment.all_dishes().is_empty() and not shift.preparation.model.dirt.has_residue and shift.preparation.model.recycling.charges == 3 and shift.inventory.recovered_amount == 0.0, "Учебные ресурсы попали в смену")
 	shift.session.advance(600.0)
 	expect(shift.session.shift_elapsed_seconds == 0.0 and shift.inventory.stock(&"chicken").remaining == 700.0, "Смена/расходы начались до подтверждения")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))

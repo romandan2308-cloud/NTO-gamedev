@@ -62,12 +62,16 @@ func _test_physics_and_pickup() -> void:
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect(_shift.fulfillment.held_order == &"1", "UI вызвал физическое отпускание")
 	# Настоящее мировое нажатие вне Area3D, не команда модели.
-	var release_point: Vector2 = rig.camera.unproject_position(Vector3(0, 1.7, 3.2))
+	var release_point: Vector2 = rig.camera.unproject_position(Vector3(0, 1.7, 2.95))
+	var navigation: Control = _shift.get_node("Overlay/Navigation")
+	_expect(not navigation.get_global_rect().has_point(release_point), "Точка отпускания попала на панель ракурсов")
 	_expect(_shift.interaction._pick(release_point).is_empty(), "Тест свободного падения попал в рабочую зону")
 	_send_button(release_point, true)
 	_send_button(release_point, false)
 	await _settle()
 	_expect(_shift.fulfillment.held_order.is_empty() and _shift.falls._bodies.has(dish_id), "Пустая область не отпустила физический предмет")
+	if not _shift.falls._bodies.has(dish_id):
+		return
 	var body: FallingDishBody = _shift.falls._bodies[dish_id]
 	_expect(view.get_parent() == body and view.get_instance_id() == instance, "Падение создало новую визуальную модель")
 	var height: float = body.global_position.y
