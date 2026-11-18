@@ -39,7 +39,7 @@ func configure(shift: ShiftController) -> void:
 		if target.station_id == &"cash_register" and _shift.fulfillment.held_order.is_empty() and not _shift.orders.snapshots().is_empty():
 			open_panel(_shift.orders.snapshots()[0].id))
 	_title = _label(content, "", 26)
-	_label(content, "Сгибы: левый, правый, нижний, скручивание.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
+	_label(content, "Сгибы: нажимайте кнопку шага или подсвеченный край.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
 	_status = _label(content, "", 20)
 	var first_row := HBoxContainer.new()
 	content.add_child(first_row)
@@ -138,10 +138,11 @@ func _action(id: StringName) -> void:
 	var applied: bool = false
 	match id:
 		&"Fold":
+			var dish: Dictionary = _shift.fulfillment.dish(order_id)
+			if dish.is_empty():
+				return
 			close_panel()
-			(_shift.get_node("World/Kitchen/CameraRig") as KitchenCameraRig).select_view(&"preparation")
-			_shift.interaction.select_tool(InteractionController.ToolMode.FOLD)
-			_shift.folding.refresh()
+			_shift.folding.begin(dish.location_id)
 			return
 		&"Unfold": applied = _shift.fulfillment.unfold(order_id)
 		&"Serve": applied = _shift.fulfillment.serve(order_id)

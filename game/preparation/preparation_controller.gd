@@ -12,6 +12,7 @@ var _remove_mode: bool = false
 var _hud: PanelContainer
 var _progress: ProgressBar
 var _readout: Label
+var _fold_buttons: Dictionary[StringName, Button] = {}
 var _message: String = "Начните смену и привяжите заказ через чек."
 
 
@@ -63,11 +64,18 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	fold.name = "FoldTool"
 	fold.text = "Свернуть шаурму"
 	fold.custom_minimum_size.y = 40
-	fold.pressed.connect(func() -> void:
-		_shift.interaction.select_tool(InteractionController.ToolMode.FOLD)
-		_message = "Нажимайте подсвеченный край лаваша по порядку."
-		refresh())
+	fold.pressed.connect(func() -> void: _shift.folding.begin())
 	tools.add_child(fold)
+	for board_id: StringName in _boards:
+		var next := Button.new()
+		next.name = "FoldStep" + String(board_id).trim_prefix("board_")
+		next.custom_minimum_size.y = 48
+		next.add_theme_color_override("font_color", Color(1.0, 0.79, 0.41))
+		next.add_theme_font_size_override("font_size", 18)
+		next.pressed.connect(func() -> void: _shift.folding.next_step(board_id))
+		next.hide()
+		tools.add_child(next)
+		_fold_buttons[board_id] = next
 	var remove := CheckButton.new()
 	remove.name = "RemoveMode"
 	remove.text = "Начинку из лаваша в отходы"
@@ -96,11 +104,17 @@ func refresh() -> void:
 	_progress.visible = _shift.tutorial_mode and model.can_apply(_shift.interaction.selected_ingredient_id)
 	_progress.value = 0.0
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
-	if _shift.interaction.tool_mode == InteractionController.ToolMode.FOLD:
-		lines[0] = "Сверните шаурму по четырём краям."
+	var folding_active: bool = false
 	var hint: String = _message
 	for id: StringName in _boards:
 		var state: Dictionary = model.draft(id)
+		var next: Button = _fold_buttons[id]
+		next.visible = _shift.folding != null and _shift.folding.can_fold(id, state)
+		if next.visible:
+			folding_active = true
+			next.disabled = state.fold_remaining > 0.0
+			var step_label: String = "Сгиб выполняется…" if next.disabled else FoldingController.STEP_LABELS[state.fold_step]
+			next.text = "Доска %s · %s" % [String(id).trim_prefix("board_"), step_label]
 		if not state.is_empty():
 			var selected: StringName = _shift.interaction.selected_ingredient_id
 			if model.can_apply(selected):
@@ -117,10 +131,8 @@ func refresh() -> void:
 			if state.readiness != DishModel.Readiness.ASSEMBLING:
 				lines[0] = "Блюдо №%s свёрнуто." % state.order_id
 				hint = "Нажмите на свёрнутое блюдо для переноса."
-			elif _shift.interaction.tool_mode == InteractionController.ToolMode.FOLD:
-				var names: Array[String] = ["левый край", "правый край", "нижний край", "дальний край — скрутить"]
-				lines.append("№%s · сгиб %d/4: %s" % [state.order_id, state.fold_step + 1, names[mini(state.fold_step, 3)]])
-				hint = "Дождитесь сгиба…" if state.fold_remaining > 0.0 else "ЛКМ: нажмите подсвеченный край лаваша."
+			elif next.visible:
+				lines.append("№%s · сгиб %d/4" % [state.order_id, state.fold_step + 1])
 		else:
 			state = _shift.fulfillment.for_board(id)
 			if not state.is_empty():
@@ -135,6 +147,11 @@ func refresh() -> void:
 				if state.location_id in [&"falling", &"floor"]:
 					hint = "Кнопка «Пол»: нажмите на блюдо, чтобы подобрать."
 				lines.append("Падений: %d" % state.falls)
+	if folding_active:
+		lines[0] = "Сворачивание шаурмы"
+		hint = _shift.folding.hint
+	if not hint.is_empty():
+		lines.append(hint)
 	for order: Dictionary in _shift.orders.snapshots():
 		if not _shift.fulfillment.result(order.id).is_empty():
 			lines.append("Заказ №%s выдан · откройте отзыв слева." % order.id)

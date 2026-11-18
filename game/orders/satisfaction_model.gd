@@ -120,7 +120,11 @@ static func cooling_penalty(seconds: float, rules: SatisfactionRules = DEFAULT_R
 
 
 static func waiting_penalty(seconds: float, patience: float, rules: SatisfactionRules = DEFAULT_RULES) -> float:
-	return rules.waiting_cap.value * clampf((seconds - rules.waiting_grace.value) / (patience - rules.waiting_grace.value), 0.0, 1.0)
+	return rules.waiting_cap.value * waiting_fraction(seconds, patience, rules)
+
+
+static func waiting_fraction(seconds: float, patience: float, rules: SatisfactionRules = DEFAULT_RULES) -> float:
+	return clampf((seconds - rules.waiting_grace.value) / (patience - rules.waiting_grace.value), 0.0, 1.0)
 
 
 static func validation_errors(sample: Sample, rules: SatisfactionRules) -> PackedStringArray:

@@ -89,14 +89,15 @@ func refresh() -> void:
 	_sync_summaries()
 	var order: Dictionary = orders.snapshot(order_id)
 	for id: StringName in _summaries:
-		var state: String = orders.snapshot(id).state
+		var order_state: Dictionary = orders.snapshot(id)
+		var state: String = order_state.state
 		_summaries[id].text = "Чек №%s%s" % [id, " ×" if state == "cancelled" else " ✓" if state == "served" else ""]
 		_summaries[id].disabled = not _can_act()
 		var patience: ProgressBar = _summaries[id].get_node("Patience")
 		patience.size = Vector2(115,6)
-		var order_state: Dictionary = orders.snapshot(id)
-		patience.visible = order_state.state == "active"
-		patience.value = maxf(0.0, 100.0 * (1.0 - maxf(0.0, session.shift_elapsed_seconds - order_state.arrived_at) / order_state.patience_seconds))
+		patience.visible = state == "active"
+		var waited: float = session.shift_elapsed_seconds - order_state.arrived_at
+		patience.value = 100.0 * (1.0 - SatisfactionModel.waiting_fraction(waited, order_state.patience_seconds))
 	if not is_open():
 		return
 	var guest: Dictionary = QueueService.GUESTS.profiles[order.guest_type]
@@ -165,6 +166,7 @@ func _sync_summaries() -> void:
 			summary.add_theme_font_size_override("font_size", 18)
 			var bar := ProgressBar.new()
 			bar.name = "Patience"
+			bar.step = 0.0
 			bar.position = Vector2(0, 38)
 			bar.size = Vector2(115, 6)
 			bar.show_percentage = false

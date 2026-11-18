@@ -1,7 +1,11 @@
 class_name DraftView
 extends Node3D
 
-var _sheet: MeshInstance3D
+const SIDE_WIDTH: float = 0.30
+const FRONT_DEPTH: float = 0.25
+const SHEET_THICKNESS: float = 0.018
+
+var _sheet := Node3D.new()
 var _filling := FillingView.new()
 var _sheet_material := StandardMaterial3D.new()
 var _crust: ShaderMaterial
@@ -13,13 +17,23 @@ var _number: Label3D
 
 
 func _init() -> void:
-	_sheet = MeshInstance3D.new()
 	_sheet.name = "Lavash"
-	var sheet_mesh := BoxMesh.new()
-	sheet_mesh.size = Vector3(PreparationService.LAVASH_SIZE.x, 0.018, PreparationService.LAVASH_SIZE.y)
-	_sheet.mesh = sheet_mesh
-	_sheet.material_override = _sheet_material
 	add_child(_sheet)
+	var size: Vector2 = PreparationService.LAVASH_SIZE
+	var center_width: float = size.x - 2.0 * SIDE_WIDTH
+	var center_depth: float = size.y - FRONT_DEPTH
+	_add_lavash_panel(_sheet, Vector2(center_width, center_depth), Vector3(0.0, 0.0, -FRONT_DEPTH * 0.5))
+	for side: float in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.position.x = side * center_width * 0.5
+		_sheet.add_child(hinge)
+		_add_lavash_panel(hinge, Vector2(SIDE_WIDTH, size.y), Vector3(side * SIDE_WIDTH * 0.5, 0.0, 0.0))
+		_flaps.append(hinge)
+	var front := Node3D.new()
+	front.position.z = size.y * 0.5 - FRONT_DEPTH
+	_sheet.add_child(front)
+	_add_lavash_panel(front, Vector2(center_width, FRONT_DEPTH), Vector3(0.0, 0.0, FRONT_DEPTH * 0.5))
+	_flaps.append(front)
 	_filling.name = "Filling"
 	add_child(_filling)
 	_rolled = MeshInstance3D.new()
@@ -42,18 +56,6 @@ func _init() -> void:
 	_number.font_size = 32
 	_number.position.y = 0.36
 	add_child(_number)
-	for index: int in range(3):
-		var hinge := Node3D.new()
-		hinge.position = Vector3(-0.62 if index == 0 else 0.62 if index == 1 else 0.0, 0.012, 0.37 if index == 2 else 0.0)
-		var flap := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.30, 0.012, 0.74) if index < 2 else Vector3(0.64, 0.012, 0.25)
-		flap.mesh = mesh
-		flap.material_override = _sheet_material
-		flap.position = Vector3(0.15 if index == 0 else -0.15 if index == 1 else 0.0, 0.0, -0.125 if index == 2 else 0.0)
-		hinge.add_child(flap)
-		add_child(hinge)
-		_flaps.append(hinge)
 	_pick = KitchenFocusArea.new()
 	_pick.name = "PickArea"
 	_pick.view_id = &"overview"
@@ -83,14 +85,7 @@ func sync(state: Dictionary, pour_from: Vector2 = Vector2.INF) -> void:
 	_pick.set_meta("rolled", rolled)
 	_pick.set_meta("held", state.location_id == &"held")
 	_pick.set_meta("on_floor", state.location_id in [&"falling", &"floor"])
-	var progress: float = 1.0 - state.fold_remaining / DishModel.GEOMETRY.fold_seconds if state.fold_remaining > 0.0 else 0.0
-	for index: int in range(_flaps.size()):
-		var fraction: float = 1.0 if state.fold_step > index else progress if state.fold_step == index else 0.0
-		_flaps[index].visible = not rolled and fraction > 0.0
-		_flaps[index].rotation = Vector3(fraction * PI * 0.85 if index == 2 else 0.0, 0.0, fraction * PI * 0.85 * (1.0 if index == 0 else -1.0) if index < 2 else 0.0)
-	_sheet.visible = not rolled
-	_rolled.visible = rolled or (state.fold_step == 3 and state.fold_remaining > 0.0)
-	_rolled.scale = Vector3(1.0, 1.0 if rolled else maxf(0.1, progress), 1.15 if state.untidy_fold else 1.0)
+	_sync_folds(state, rolled)
 	_number.visible = rolled or state.location_id in [&"held", &"falling", &"floor"]
 	_number.text = "№%s" % state.order_id
 	if state.readiness == DishModel.Readiness.COOKED:
@@ -98,6 +93,44 @@ func sync(state: Dictionary, pour_from: Vector2 = Vector2.INF) -> void:
 	elif state.readiness == DishModel.Readiness.BURNT:
 		_sheet_material.albedo_color = Color(0.06, 0.035, 0.02)
 	_filling.sync(state, not rolled, pour_from)
+
+
+func _add_lavash_panel(parent: Node3D, size: Vector2, center: Vector3) -> void:
+	var panel := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(size.x, SHEET_THICKNESS, size.y)
+	panel.mesh = mesh
+	panel.material_override = _sheet_material
+	panel.position = center
+	parent.add_child(panel)
+
+
+func _sync_folds(state: Dictionary, rolled: bool) -> void:
+	var moving: bool = state.fold_remaining > 0.0
+	var progress: float = 1.0 - state.fold_remaining / DishModel.GEOMETRY.fold_seconds if moving else 0.0
+	var folds := Vector3.ZERO
+	for index: int in range(_flaps.size()):
+		var fraction: float = 1.0 if state.fold_step > index else progress if state.fold_step == index else 0.0
+		folds[index] = fraction
+		var angle: float = fraction * PI * 0.88
+		var hinge: Node3D = _flaps[index]
+		hinge.position.y = 0.015 * fraction
+		hinge.rotation = Vector3(-angle if index == 2 else 0.0, 0.0, -angle if index == 0 else angle if index == 1 else 0.0)
+	var rolling: bool = state.fold_step == 3 and moving
+	var wrap: float = 1.0 if rolled else progress if rolling else 0.0
+	_sheet.visible = not rolled
+	_sheet.scale.z = lerpf(1.0, 0.07, wrap)
+	_sheet.position.z = 0.16 * wrap
+	# Tuck the visible filling with the folded panels. The recipe stays in dish-local cells.
+	var size: Vector2 = PreparationService.LAVASH_SIZE
+	_filling.scale.x = 1.0 - (folds.x + folds.y) * SIDE_WIDTH / size.x
+	_filling.scale.z = _sheet.scale.z * (1.0 - folds.z * FRONT_DEPTH / size.y)
+	_filling.position.x = (folds.x - folds.y) * SIDE_WIDTH * 0.5
+	_filling.position.z = _sheet.position.z - folds.z * FRONT_DEPTH * _sheet.scale.z * 0.5
+	_rolled.visible = rolled or rolling
+	_rolled.position = Vector3(0.0, lerpf(0.06, 0.145, wrap), 0.23 * (1.0 - wrap))
+	var radius: float = lerpf(0.35, 1.0, wrap)
+	_rolled.scale = Vector3(radius, lerpf(0.78, 1.0, wrap), radius * (1.15 if state.untidy_fold else 1.0))
 
 
 func set_carry_mode(enabled: bool) -> void:
