@@ -139,8 +139,12 @@ func _draw_mark(group: Node3D, center: Vector2, launch_offset: Vector2, radius: 
 	mark.material_override = material
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	group.add_child(mark)
-	mark.launch(Vector3(center.x, height, center.y), Vector3(launch_offset.x, 0.0, launch_offset.y), rng.randf_range(0.16, 0.26),
-		0.0 if liquid else rng.randf_range(0.17, 0.32), rng.randf_range(0.18, 0.31) if liquid else 0.0)
+	var landing := Vector3(center.x, height, center.y)
+	var offset := Vector3(launch_offset.x, 0.0, launch_offset.y)
+	if liquid:
+		mark.launch_liquid(landing, offset, rng)
+	else:
+		mark.launch(landing, offset, rng.randf_range(0.16, 0.26), rng.randf_range(0.17, 0.32), 0.0)
 
 
 func _top_outline(mesh: Mesh) -> PackedVector2Array:
