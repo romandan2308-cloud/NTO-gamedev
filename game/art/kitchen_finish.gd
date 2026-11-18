@@ -10,7 +10,7 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 	var cabinet := ArtShapes.material(Color(0.075,0.15,0.16),0.1,0.65)
 	for path: String in ["MainCounter/Cabinet", "ServiceCounter/Cabinet"]: kitchen.get_node(path).material_override = cabinet
 	for path: String in ["ServiceCounter/Surface", "Hood", "HoodDuct", "GrillBase"]: kitchen.get_node(path).material_override = steel
-	for path: String in ["Room/BackWall", "Room/LeftWall", "Room/RightWall"]: kitchen.get_node(path).material_override = ArtShapes.material(Color(0.28,0.31,0.30))
+	for path: String in ["Room/BackWall", "Room/BackWallTop", "Room/BackWallLeft", "Room/BackWallRight", "Room/LeftWall", "Room/RightWall"]: kitchen.get_node(path).material_override = ArtShapes.material(Color(0.28,0.31,0.30))
 	var board: MeshInstance3D = kitchen.get_node("Stations/Board2/Board")
 	board.mesh = ArtShapes.bevel_board(Vector3(1.45,0.08,1.0))
 	board.material_override = wood

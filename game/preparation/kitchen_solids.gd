@@ -3,7 +3,7 @@ extends RefCounted
 
 
 static func apply(kitchen: Node3D) -> void:
-	var paths: Array[String] = ["MainCounter/Cabinet", "ServiceCounter/Cabinet", "GrillBase", "Room/BackWall", "Room/LeftWall", "Room/RightWall"]
+	var paths: Array[String] = ["MainCounter/Cabinet", "ServiceCounter/Cabinet", "GrillBase", "Room/BackWall", "Room/BackWallTop", "Room/BackWallLeft", "Room/BackWallRight", "Room/LeftWall", "Room/RightWall", "Room/Window"]
 	for number: int in [1, 2]:
 		paths.append("Stations/Board%d/Board" % number)
 		paths.append("Stations/Grill%d/Plate" % number)
