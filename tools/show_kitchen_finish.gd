@@ -10,7 +10,6 @@ func run() -> void:
 	for number: int in [1,2]:
 		var id := StringName(str(number))
 		var board := StringName("board_%d" % number)
-		shift.orders.bind_board(id,board)
 		var order: Dictionary = shift.orders.snapshot(id)
 		for line: Dictionary in order.lines:
 			if String(line.id).ends_with("lavash"):

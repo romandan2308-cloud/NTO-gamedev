@@ -118,7 +118,7 @@ func _active_order(board_id: StringName) -> Dictionary:
 	var id: StringName = _orders.board_order(board_id)
 	var order: Dictionary = _orders.snapshot(id)
 	if order.is_empty() or order.state != "active":
-		_reject("Привяжите активный заказ к доске через чек")
+		_reject("На этой доске пока нет активного заказа")
 		return {}
 	return order
 

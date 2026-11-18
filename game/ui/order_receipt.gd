@@ -2,7 +2,6 @@ class_name OrderReceipt
 extends Control
 
 signal modal_changed
-signal binding_changed
 
 var orders: OrderService
 var session: ShiftSession
@@ -11,15 +10,32 @@ var _panel: ColorRect
 var _text: Label
 var _summaries: Dictionary[StringName, Button] = {}
 var _message: Label
-var _actions: Array[Button] = []
+var _cancel_button: Button
+var _papers: Array[Label3D] = []
 
 
-func configure(model: OrderService, shift_session: ShiftSession) -> void:
+func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -> void:
 	orders = model
 	session = shift_session
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sync_summaries()
+	for index: int in range(4):
+		var paper: MeshInstance3D = rack.get_node("Paper%d" % index)
+		var printout := Label3D.new()
+		printout.name = "OrderPrint"
+		printout.position = Vector3(-0.349, 0.355, 0.016)
+		printout.pixel_size = 0.00155
+		printout.font_size = 32
+		printout.outline_size = 0
+		printout.line_spacing = 1.0
+		printout.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		printout.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		printout.modulate = Color(0.15, 0.09, 0.056)
+		paper.add_child(printout)
+		_papers.append(printout)
+	orders.changed.connect(_refresh_papers)
+	_refresh_papers()
 	_panel = ColorRect.new()
 	_panel.name = "Modal"
 	_panel.color = Color(0.02, 0.03, 0.04, 0.98)
@@ -47,13 +63,8 @@ func configure(model: OrderService, shift_session: ShiftSession) -> void:
 	_message = Label.new()
 	_message.add_theme_font_size_override("font_size", 20)
 	box.add_child(_message)
-	for board: int in [1, 2]:
-		var button: Button = _button(box, "Board%d" % board, "Привязать к доске %d" % board)
-		button.pressed.connect(_bind.bind(StringName("board_%d" % board)))
-		_actions.append(button)
-	var cancel_button: Button = _button(box, "Cancel", "Отменить заказ")
-	cancel_button.pressed.connect(_cancel)
-	_actions.append(cancel_button)
+	_cancel_button = _button(box, "Cancel", "Отменить заказ")
+	_cancel_button.pressed.connect(_cancel)
 	_button(box, "Close", "Закрыть чек").pressed.connect(close_receipt)
 	close_receipt()
 	refresh()
@@ -79,7 +90,7 @@ func open_receipt(id: StringName = &"1") -> void:
 func close_receipt() -> void:
 	get_viewport().set_input_as_handled()
 	_panel.hide()
-	# Состав отсутствует даже в скрытом тексте и в подсказке кнопки.
+	# Closed modal retains no stale details.
 	_text.text = ""
 	_message.text = ""
 	modal_changed.emit()
@@ -111,28 +122,39 @@ func refresh() -> void:
 	else:
 		lines.append("Отменён · оценка 0 · без оплаты" if order.state == "cancelled" else "Активный заказ")
 	if not StringName(order.board_id).is_empty():
-		lines.append("Доска %s · заготовка №%s" % [String(order.board_id).trim_prefix("board_"), order_id])
+		lines.append("Доска %s" % String(order.board_id).trim_prefix("board_"))
+	elif order.state == "active":
+		lines.append("Блюдо готовится" if orders.has_dish(order_id) else "Ожидает свободную доску")
 	_text.text = "\n".join(lines)
-	for button: Button in _actions:
-		button.disabled = not _can_act() or order.state != "active"
-
-
-func _bind(board: StringName) -> void:
-	if not _can_act():
-		return
-	if not orders.bind_board(order_id, board):
-		_message.text = orders.last_error
-	else:
-		_message.text = "Заказ закреплён за доской."
-		binding_changed.emit()
-	refresh()
+	_cancel_button.disabled = not _can_act() or order.state != "active"
 
 
 func _cancel() -> void:
 	if _can_act() and orders.cancel(order_id):
-		_message.text = "Заготовка остаётся на доске. Возврата продуктов нет."
-		binding_changed.emit()
+		_message.text = "Заказ отменён. Заготовку можно выбросить." if orders.has_dish(order_id) else "Заказ отменён."
 		refresh()
+
+
+func _refresh_papers() -> void:
+	var slot: int = 0
+	for order: Dictionary in orders.snapshots():
+		if order.state != "active" or slot >= _papers.size():
+			continue
+		var board: StringName = order.board_id
+		var status: String = "На доске %s" % String(board).trim_prefix("board_")
+		if board.is_empty():
+			status = "Готовится" if orders.has_dish(order.id) else "Ждёт доску"
+		var lines: PackedStringArray = ["№%s  ·  %s" % [order.id, order.size_name], status]
+		for line: Dictionary in order.lines:
+			lines.append("%s  %s" % [line.name, String.num(line.amount, 2)])
+		lines.append("Корочка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
+		lines.append("Цена: %.0f ₽" % order.price)
+		_papers[slot].text = "\n".join(lines)
+		_papers[slot].get_parent().show()
+		slot += 1
+	for index: int in range(slot, _papers.size()):
+		_papers[index].text = ""
+		_papers[index].get_parent().hide()
 
 
 func _can_act() -> bool:

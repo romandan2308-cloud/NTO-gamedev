@@ -44,7 +44,6 @@ func score(catalog: GameDataCatalog, type: StringName, meat: StringName, heat_se
 	var orders := OrderService.new()
 	orders.create_order(&"1", catalog, &"medium", [&"chicken", &"plain_lavash"])
 	orders.configure_guest(&"1", 0.0, QueueService.GUESTS.profiles[type].patience, type)
-	orders.bind_board(&"1", &"board_1")
 	var money := EconomyService.new()
 	var prep := PreparationService.new(orders, InventoryService.create(catalog, money).inventory, catalog)
 	prep.place_lavash(&"board_1", &"plain_lavash")

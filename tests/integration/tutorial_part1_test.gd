@@ -32,7 +32,6 @@ func part1() -> void:
 	expect(kitchen.step == 3, "Чтение/закрытие не засчитано")
 	await lesson()
 	await click(kitchen.receipt.get_node("ReceiptButton"))
-	await click(kitchen.receipt.get_node("Modal/CenterContainer/Content/Board1"))
 	await click(kitchen.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	kitchen._camera_rig.select_view(&"preparation")
 	await process_frame

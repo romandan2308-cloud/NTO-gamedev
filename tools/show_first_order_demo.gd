@@ -11,7 +11,6 @@ func _initialize() -> void:
 	var inventory: InventoryService = InventoryService.create(loaded.catalog, economy).inventory
 	var orders := OrderService.new()
 	orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"])
-	orders.bind_board(&"1", &"board_1")
 	var preparation := PreparationService.new(orders, inventory, loaded.catalog)
 	var flow := OrderFulfillmentService.new(orders, preparation, economy, loaded.catalog)
 	preparation.place_lavash(&"board_1", &"plain_lavash")

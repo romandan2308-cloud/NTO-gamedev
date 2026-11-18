@@ -137,6 +137,7 @@ func pickup(order_id: StringName) -> bool:
 	model.location_id = &"held"
 	_held_order = order_id
 	last_error = ""
+	_orders._assign_waiting()
 	return true
 
 
@@ -196,6 +197,7 @@ func drop(slot: StringName) -> bool:
 	model.location_id = slot
 	_held_order = &""
 	last_error = ""
+	_orders._assign_waiting()
 	return true
 
 
@@ -215,6 +217,7 @@ func discard(order_id: StringName) -> bool:
 	if _held_order == order_id:
 		_held_order = &""
 	last_error = ""
+	_orders._assign_waiting()
 	return true
 
 
@@ -340,8 +343,6 @@ func _all_models() -> Array[DishModel]:
 
 
 func _occupied(location_id: StringName) -> bool:
-	if location_id in [&"board_1", &"board_2"] and not _orders.board_order(location_id).is_empty():
-		return true
 	return not at_slot(location_id).is_empty()
 
 

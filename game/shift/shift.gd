@@ -105,9 +105,9 @@ func _ready() -> void:
 	receipt = OrderReceipt.new()
 	receipt.name = "OrderReceipt"
 	$Overlay.add_child(receipt)
-	receipt.configure(orders, session)
+	receipt.configure(orders, session, get_node("World/Kitchen/Stations/Receipts"))
 	receipt.modal_changed.connect(_sync_interaction_state)
-	receipt.binding_changed.connect(_refresh_order_boards)
+	orders.changed.connect(_refresh_order_boards)
 	var preparation_model := PreparationService.new(orders, inventory, loaded.catalog)
 	fulfillment = OrderFulfillmentService.new(orders, preparation_model, economy, loaded.catalog)
 	fulfillment.ignore_wait_time = tutorial_mode
@@ -158,6 +158,7 @@ func _ready() -> void:
 	audio = ShiftAudio.new()
 	add_child(audio)
 	audio.configure(self)
+	_refresh_order_boards()
 
 
 func _process(delta: float) -> void:
@@ -229,8 +230,8 @@ func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
 	fulfillment.advance(delta, elapsed)
 	if queue != null:
 		queue.advance(elapsed)
-		receipt.refresh()
 		guests.refresh()
+	receipt.refresh()
 	preparation.sync_views()
 	fulfillment_panel.refresh()
 	_sync_modal_layers()
@@ -291,7 +292,7 @@ func _refresh_order_boards() -> void:
 		label.text = "Доска %d" % number
 		if not id.is_empty():
 			var order: Dictionary = orders.snapshot(id)
-			label.text += "\nЗаготовка №%s%s" % [id, " · отменена" if order.state == "cancelled" else ""]
+			label.text += "\nЗаказ №%s%s" % [id, " · отменена" if order.state == "cancelled" else ""]
 
 
 func _on_view_requested(view_id: StringName) -> void:

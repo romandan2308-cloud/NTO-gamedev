@@ -19,7 +19,6 @@ func run() -> void:
 		expect(shift.inventory.stock(&"chicken").remaining == 700.0, "Запас не восстановлен")
 		await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 		expect(shift.queue.active().size() == 1 and shift.orders.snapshot(&"1").state == "active", "Первый гость/номер дублируется")
-		shift.orders.bind_board(&"1", &"board_1")
 		shift.preparation.model.place_lavash(&"board_1", &"plain_lavash")
 		shift.preparation.model.apply_meat(&"dirty", &"board_1", Vector2(0.5, 0.5), 1.0)
 		shift.preparation.model.dirt.deposit(&"chicken", 5.0, Vector3(0, 1.031, 1.1))

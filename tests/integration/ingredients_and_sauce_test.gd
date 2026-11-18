@@ -125,6 +125,7 @@ func _test_sauce_animation() -> void:
 	if drops.is_empty():
 		return
 	var drop: FillingView.SauceDrop = drops.values()[0]
+	_expect(drop.mark.mesh.get_faces().size() >= 198, "В кляксе на лаваше нет общего контура и двух брызг")
 	var initial_width: float = drop.mark.scale.x
 	_expect(drop.replaces_patch and drop.mark.position.y > solid_top + 0.15,
 		"Капля сразу появилась на начинке")

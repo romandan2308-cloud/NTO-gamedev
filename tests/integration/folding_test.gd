@@ -87,7 +87,6 @@ func _run() -> void:
 
 
 func _test_second_board() -> void:
-	_shift.orders.bind_board(&"2", &"board_2")
 	_shift.preparation.model.place_lavash(&"board_2", &"cheese_lavash")
 	_shift.preparation.sync_views()
 	await _click(_shift.fulfillment_panel.get_node("DishButton2"))

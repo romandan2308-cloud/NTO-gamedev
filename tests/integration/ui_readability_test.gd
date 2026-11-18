@@ -18,7 +18,7 @@ func run() -> void:
 	shift.orders.configure_guest(&"1",0.0,90.0,&"courier")
 	shift.receipt.refresh()
 	await click(shift.receipt.get_node("ReceiptButton"))
-	for id: String in ["Board1","Board2","Cancel","Close"]:
+	for id: String in ["Cancel","Close"]:
 		expect(fits(shift.receipt.get_node("Modal/CenterContainer/Content/"+id)), "Длинный чек вытеснил действие " + id)
 	expect(shift.receipt._text.text.contains("Картофель фри") and shift.receipt._text.text.contains("Поджарка"), "Длинный чек потерял строки")
 	expect(not shift.menu_panel.get_node("MenuButton").visible and shift.interaction._ui_blocked, "Посторонняя панель перекрывает чек/пропускает ввод")
@@ -27,7 +27,6 @@ func run() -> void:
 	expect(shift.receipt._text.text.is_empty() and shift.receipt.get_node("ReceiptButton").tooltip_text.is_empty(), "Состав остаётся после закрытия")
 	expect(shift.receipt.get_node("ReceiptButton/Patience").size.y <= 8.0,"Полоса терпения перекрывает кнопку блюда")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
-	shift.orders.bind_board(&"1",&"board_1")
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		shift.fulfillment.fold_edge(&"1",edge)

@@ -13,7 +13,7 @@ var _hud: PanelContainer
 var _progress: ProgressBar
 var _readout: Label
 var _fold_buttons: Dictionary[StringName, Button] = {}
-var _message: String = "Начните смену и привяжите заказ через чек."
+var _message: String = "Начните смену и положите лаваш на доску с номером заказа."
 
 
 func configure(shift: ShiftController, preparation: PreparationService) -> void:
