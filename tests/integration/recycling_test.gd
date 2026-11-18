@@ -22,7 +22,7 @@ func _test_charges_and_reserve() -> void:
 		_expect(f.model.spill(StringName("paid:%d" % index), ingredient, Vector3.ZERO, 0.003) > 0.0, "Маленькое оплаченное пятно не создано")
 		f.model.dirt.collect(Vector3.ZERO, 100.0)
 		var expenses: float = f.economy.expenses
-		_expect(recycling.recycle() and not f.model.dirt.blocked, "Переработка не освободила лопатку")
+		_expect(recycling.recycle() and not f.model.dirt.has_residue, "Переработка не освободила лопатку")
 		_expect(recycling.charges == 2 - index and f.inventory.recovered_amount == (index + 1) * 100.0, "Не одна порция за заряд")
 		_expect(not recycling.recycle() and f.economy.expenses == expenses, "Повтор переработки/возврат расходов")
 	f.model.spill(&"fourth", &"chicken", Vector3.ZERO, 0.003)
@@ -83,7 +83,7 @@ func _test_recycling_mouse() -> void:
 	_shift.session.advance(0.3)
 	_send_button(point, false)
 	var dirt: SurfaceDirt = _shift.preparation.model.dirt
-	_expect(dirt.blocked, "Нет оплаченного пятна")
+	_expect(dirt.has_residue, "Нет оплаченного пятна")
 	await _click(_shift.get_node("Overlay/PreparationStatus/Tools/Spatula"))
 	_send_button(point, true)
 	_shift.session.advance(1.0)
@@ -91,7 +91,7 @@ func _test_recycling_mouse() -> void:
 	_expect(dirt.held_amount > 0.0, "Мышь не собрала кучку")
 	await _click(_shift.get_node("Overlay/Navigation/Buttons/cleaning"))
 	await _click_area(&"mystery_filling")
-	_expect(not dirt.blocked and _shift.inventory.recovered_amount == 100.0 and _shift.preparation.model.recycling.charges == 2, "Контейнер не переработал собранное")
+	_expect(not dirt.has_residue and _shift.inventory.recovered_amount == 100.0 and _shift.preparation.model.recycling.charges == 2, "Контейнер не переработал собранное")
 	await _click_area(&"mystery_filling")
 	_expect(_shift.inventory.recovered_amount == 100.0, "Повторный клик добавил резерв")
 	await _click(_shift.get_node("Overlay/Navigation/Buttons/preparation"))

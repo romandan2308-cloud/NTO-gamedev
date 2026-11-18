@@ -51,9 +51,6 @@ func _attach_draft(board_id: StringName, dish: DishModel) -> void:
 
 
 func place_lavash(board_id: StringName, ingredient_id: StringName) -> bool:
-	if dirt.blocked:
-		_reject("Сначала уберите стол")
-		return false
 	var order: Dictionary = _active_order(board_id)
 	if order.is_empty():
 		return false
@@ -88,9 +85,6 @@ func source(ingredient_id: StringName) -> Dictionary:
 
 
 func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient_id: StringName, position: Vector2, seconds: float) -> float:
-	if dirt.blocked:
-		_reject("Сначала уберите стол")
-		return 0.0
 	if not can_apply(ingredient_id):
 		_reject("Этот продукт пока не наносится")
 		return 0.0
@@ -140,9 +134,6 @@ func remove_filling(board_id: StringName, source: Vector2, amount: float) -> flo
 
 
 func _edit_filling(board_id: StringName, source: Vector2, target: Vector2, amount: float, remove: bool) -> float:
-	if dirt.blocked:
-		_reject("Сначала уберите стол")
-		return 0.0
 	last_error = ""
 	if not source.is_finite() or not target.is_finite() or not Rect2(Vector2.ZERO, Vector2.ONE).has_point(source) or not Rect2(Vector2.ZERO, Vector2.ONE).has_point(target) or not is_finite(amount) or amount <= 0.0:
 		_reject("Лопатка работает внутри лаваша с положительным количеством")
@@ -165,11 +156,8 @@ func _reject(message: String) -> bool:
 	return false
 
 
-func spill(operation_id: StringName, ingredient: StringName, position: Vector3, seconds: float) -> float:
+func spill(operation_id: StringName, ingredient: StringName, position: Vector3, seconds: float, surface_id: SurfaceDirt.Surface = SurfaceDirt.Surface.COUNTER) -> float:
 	if _closed: return 0.0
-	if dirt.blocked:
-		_reject("Сначала уберите стол")
-		return 0.0
 	if not can_apply(ingredient) or not position.is_finite() or not is_finite(seconds) or seconds <= 0.0:
 		return 0.0
 	var used: EconomyService.Result = _inventory.consume(operation_id, ingredient, _sources[ingredient].rate * seconds)
@@ -177,8 +165,8 @@ func spill(operation_id: StringName, ingredient: StringName, position: Vector3, 
 		last_error = used.error
 		return 0.0
 	spill_cost += used.entry.expense
-	dirt.deposit(ingredient, used.entry.amount, position)
-	last_error = "Сначала уберите стол"
+	dirt.deposit(ingredient, used.entry.amount, position, surface_id)
+	last_error = ""
 	return used.entry.amount
 
 func close() -> void:

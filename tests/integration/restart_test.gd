@@ -15,7 +15,7 @@ func run() -> void:
 		shift.set_process(false)
 		expect(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0 and not paused, "Смена запущена без подтверждения")
 		expect(shift.fulfillment.all_dishes().is_empty() and shift.orders.snapshots().is_empty() and shift.economy.entries().is_empty(), "Блюда, номера или деньги пережили повтор")
-		expect(not shift.preparation.model.dirt.blocked and shift.preparation.model.recycling.charges == 3 and shift.phone.model.events().is_empty(), "Загрязнение, заряды или звонок пережили повтор")
+		expect(not shift.preparation.model.dirt.has_residue and shift.preparation.model.recycling.charges == 3 and shift.phone.model.events().is_empty(), "Загрязнение, заряды или звонок пережили повтор")
 		expect(shift.inventory.stock(&"chicken").remaining == 700.0, "Запас не восстановлен")
 		await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 		expect(shift.queue.active().size() == 1 and shift.orders.snapshot(&"1").state == "active", "Первый гость/номер дублируется")
