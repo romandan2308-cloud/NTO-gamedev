@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bvefiudhwu73n" path="res://game/shift/shift.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cb2oj1lm8b47t" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
+[ext_resource type="Texture2D" uid="uid://cu60fu8aaeo4p" path="res://images.jpg" id="4_if7qv"]
 [ext_resource type="Script" uid="uid://c51287unttlji" path="res://game/interaction/interaction_controller.gd" id="4_input"]
 
 [sub_resource type="Environment" id="Environment_kitchen"]
@@ -275,6 +276,11 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "В меню"
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=330896280]
+transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6497724, -11.046394)
+pixel_size = 0.02
+texture = ExtResource("4_if7qv")
 
 [connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]
