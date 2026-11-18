@@ -7,7 +7,6 @@ const ROWS: int = 7
 const LAVASH_SIZE: Vector2 = Vector2(1.24, 0.74)
 
 var dirt := SurfaceDirt.new()
-var recycling: RecyclingService
 var last_error: String = ""
 var _orders: OrderService
 var _inventory: InventoryService
@@ -22,7 +21,6 @@ var _base_amount: float
 func _init(orders: OrderService, inventory: InventoryService, catalog: GameDataCatalog) -> void:
 	_orders = orders
 	_inventory = inventory
-	recycling = RecyclingService.new(dirt, inventory, catalog)
 	_base_amount = catalog.find_ingredient(MEAT_ID).base_amount.value
 	for ingredient: IngredientDefinition in catalog.ingredients:
 		var seconds: float = catalog.balance.sauce_application_seconds.value if ingredient.category == "sauce" else catalog.balance.ingredient_application_seconds.value

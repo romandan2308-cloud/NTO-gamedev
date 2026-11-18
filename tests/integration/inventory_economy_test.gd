@@ -30,7 +30,6 @@ func _run() -> void:
 	_catalog = loaded.catalog
 	_test_finite_stocks()
 	_test_unlimited_and_income()
-	_test_recovered_priority()
 	_test_invalid_and_conflicting_commands()
 	_test_precision_and_snapshots()
 	_test_setup_validation()
@@ -82,34 +81,10 @@ func _test_unlimited_and_income() -> void:
 	_expect(f.economy.expenses == 823.0 and f.inventory.stock(&"plain_lavash")["unlimited"], "Платный бесконечный источник исчерпан или не оплачен")
 
 
-func _test_recovered_priority() -> void:
-	var f := Fixture.new(_catalog)
-	f.inventory.consume(&"spill", &"chicken", 20.0)
-	_expect(f.inventory.restore_recovered(&"pile:1", 100.0).status == EconomyService.Status.APPLIED, "Резерв не восстановлен")
-	_expect(f.inventory.recovered_amount == 100.0 and f.economy.expenses == 7.0, "Восстановление вернуло или повторно списало стоимость")
-	var free: EconomyService.Result = f.inventory.consume(&"free", &"mystery_filling", 40.0)
-	_expect(free.entry["recovered_amount"] == 40.0 and free.entry["paid_amount"] == 0.0 and free.entry["expense"] == 0.0, "Резерв не использован первым")
-	var mixed: EconomyService.Result = f.inventory.consume(&"mixed", &"mystery_filling", 100.0)
-	_expect(mixed.entry["recovered_amount"] == 60.0 and mixed.entry["paid_amount"] == 40.0 and mixed.entry["expense"] == 6.0, "Смешанный расход неверно разделён")
-	_expect(f.inventory.recovered_amount == 0.0 and f.economy.expenses == 13.0, "Смешанный расход изменил исходный расход или ушёл ниже нуля")
-	f.inventory.restore_recovered(&"pile:1", 100.0)
-	_expect(f.inventory.recovered_amount == 0.0, "Повтор восстановления после расхода повторно пополнил резерв")
-	f.inventory.consume(&"mixed", &"mystery_filling", 100.0)
-	_expect(f.economy.expenses == 13.0, "Повтор смешанного расхода повторно списал деньги")
-	f.inventory.consume(&"paid-after", &"mystery_filling", 20.0)
-	_expect(f.economy.expenses == 16.0, "Платный источник недоступен после исчерпания резерва")
-	f.inventory.restore_recovered(&"pile:2", 50.0)
-	f.inventory.consume(&"other", &"beef", 10.0)
-	_expect(f.inventory.recovered_amount == 50.0, "Резерв использован вместо другого выбранного продукта")
-	var exact: EconomyService.Result = f.inventory.consume(&"exact", &"mystery_filling", 50.0)
-	_expect(exact.entry["paid_amount"] == 0.0 and f.inventory.recovered_amount == 0.0, "На границе резерва начислена лишняя стоимость")
-
-
 func _test_invalid_and_conflicting_commands() -> void:
 	var f := Fixture.new(_catalog)
 	for bad: float in [0.0, -1.0, NAN, INF, -INF]:
 		_expect(not f.inventory.consume(&"bad", &"chicken", bad).is_ok(), "Принят недопустимый расход")
-		_expect(not f.inventory.restore_recovered(&"bad", bad).is_ok(), "Принят недопустимый резерв")
 	for bad: float in [-1.0, NAN, INF, -INF]:
 		_expect(not f.economy.record_revenue(&"bad", bad).is_ok(), "Принята недопустимая выручка")
 	_expect(not f.inventory.consume(&"bad", &"unknown", 1.0).is_ok() and f.inventory.stock(&"unknown").is_empty(), "Неизвестный продукт изменил модель")
@@ -120,11 +95,9 @@ func _test_invalid_and_conflicting_commands() -> void:
 	_expect(f.economy.entries().size() == 1, "Отклонённая операция навсегда заняла ID")
 	_expect(not f.inventory.consume(&"bad", &"chicken", 20.0).is_ok(), "Конфликтный ID повторно списал продукт")
 	_expect(not f.inventory.consume(&"bad", &"beef", 10.0).is_ok(), "ID переназначен другому продукту")
-	_expect(not f.inventory.restore_recovered(&"bad", 10.0).is_ok() and not f.economy.record_revenue(&"bad", 10.0).is_ok(), "ID переназначен другому типу операции")
-	_expect(f.economy.expenses == 3.5 and f.economy.revenue == 0.0 and f.inventory.stock(&"chicken")["remaining"] == 690.0 and f.inventory.recovered_amount == 0.0, "Конфликт изменил деньги или остатки")
+	_expect(not f.economy.record_revenue(&"bad", 10.0).is_ok(), "ID переназначен другому типу операции")
+	_expect(f.economy.expenses == 3.5 and f.economy.revenue == 0.0 and f.inventory.stock(&"chicken")["remaining"] == 690.0, "Конфликт изменил деньги или остатки")
 	_expect(not f.inventory.consume(&"huge", &"plain_lavash", 1e308).is_ok() and f.economy.entries().size() == 1, "Переполнение стоимости принято частично")
-	f.inventory.restore_recovered(&"huge-reserve", 1e308)
-	_expect(not f.inventory.restore_recovered(&"overflow", 1e308).is_ok() and f.inventory.recovered_amount == 1e308, "Переполнение резерва изменило состояние")
 	var money := EconomyService.new()
 	money.record_revenue(&"huge", 1e308)
 	_expect(not money.record_revenue(&"overflow", 1e308).is_ok() and money.revenue == 1e308 and money.entries().size() == 1, "Переполнение итоговой выручки принято")
@@ -184,7 +157,6 @@ func _test_lifecycle() -> void:
 	shift.interaction.select_station(area)
 	_expect(shift.economy.entries().is_empty(), "Выбор станции списал продукт до нанесения")
 	shift.inventory.consume(&"session:use", &"chicken", 100.0)
-	shift.inventory.restore_recovered(&"session:reserve", 100.0)
 	shift.session.start_shift()
 	shift.session.pause()
 	_expect(shift.inventory.stock(&"chicken")["remaining"] == 600.0 and shift.economy.expenses == 35.0, "Пауза сбросила остатки или расходы")
@@ -198,7 +170,7 @@ func _test_lifecycle() -> void:
 	await process_frame
 	await process_frame
 	var fresh := current_scene as ShiftController
-	_expect(fresh.economy.entries().is_empty() and fresh.inventory.recovered_amount == 0.0 and fresh.inventory.stock(&"chicken")["remaining"] == 700.0, "Новая смена сохранила расходы, резерв или остатки")
+	_expect(fresh.economy.entries().is_empty() and fresh.inventory.stock(&"chicken")["remaining"] == 700.0, "Новая смена сохранила расходы или остатки")
 	_expect(fresh.inventory.consume(&"session:use", &"chicken", 100.0).status == EconomyService.Status.APPLIED, "Новая смена наследует старые ID операций")
 
 

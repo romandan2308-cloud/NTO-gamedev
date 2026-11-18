@@ -150,7 +150,7 @@ func _test_whole_dish_trash() -> void:
 	_press_board(1, Vector2.ONE * 0.5, true)
 	_press_board(1, Vector2.ONE * 0.5, false)
 	_expect(_shift.fulfillment.held_order == &"1", "Лист не поднят для мусора")
-	_shift._camera_rig.select_view(&"cleaning")
+	_shift._camera_rig.select_view(&"overview")
 	await process_frame
 	await process_frame
 	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
@@ -159,7 +159,7 @@ func _test_whole_dish_trash() -> void:
 	_send_button(point, true)
 	_send_button(point, false)
 	_expect(_shift.fulfillment.dish(&"1").is_empty() and _shift.fulfillment.held_order.is_empty(), "Перенос в мусор не удалил блюдо")
-	_expect(_shift.economy.expenses == 8.0 and _shift.inventory.recovered_amount == 0.0 and _shift.preparation.model.recycling.charges == 3, "Целое блюдо вернуло продукты/попало в переработку")
+	_expect(_shift.economy.expenses == 8.0 and _shift.fulfillment.discarded_cost == 8.0, "Мусор не учёл стоимость выброшенного блюда")
 
 
 func _press_board(board: int, uv: Vector2, pressed: bool) -> void:

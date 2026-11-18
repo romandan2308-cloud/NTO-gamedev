@@ -39,10 +39,7 @@ func capture(orders: OrderService, economy: EconomyService, flow: OrderFulfillme
 		"journal": economy.entries(), "dishes": flow.all_dishes(),
 		"breakdown": {"served": served_cost, "waste": waste, "spoiled": spoiled,
 			"discarded": flow.discarded_cost, "unfinished": uncompleted_cost,
-			"other": maxf(0.0, economy.expenses - served_cost - waste - spoiled - flow.discarded_cost - uncompleted_cost)},
-		"recycled": RecyclingService.MAX_CHARGES - preparation.recycling.charges,
-		"recovered_portions": RecyclingService.MAX_CHARGES - preparation.recycling.charges,
-		"recovered_amount": (RecyclingService.MAX_CHARGES - preparation.recycling.charges) * preparation.recycling.portion}
+			"other": maxf(0.0, economy.expenses - served_cost - waste - spoiled - flow.discarded_cost - uncompleted_cost)}}
 	flow.close()
 	preparation.close()
 	economy.close()

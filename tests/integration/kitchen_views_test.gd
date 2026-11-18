@@ -47,7 +47,7 @@ func _run() -> void:
 	if loaded.is_valid():
 		for ingredient: IngredientDefinition in loaded.catalog.ingredients:
 			_expect(areas.has(ingredient.id), "У продукта нет контейнера: %s" % ingredient.id)
-	_expect(rig.view_ids().size() == 7 and rig.current_view == &"overview", "Нет семи ракурсов или общего вида по умолчанию")
+	_expect(rig.view_ids().size() == 6 and rig.current_view == &"overview", "Нет шести ракурсов или общего вида по умолчанию")
 	var return_button: Button = shift.get_node("Overlay/Navigation/ReturnToOverview")
 	var outline: KitchenHoverOutline = shift.get_node("KitchenHoverOutline")
 	var board: KitchenFocusArea = areas[&"board_1"]
@@ -81,7 +81,8 @@ func _run() -> void:
 			_expect(shift.fulfillment_panel.is_open(), "Касса не открывает выбор номера")
 			_expect(not return_button.visible, "Стрелка видна поверх кассы")
 			await _click(shift.fulfillment_panel._modal.find_child("Close", true, false))
-		await _click(return_button)
+		if rig.current_view != &"overview":
+			await _click(return_button)
 		_expect(rig.current_view == &"overview" and not return_button.visible, "Стрелка не вернула общий вид")
 	await _click_station(rig, areas[&"grill_1"])
 	_check_cursor_look(rig)

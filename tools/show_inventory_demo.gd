@@ -19,8 +19,7 @@ func _initialize() -> void:
 	var results: Array[EconomyService.Result] = [
 		inventory.consume(&"demo:chicken", &"chicken", 125.0),
 		inventory.consume(&"demo:chicken", &"chicken", 125.0),
-		inventory.restore_recovered(&"demo:reserve", loaded.catalog.balance.recovered_meat_amount.value),
-		inventory.consume(&"demo:mixed", &"mystery_filling", 150.0),
+		inventory.consume(&"demo:mystery", &"mystery_filling", 150.0),
 		inventory.consume(&"demo:sheet", &"plain_lavash", 1.0),
 		economy.record_revenue(&"demo:sale", 192.0),
 		economy.record_revenue(&"demo:sale", 192.0),
@@ -34,12 +33,12 @@ func _initialize() -> void:
 	print("\nЖурнал фактически применённых операций:")
 	for entry: Dictionary in economy.entries():
 		if entry["kind"] == "consume":
-			print("%s: %s, выдано %.4f, резерв %.4f, платно %.4f, расход %.8f" % [entry["operation_id"], entry["ingredient_id"], entry["amount"], entry["recovered_amount"], entry["paid_amount"], entry["expense"]])
+			print("%s: %s, выдано %.4f, расход %.8f" % [entry["operation_id"], entry["ingredient_id"], entry["amount"], entry["expense"]])
 		else:
 			print("%s: %s %.4f, расход %.8f, выручка %.8f" % [entry["operation_id"], entry["kind"], entry["amount"], entry["expense"], entry["revenue"]])
 	_print_stocks("Конечные остатки", inventory)
 	print("\nРасходы: %.8f; выручка: %.8f; прибыль: %.8f" % [economy.expenses, economy.revenue, economy.profit])
-	if economy.entries().size() != 5 or absf(economy.expenses - 59.25) > 1e-8 or economy.revenue != 192.0:
+	if economy.entries().size() != 4 or absf(economy.expenses - 74.25) > 1e-8 or economy.revenue != 192.0:
 		push_error("Контрольный пример не совпал; проверьте изменения provisional-баланса")
 		quit(1)
 		return
@@ -51,4 +50,4 @@ func _print_stocks(title: String, inventory: InventoryService) -> void:
 	print("\n%s:" % title)
 	for stock: Dictionary in inventory.stocks():
 		var amount: String = "бесконечный платный источник" if stock["unlimited"] else "%.4f %s" % [stock["remaining"], stock["unit"]]
-		print("%s: %s; резерв %.4f" % [stock["display_name"], amount, stock["recovered"]])
+		print("%s: %s" % [stock["display_name"], amount])

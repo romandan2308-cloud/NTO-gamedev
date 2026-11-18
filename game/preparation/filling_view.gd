@@ -53,6 +53,7 @@ var _pieces: Dictionary[StringName, Dictionary] = {}
 var _airborne: Array[Piece] = []
 var _rng := RandomNumberGenerator.new()
 var settled_top: float = SHEET_TOP
+var _mystery_light: OmniLight3D
 
 
 func _ready() -> void:
@@ -100,7 +101,25 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 	for ingredient: StringName in _layers:
 		_layers[ingredient].visible_instance_count = counts.get(ingredient, 0)
 	_pieces = next_pieces
+	_sync_mystery_light()
 	set_physics_process(not _airborne.is_empty())
+
+
+func _sync_mystery_light() -> void:
+	var pieces: Dictionary = _pieces.get(IngredientPalette.MYSTERY, {})
+	if pieces.is_empty():
+		if _mystery_light != null:
+			_mystery_light.hide()
+		return
+	if _mystery_light == null:
+		_mystery_light = PALETTE.mystery_light()
+		_mystery_light.name = "MysteryGlow"
+		add_child(_mystery_light)
+	var center := Vector3.ZERO
+	for piece: Piece in pieces.values():
+		center += piece.center
+	_mystery_light.position = center / pieces.size() + Vector3.UP * 0.13
+	_mystery_light.show()
 
 
 func _arrange_solids(cell: int, solids: Array[StringName], counts: Dictionary[StringName, int],
@@ -195,7 +214,7 @@ func _piece_size(ingredient: StringName) -> Vector3:
 
 func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = PALETTE.colors.get(ingredient, Color.MAGENTA)
+	PALETTE.tint(material, ingredient)
 	material.roughness = 0.38 if sauce else 0.85
 	var mesh: PrimitiveMesh
 	if sauce or ingredient in [&"cucumber", &"pickled_cucumber"]:

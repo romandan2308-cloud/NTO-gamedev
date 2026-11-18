@@ -31,7 +31,10 @@ func configure(kitchen: Node3D) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	var chunk := PrismMesh.new()
 	chunk.size = Vector3(0.10,0.055,0.045)
-	chunk.material = ArtShapes.material(Color(0.71,0.43,0.21))
+	var chicken := ArtShapes.material(Color.WHITE)
+	var palette: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
+	palette.tint(chicken, &"chicken")
+	chunk.material = chicken
 	multimesh.mesh = chunk
 	multimesh.instance_count = 42
 	var rng := RandomNumberGenerator.new()

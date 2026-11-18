@@ -22,7 +22,7 @@ func _run() -> void:
 	for size: PortionSizeDefinition in catalog.sizes:
 		print("%s (%s): %s" % [size.id, size.display_name, _format(size.multiplier)])
 	print("\nОбщие параметры:")
-	for field: String in ["base_work_price", "ingredient_application_seconds", "sauce_application_seconds", "recovered_meat_amount"]:
+	for field: String in ["base_work_price", "ingredient_application_seconds", "sauce_application_seconds"]:
 		print("%s: %s" % [field, _format(catalog.balance.get(field) as DesignValue)])
 	print("\nVALID: каталог загружен, ошибок данных нет")
 	quit(0)

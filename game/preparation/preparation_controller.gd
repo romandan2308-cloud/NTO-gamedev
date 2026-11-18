@@ -9,7 +9,6 @@ var _painting_board: StringName = &""
 var _step: int = 0
 var _spatula_source := Vector2(-1, -1)
 var _remove_mode: bool = false
-var _cleaning_gesture: bool = false
 var _hud: PanelContainer
 var _progress: ProgressBar
 var _readout: Label
@@ -49,7 +48,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	spatula.custom_minimum_size.y = 40
 	spatula.pressed.connect(func() -> void:
 		_shift.interaction.select_tool(InteractionController.ToolMode.SPATULA)
-		_message = "Грязь: удерживайте ЛКМ над пятном, затем нажмите на мусор. Начинку в лаваше можно разровнять."
+		_message = "Зажмите ЛКМ над начинкой на лаваше и проведите лопаткой в нужную точку."
 		refresh())
 	tools.add_child(spatula)
 	var carry := Button.new()
@@ -91,8 +90,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 func refresh() -> void:
 	if _hud == null:
 		return
-	_hud.position = Vector2(460, 130) if _shift.get_node("World/Kitchen/CameraRig").current_view == &"cleaning" else Vector2(900, 130)
-	_hud.visible = _shift.get_node("World/Kitchen/CameraRig").current_view in [&"preparation", &"cleaning"] and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
+	_hud.visible = _shift.get_node("World/Kitchen/CameraRig").current_view == &"preparation" and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
 	_progress.visible = _shift.tutorial_mode and model.can_apply(_shift.interaction.selected_ingredient_id)
@@ -143,14 +141,6 @@ func refresh() -> void:
 	var selected: StringName = _shift.interaction.selected_ingredient_id
 	var stock: Dictionary = _shift.inventory.stock(selected if model.can_apply(selected) else PreparationService.MEAT_ID)
 	lines.append("Запас: %s · расходы: %.2f" % ["∞" if stock.unlimited else "%.1f ед." % stock.remaining, _shift.economy.expenses])
-	lines.append("Переработки: %d / 3 · резерв: %.1f ед." % [model.recycling.charges, _shift.inventory.recovered_amount])
-	if model.dirt.has_residue:
-		lines.append("Остатки можно собрать лопаткой.")
-		if model.dirt.held_amount > 0.0:
-			lines.append("На лопатке: %.1f ед. → нажмите на мусор." % model.dirt.held_amount)
-		if not model.dirt.last_error.is_empty():
-			lines.append(model.dirt.last_error)
-	lines.append(hint)
 	_readout.text = "\n".join(lines)
 
 
@@ -158,21 +148,9 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	_stop_painting()
 	if not _shift.fulfillment.held_order.is_empty():
 		return
-	if _can_work() and target.station_id == InventoryService.RECOVERED_INGREDIENT and model.dirt.held_amount > 0.0:
-		_message = "Кучка переработана в резерв."
-		if not model.recycling.recycle():
-			_message = model.recycling.last_error
-		model.dirt.last_error = model.recycling.last_error
-		refresh()
-		return
-	if _can_work() and _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA and target.station_id == &"trash":
-		_message = "Остатки выброшены."
-		if not model.dirt.dump_to_trash():
-			_message = "Лопатка пуста."
-		refresh()
-		return
-	var on_counter: bool = target.station_id == &"work_surface"
 	if target.station_id == &"work_surface":
+		if _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
+			return
 		target = _boards[&"board_1" if _position.x < 0.0 else &"board_2"]
 	if not _boards.has(target.station_id):
 		return
@@ -185,10 +163,10 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 		else:
 			_message = model.last_error
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
-		_painting_board = target.station_id
 		_spatula_source = _surface_uv(target)
-		_cleaning_gesture = on_counter or model.draft(target.station_id).is_empty() or not Rect2(Vector2.ZERO, Vector2.ONE).has_point(_spatula_source)
-		_message = "Удерживайте лопатку; отпускание останавливает действие."
+		if not model.draft(target.station_id).is_empty() and Rect2(Vector2.ZERO, Vector2.ONE).has_point(_spatula_source):
+			_painting_board = target.station_id
+			_message = "Удерживайте лопатку над начинкой на лаваше."
 	elif model.can_apply(_shift.interaction.selected_ingredient_id):
 		_painting_board = target.station_id
 		_message = "Удерживайте ЛКМ над лавашем."
@@ -201,14 +179,9 @@ func _advance(delta: float, _elapsed: float) -> void:
 	if _can_work() and not _painting_board.is_empty():
 		var hit: Dictionary = _shift.interaction.gesture_hit()
 		var area := hit.get("collider") as KitchenFocusArea
-		var cleaning: bool = _cleaning_gesture
-		if area != null and (area.station_id == _painting_board or area.station_id == &"work_surface" or (cleaning and _boards.has(area.station_id))):
+		if area != null and area.station_id in [_painting_board, &"work_surface"]:
 			var uv: Vector2 = _surface_uv(_boards[_painting_board])
-			if cleaning:
-				var placement: Dictionary = _shift.surface.aim_at(area.station_id)
-				if not placement.is_empty():
-					model.dirt.collect(placement.position, DishModel.GEOMETRY.spatula_units_per_second * delta, placement.surface_id)
-			elif area.station_id == _painting_board and Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv) and not model.draft(_painting_board).is_empty():
+			if area.station_id == _painting_board and Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv) and not model.draft(_painting_board).is_empty():
 				_step += 1
 				var amount: float = 0.0
 				if _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
@@ -295,7 +268,6 @@ func sync_views(pouring_board: StringName = &"", pour_from: Vector2 = Vector2.IN
 
 func _stop_painting() -> void:
 	_painting_board = &""
-	_cleaning_gesture = false
 	if _message == "Отпустите ЛКМ, чтобы остановиться.":
 		_message = "Нанесение остановлено."
 		refresh()

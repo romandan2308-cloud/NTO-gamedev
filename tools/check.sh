@@ -40,7 +40,7 @@ grep -Eq '^PASS: персонажи и визуальные состояния' 
 run_godot_check --headless --path . --script tests/integration/tutorial_full_test.gd
 grep -Eq '^PASS: полное обучение и чистая смена' "$check_log"
 run_godot_check --headless --path . --script tests/integration/tutorial_part1_test.gd
-grep -Eq '^PASS: обучение кухня и уборка' "$check_log"
+grep -Eq '^PASS: обучение кухня и таинственная начинка' "$check_log"
 run_godot_check --headless --path . --script tests/integration/restart_test.gd
 grep -Eq '^PASS: повтор смены и настройки' "$check_log"
 run_godot_check --headless --path . --script tests/integration/report_test.gd
@@ -59,10 +59,8 @@ run_godot_check --headless --path . --script tests/integration/menu_generation_t
 grep -Eq '^PASS: меню и генератор \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/dirt_test.gd -- --fixture-orders
 grep -Eq '^PASS: остатки не блокируют сборку' "$check_log"
-run_godot_check --headless --path . --script tests/integration/cleaning_test.gd -- --fixture-orders
-grep -Eq '^PASS: уборка лопаткой и мусор' "$check_log"
-run_godot_check --headless --path . --script tests/integration/recycling_test.gd -- --fixture-orders
-grep -Eq '^PASS: три переработки и резерв' "$check_log"
+run_godot_check --headless --path . --script tests/integration/spill_visual_test.gd -- --fixture-orders
+grep -Eq '^PASS: цвет, форма и физика остатков' "$check_log"
 run_godot_check --headless --path . --script tests/integration/parallel_cooking_test.gd -- --fixture-orders
 grep -Eq '^PASS: ассортимент и параллельная готовка' "$check_log"
 run_godot_check --headless --path . --script tests/integration/grill_test.gd -- --fixture-orders
