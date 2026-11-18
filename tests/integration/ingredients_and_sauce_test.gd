@@ -74,11 +74,8 @@ func _test_sauce_and_full_order() -> void:
 
 func _test_sauce_ui() -> void:
 	await _open_working_scene()
-	await _click_area(&"basic_sauce")
 	var point: Vector2 = _board_point(Vector2(0.5, 0.5))
-	_send_button(point, true)
-	_shift.session.advance(2.0)
-	_send_button(point, false)
+	await _test_sauce_animation()
 	_near(_shift.preparation.model.draft(&"board_1").actual[&"basic_sauce"], 20.0, "UI не наносит соус по времени")
 	var coverage: float = _shift.preparation.model._dish(&"board_1").sauce_coverage(&"basic_sauce")
 	await _capture_sauce("stationary")
@@ -102,15 +99,76 @@ func _test_sauce_ui() -> void:
 		_shift.session.advance(0.6)
 		_send_button(position, false)
 		_expect(_shift.preparation.model.draft(&"board_1").actual.has(id), "Слой не создан через UI: %s" % id)
+		if _catalog.find_ingredient(id).category == "sauce":
+			var filling: FillingView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView/Filling")
+			_expect(not filling._sauce_drops.get(id, {}).is_empty(), "Вариант соуса появился без капли: %s" % id)
 	await _capture_sauce("ingredients")
 	var text: String = (_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text
 	_expect(text.contains("Чесночный") and not text.contains("Неверный состав") and not text.contains("не заказан"), "Прогресс раскрывает правильность состава")
 
 
-func _capture_sauce(id: String) -> void:
-	if "--capture" not in OS.get_cmdline_user_args():
+func _test_sauce_animation() -> void:
+	_shift._camera_rig.set_process(false)
+	var model: PreparationService = _shift.preparation.model
+	model.apply_meat(&"test:support", &"board_1", Vector2(0.5, 0.5), 0.3)
+	_shift.preparation.sync_views()
+	await _click_area(&"basic_sauce")
+	var filling: FillingView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView/Filling")
+	var solid_top: float = filling.settled_top
+	var point: Vector2 = _board_point(Vector2(0.5, 0.5))
+	var cost: float = _shift.economy.expenses
+	_send_button(point, true)
+	_shift.session.advance(1.0)
+	_send_button(point, false)
+	var drops: Dictionary = filling._sauce_drops.get(&"basic_sauce", {})
+	_expect(drops.size() == 1, "Нанесение на лаваш не запустило каплю")
+	if drops.is_empty():
 		return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t13"))
+	var drop: FillingView.SauceDrop = drops.values()[0]
+	var initial_width: float = drop.mark.scale.x
+	_expect(drop.replaces_patch and drop.mark.position.y > solid_top + 0.15,
+		"Капля сразу появилась на начинке")
+	_near(drop.resting.origin.y - FillingView.SAUCE_HEIGHT * 0.5, solid_top, "Соус осел внутри начинки")
+	_expect(drop.mark._rebound == 0.0 and drop.mark._spread > 0.0, "Соус не использует анимацию жидкости")
+	for frame: int in range(5):
+		await physics_frame
+	await _capture_sauce("falling")
+	var paused_at: float = drop.mark._elapsed
+	_shift.session.pause()
+	for frame: int in range(4):
+		await physics_frame
+	_expect(drop.mark._elapsed == paused_at, "Капля продолжила движение на паузе")
+	_shift.session.resume()
+	for frame: int in range(13):
+		await physics_frame
+	_near(drop.mark.position.y, drop.resting.origin.y, "Соус не приземлился на начинку")
+	_expect(drop.mark.scale.x > initial_width, "Капля не растеклась")
+	await _capture_sauce("spreading")
+	for frame: int in range(35):
+		await physics_frame
+	_expect(drops.is_empty(), "Капля осталась после окончания анимации")
+	await _capture_sauce("landed")
+
+	_send_button(point, true)
+	_shift.session.advance(0.5)
+	var repeat: FillingView.SauceDrop = drops.get(31)
+	_expect(repeat != null and not repeat.replaces_patch, "Повторная капля не появилась поверх нанесённого слоя")
+	_shift.session.advance(0.5)
+	_send_button(point, false)
+	_expect(drops.size() == 1 and drops.get(31) == repeat, "Долгое удержание перезапускает текущую каплю")
+	_near(_shift.economy.expenses - cost, 3.0, "Анимация изменила стоимость соуса")
+	_expect(_shift.fulfillment.fold_edge(&"1", &"left"), "Не начался сгиб для проверки капли")
+	_shift.preparation.sync_views()
+	_expect(drops.is_empty() and filling._layers[&"basic_sauce"].visible_instance_count == 1,
+		"Сгиб оставил каплю в воздухе или удалил соус")
+
+
+func _capture_sauce(id: String) -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if "--capture-sauce-animation" not in args and "--capture" not in args:
+		return
+	var folder: String = "user://sauce-animation" if "--capture-sauce-animation" in args else "res://docs/test_reports/t13"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	await process_frame
 	await RenderingServer.frame_post_draw
-	_expect(root.get_texture().get_image().save_png("res://docs/test_reports/t13/%s.png" % id) == OK, "Снимок T13 не записан")
+	_expect(root.get_texture().get_image().save_png(folder.path_join(id + ".png")) == OK, "Снимок T13 не записан")

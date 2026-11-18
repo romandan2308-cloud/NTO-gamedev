@@ -47,10 +47,18 @@ class Piece:
 			center + Vector3(offset.x, height, offset.y))
 
 
+class SauceDrop:
+	var mark: SpillMark
+	var index: int
+	var resting: Transform3D
+	var replaces_patch: bool
+
+
 var _layers: Dictionary[StringName, MultiMesh] = {}
 var _snapshot: Dictionary = {}
 var _pieces: Dictionary[StringName, Dictionary] = {}
 var _airborne: Array[Piece] = []
+var _sauce_drops: Dictionary[StringName, Dictionary] = {}
 var _rng := RandomNumberGenerator.new()
 var settled_top: float = SHEET_TOP
 var _mystery_light: OmniLight3D
@@ -65,8 +73,13 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 	var on_board: bool = state.get("location_id") in [&"board_1", &"board_2"]
 	if not exposed or not on_board:
 		_settle_all()
+	if not exposed or not on_board or state.fold_remaining > 0.0 or state.fold_step > 0:
+		for sauce: StringName in _sauce_drops:
+			for cell: int in _sauce_drops[sauce].keys():
+				_settle_sauce(sauce, cell)
 	if not exposed or _snapshot == state.layers:
 		return
+	var previous: Dictionary = _snapshot
 	_snapshot = state.layers
 	var pouring: bool = on_board and pour_from.is_finite()
 	var pour_position: Vector2 = (pour_from - Vector2(0.5, 0.5)) * PreparationService.LAVASH_SIZE
@@ -78,6 +91,8 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 		var sauce: bool = state.categories[ingredient] == &"sauce"
 		if not _layers.has(ingredient):
 			_layers[ingredient] = _make_layer(ingredient, sauce)
+			if sauce:
+				_sauce_drops[ingredient] = {}
 		if sauce:
 			sauces.append(ingredient)
 		else:
@@ -91,10 +106,9 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 		for sauce: StringName in sauces:
 			if _snapshot[sauce][cell] < DishModel.GEOMETRY.sauce_visible_minimum:
 				continue
-			var center: Vector2 = _cell_center(cell)
-			var size := Vector3(CELL_SIZE.x * 0.83, SAUCE_HEIGHT, CELL_SIZE.y * 0.83)
-			_layers[sauce].set_instance_transform(counts[sauce], Transform3D(Basis.from_scale(size),
-				Vector3(center.x, top + SAUCE_HEIGHT / 2.0, center.y)))
+			var before: float = previous[sauce][cell] if previous.has(sauce) else 0.0
+			var applied: bool = pouring and _snapshot[sauce][cell] > before
+			_arrange_sauce(sauce, cell, counts[sauce], top, before, pour_position if applied else Vector2.INF)
 			counts[sauce] += 1
 			top += SAUCE_HEIGHT
 		settled_top = maxf(settled_top, top)
@@ -103,6 +117,44 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 	_pieces = next_pieces
 	_sync_mystery_light()
 	set_physics_process(not _airborne.is_empty())
+
+
+func _arrange_sauce(sauce: StringName, cell: int, index: int, top: float, before: float, pour_position: Vector2) -> void:
+	var batch: MultiMesh = _layers[sauce]
+	var center: Vector2 = _cell_center(cell)
+	var size := Vector3(CELL_SIZE.x * 0.83, SAUCE_HEIGHT, CELL_SIZE.y * 0.83)
+	var landing := Vector3(center.x, top + SAUCE_HEIGHT / 2.0, center.y)
+	var drop: SauceDrop = _sauce_drops[sauce].get(cell)
+	if drop == null and pour_position.is_finite():
+		drop = SauceDrop.new()
+		drop.replaces_patch = before < DishModel.GEOMETRY.sauce_visible_minimum
+		var mark := SpillMark.new()
+		mark.mesh = batch.mesh
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mark.settled.connect(_settle_sauce.bind(sauce, cell), CONNECT_ONE_SHOT)
+		add_child(mark)
+		var offset: Vector2 = pour_position - center
+		mark.launch_liquid(landing, Vector3(offset.x, 0.0, offset.y), _rng, size)
+		drop.mark = mark
+		_sauce_drops[sauce][cell] = drop
+	var resting := Transform3D(Basis.from_scale(size), landing)
+	if drop != null:
+		drop.index = index
+		drop.resting = resting
+		# A fresh patch lands with the drop. Further drops spread over the existing sauce.
+		drop.mark.retarget(landing if drop.replaces_patch else landing + Vector3.UP * 0.0015)
+		if drop.replaces_patch:
+			resting.basis = Basis.from_scale(Vector3.ZERO)
+	batch.set_instance_transform(index, resting)
+
+
+func _settle_sauce(sauce: StringName, cell: int) -> void:
+	var drop: SauceDrop = _sauce_drops[sauce][cell]
+	_layers[sauce].set_instance_transform(drop.index, drop.resting)
+	drop.mark.hide()
+	drop.mark.set_physics_process(false)
+	drop.mark.queue_free()
+	_sauce_drops[sauce].erase(cell)
 
 
 func _sync_mystery_light() -> void:
@@ -215,7 +267,7 @@ func _piece_size(ingredient: StringName) -> Vector3:
 func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:
 	var material := StandardMaterial3D.new()
 	PALETTE.tint(material, ingredient)
-	material.roughness = 0.38 if sauce else 0.85
+	material.roughness = 0.22 if sauce else 0.85
 	var mesh: PrimitiveMesh
 	if sauce or ingredient in [&"cucumber", &"pickled_cucumber"]:
 		var slice := CylinderMesh.new()

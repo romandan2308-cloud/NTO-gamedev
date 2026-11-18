@@ -210,7 +210,7 @@ func _advance(delta: float, _elapsed: float) -> void:
 				elif model.can_apply(_shift.interaction.selected_ingredient_id):
 					amount = model.apply_ingredient(StringName("prep:apply:%d" % _step), _painting_board, _shift.interaction.selected_ingredient_id, uv, delta)
 				if amount > 0.0:
-					if _shift.interaction.tool_mode == InteractionController.ToolMode.SCOOP:
+					if _shift.interaction.tool_mode in [InteractionController.ToolMode.SCOOP, InteractionController.ToolMode.SAUCE]:
 						sync_views(_painting_board, uv)
 					else:
 						sync_views()
