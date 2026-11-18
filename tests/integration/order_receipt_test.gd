@@ -82,16 +82,21 @@ func _test_ui() -> void:
 	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
 	for id: StringName in [&"3", &"4"]:
 		shift.orders.create_order(id, catalog, &"large", [&"cheese_lavash", &"mystery_filling", &"garlic_sauce", &"carrot", &"fries", &"cucumber"])
-	_expect(receipt._papers[0].text.contains("Курица") and receipt._papers[0].text.contains("На доске 1")
-		and receipt._papers[3].text.contains("№4") and receipt._papers[3].text.contains("Таинственная начинка")
-		and receipt._papers[3].text.contains("Ждёт доску") and receipt._papers[3].is_visible_in_tree(),
-		"Четыре заказа не напечатаны на рейке")
+	_expect(receipt._papers.size() == 2 and receipt._papers[0].text.contains("Курица")
+		and receipt._papers[0].text.contains("На доске 1") and receipt._papers[1].text.contains("№2"),
+		"Рейка не показывает ровно два текущих заказа")
+	shift._camera_rig.select_view(&"preparation")
+	await process_frame
+	_expect(receipt._assembly_printouts[0].is_visible_in_tree() and receipt._assembly_printouts[1].is_visible_in_tree()
+		and receipt._assembly_printouts[0].text.contains("Курица") and receipt._assembly_printouts[0].text.contains("192 ₽")
+		and not receipt._papers[0].is_visible_in_tree(), "Чеки в сборке пропали или дублируются")
+	_expect(root.get_visible_rect().encloses(receipt._assembly_cards.get_global_rect())
+		and receipt._assembly_cards.get_global_rect().end.y < 350.0, "Чеки перекрывают стол")
 	if "--capture-order-rack" in OS.get_cmdline_user_args():
 		receipt.refresh()
-		shift._camera_rig.select_view(&"orders")
 		await process_frame
 		await RenderingServer.frame_post_draw
-		_expect(root.get_texture().get_image().save_png("user://order-rack.png") == OK, "Кадр рейки не записан")
+		_expect(root.get_texture().get_image().save_png("user://order-rack.png") == OK, "Кадр сборки не записан")
 	shift.session.start_shift()
 	await _click(receipt.get_node("ReceiptButton"))
 	shift.session.advance(2.0)
@@ -109,7 +114,7 @@ func _test_ui() -> void:
 	_expect(shift.orders.snapshot(&"1").state == "cancelled" and shift.orders.snapshot(&"1").rating == 0.0, "Отмена UI не записана")
 	_expect(shift.economy.revenue == 0.0 and shift.economy.expenses == expenses and shift.economy.entries().size() == entries, "Отмена изменила финансы")
 	_expect(shift.orders.board_order(&"board_1") == &"1" and label.text.contains("отменена"), "Отмена убрала заготовку")
-	_expect(receipt._papers[0].text.begins_with("№2") and not receipt._papers[3].get_parent().visible,
+	_expect(receipt._papers[0].text.begins_with("№2") and receipt._papers[1].text.begins_with("№3"),
 		"Отменённый чек остался на рейке")
 	_expect(shift.fulfillment.discard(&"1") and shift.orders.board_order(&"board_1") == &"3",
 		"Выбрасывание заготовки не передало доску следующему заказу")

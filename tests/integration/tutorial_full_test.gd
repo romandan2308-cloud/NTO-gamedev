@@ -89,6 +89,7 @@ func run() -> void:
 	shift.session.advance(600.0)
 	expect(shift.session.shift_elapsed_seconds == 0.0 and shift.inventory.stock(&"chicken").remaining == 700.0, "Смена/расходы начались до подтверждения")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
+	shift.session.advance(shift.queue.rules.approach_seconds)
 	expect(shift.queue.active().size() == 1 and shift.orders.snapshot(&"1").state == "active", "Чистая смена не стартовала")
 	# Отдельно испортим блюдо на контрольной точке и восстановим тот же урок.
 	TutorialController.checkpoint = 10

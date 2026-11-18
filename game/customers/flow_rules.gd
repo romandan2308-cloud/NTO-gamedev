@@ -3,7 +3,8 @@ extends Resource
 
 @export var status: String = "provisional"
 @export var source: String = "docs/game_design.md#9-очередь-и-постоянные-гости"
-@export var capacity: int = 4
+@export var capacity: int = 2
+@export var approach_seconds: float = 6.5
 @export var base_interval: float = 50.0
 @export var patience: float = 120.0
 @export var middle_interval: float = 40.0

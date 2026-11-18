@@ -13,6 +13,7 @@ var _events: Array[Dictionary] = []
 var _interval: float
 var _closed: bool = false
 var _arrivals: int = 0
+var _approach: Dictionary = {}
 var rules: FlowRules
 var next_due: float:
 	get: return _next_due
@@ -46,11 +47,18 @@ func start() -> void:
 	advance(0.0)
 
 
+func approaching() -> Dictionary:
+	if _approach.is_empty():
+		return {}
+	var progress: float = clampf((_time - _approach.started_at) / rules.approach_seconds, 0.0, 1.0)
+	return {"guest_type": _approach.guest_type, "started_at": _approach.started_at,
+		"reaches_at": _approach.reaches_at, "slot": _approach.slot, "progress": progress}
+
+
 func advance(now: float) -> void:
-	if not _started or not is_finite(now) or now < _time:
+	if not _started or not is_finite(now) or now < _time or _closed:
 		return
 	_time = now
-	if _closed: return
 	var successes: int = 0
 	for order: Dictionary in _orders.snapshots():
 		if order.state == "served" and order.rating >= rules.success_score:
@@ -59,37 +67,41 @@ func advance(now: float) -> void:
 	if desired != _interval:
 		_interval = desired
 		_events.append({"kind": "interval", "time": now, "interval": _interval})
-	if _full:
-		if active().size() < rules.capacity:
-			_full = false
-			_next_due = now + _interval
-		_mark_closed(now)
-		return
-	while now >= _next_due and _next_due < rules.close_after:
-		if active().size() >= rules.capacity:
-			_full = true
-			_mark_closed(now)
-			return
-		var guest_type: StringName = &"normal"
-		var guests: GuestRules = GUESTS
-		for type: StringName in guests.profiles:
-			if guests.profiles[type].position == _arrivals + 1:
-				guest_type = type
-		var order: Dictionary = _generator.generate(&"crispy" if guest_type == &"crispy" else &"")
+	var count: int = active().size()
+	if _full and count < rules.capacity:
+		_full = false
+		_next_due = maxf(now, _next_due)
+	while count < rules.capacity:
+		if _approach.is_empty():
+			if now < _next_due or _next_due + rules.approach_seconds >= rules.close_after:
+				break
+			_approach = {"guest_type": _next_profile(), "started_at": _next_due,
+				"reaches_at": _next_due + rules.approach_seconds, "slot": count}
+		if now < _approach.reaches_at:
+			break
+		var profile: StringName = _approach.guest_type
+		var order: Dictionary = _generator.generate(&"crispy" if profile == &"crispy" else &"")
 		if order.is_empty():
-			return
+			break
 		_arrivals += 1
-		_orders.configure_guest(order.id, _next_due, guests.profiles[guest_type].patience, guest_type)
-		_events.append({"kind": "arrival", "id": order.id, "time": _next_due})
-		_next_due += _interval
-		if active().size() >= rules.capacity:
-			_full = true
-			_mark_closed(now)
-			return
+		_orders.configure_guest(order.id, _approach.reaches_at, GUESTS.profiles[profile].patience, profile)
+		_events.append({"kind": "arrival", "id": order.id, "time": _approach.reaches_at})
+		_next_due = _approach.started_at + _interval
+		_approach.clear()
+		count += 1
+	_full = count >= rules.capacity
 	_mark_closed(now)
+
+
+func _next_profile() -> StringName:
+	for type: StringName in GUESTS.profiles:
+		if GUESTS.profiles[type].position == _arrivals + 1:
+			return type
+	return &"normal"
 
 
 func _mark_closed(now: float) -> void:
 	if now >= rules.close_after and not _closed:
 		_closed = true
+		_approach.clear()
 		_events.append({"kind": "closed", "time": rules.close_after})

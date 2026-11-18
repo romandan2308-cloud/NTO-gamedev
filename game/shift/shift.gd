@@ -105,7 +105,7 @@ func _ready() -> void:
 	receipt = OrderReceipt.new()
 	receipt.name = "OrderReceipt"
 	$Overlay.add_child(receipt)
-	receipt.configure(orders, session, get_node("World/Kitchen/Stations/Receipts"))
+	receipt.configure(orders, session, get_node("World/Kitchen/Stations/Receipts"), _camera_rig)
 	receipt.modal_changed.connect(_sync_interaction_state)
 	orders.changed.connect(_refresh_order_boards)
 	var preparation_model := PreparationService.new(orders, inventory, loaded.catalog)
@@ -194,6 +194,7 @@ func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
 		if report != null: report.show_result()
 	if queue != null and _phase == ShiftSession.Phase.SHIFT:
 		queue.start()
+		guests.refresh()
 		receipt.refresh()
 		fulfillment_panel.refresh()
 	if menu_panel != null and _phase == ShiftSession.Phase.REPORT:

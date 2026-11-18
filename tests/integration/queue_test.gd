@@ -7,16 +7,19 @@ func run() -> void:
 	var generator := OrderGenerator.new(catalog, orders, MenuService.new(catalog), 123)
 	var queue := QueueService.new(orders, generator)
 	queue.start()
-	expect(queue.active().size() == 1, "Первый гость не появился")
+	var walk: float = queue.rules.approach_seconds
+	expect(queue.active().is_empty() and queue.approaching().progress == 0.0, "Первый заказ появился до подхода")
+	queue.advance(walk)
+	expect(queue.active().size() == 1 and orders.snapshot(&"1").arrived_at == walk, "Первый гость не заказал у стойки")
 	queue.advance(200.0)
-	expect(queue.active().size() == 4 and orders.snapshots().size() == 4, "В очереди больше четырёх/скрытые заказы")
+	expect(queue.active().size() == 2 and orders.snapshots().size() == 2, "В очереди скрытый третий заказ")
 	var before: Dictionary = orders.snapshot(&"1")
 	orders.cancel(&"2")
 	queue.advance(200.0)
-	expect(queue.active().size() == 3, "Отмена не освободила место/создала залп")
-	queue.advance(250.0)
-	expect(queue.active().size() == 4 and orders.snapshot(&"1") == before, "Новый гость меняет старый чек")
-	expect(orders.snapshot(&"5").arrived_at == 250.0, "Время прибытия не зафиксировано")
+	expect(queue.active().size() == 1 and queue.approaching().progress == 0.0, "Отмена создала заказ без подхода")
+	queue.advance(200.0 + walk)
+	expect(queue.active().size() == 2 and orders.snapshot(&"1") == before, "Новый гость меняет старый чек")
+	expect(orders.snapshot(&"3").arrived_at == 200.0 + walk, "Время прибытия не зафиксировано")
 	change_scene_to_file("res://game/shift/shift.tscn")
 	await process_frame
 	await process_frame
@@ -24,7 +27,25 @@ func run() -> void:
 	shift.set_process(false)
 	expect(shift.orders.snapshots().is_empty(), "До начала смены появились заказы")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
-	expect(shift.queue.active().size() == 1 and shift.receipt.has_node("ReceiptButton"), "Игровой старт не создал чек")
+	var walker: Node3D = shift.guests._approaching
+	expect(walker != null and shift.orders.snapshots().is_empty(), "Через старт появился чек до подхода")
+	if walker == null:
+		await AudioTestCleanup.finish(self, 1)
+		return
+	var start_x: float = walker.position.x
+	shift.session.advance(walk * 0.5)
+	var mid_x: float = walker.position.x
+	expect(mid_x < start_x and not walker.get_node("Number").visible and shift.orders.snapshots().is_empty(),
+		"Гость не идёт справа налево или уже получил номер")
+	await _capture_walk("walking")
+	shift.session.pause()
+	shift.session.advance(5.0)
+	expect(walker.position.x == mid_x, "Гость продолжил подход в паузе")
+	shift.session.resume()
+	shift.session.advance(walk * 0.5)
+	expect(shift.guests._guests.get(&"1") == walker and walker.position.x < mid_x and shift.receipt.has_node("ReceiptButton"),
+		"Подошедший гость не получил чек")
+	await _capture_walk("ordered")
 	expect(shift.orders.board_order(&"board_1") == &"1" and shift.orders.board_order(&"board_2").is_empty(),
 		"Первый гость не получил первую свободную доску")
 	var bar: ProgressBar = shift.receipt.get_node("ReceiptButton/Patience")
@@ -48,16 +69,15 @@ func run() -> void:
 	expect(second.value == remaining, "Терпение ушло во время паузы")
 	shift.session.resume()
 	shift.session.advance(69.75)
-	expect(shift.queue.active().size() == 4, "Нет реальной очереди после времени")
-	expect(shift.orders.snapshot(&"3").board_id == &"" and shift.orders.snapshot(&"4").board_id == &"",
-		"Следующие гости вытеснили назначенные заказы")
+	expect(shift.queue.active().size() == 2 and shift.orders.snapshot(&"3").is_empty(), "Два чека не ограничивают очередь")
 	await click(shift.receipt.get_node("ReceiptButton2"))
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Cancel"))
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	shift.session.advance(0.1)
-	expect(shift.queue.active().size() == 3, "Отмена из чека не освобождает очередь")
-	expect(shift.orders.board_order(&"board_2") == &"3" and shift.orders.snapshot(&"4").board_id == &"",
-		"После отмены доску получил заказ вне очереди")
+	expect(shift.queue.active().size() == 1 and shift.guests._approaching != null, "Закрытие чека не впустило нового гостя")
+	shift.session.advance(walk)
+	expect(shift.orders.board_order(&"board_2") == &"3" and shift.orders.snapshot(&"4").is_empty(),
+		"После подхода доску получил заказ вне очереди")
 	expect(bar.value == 0.0 and shift.orders.snapshot(&"1").state == "active", "Исчерпавший терпение исчез/не показан")
 	var sample := SatisfactionModel.Sample.new()
 	sample.expected = {&"plain_lavash": 1.0}
@@ -83,3 +103,11 @@ func run() -> void:
 	expect(flow.serve(&"late") and flow.result(&"late").penalties.waiting == 0.0, "Ожидание считается от старта смены вместо прибытия")
 	if failures == 0: print("PASS: очередь и терпение (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
+
+
+func _capture_walk(phase: String) -> void:
+	if "--capture-kitchen-update" not in OS.get_cmdline_user_args():
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://kitchen-update"))
+	await RenderingServer.frame_post_draw
+	expect(root.get_texture().get_image().save_png("user://kitchen-update/%s.png" % phase) == OK, "Не записан кадр подхода")

@@ -7,6 +7,7 @@ func run() -> void:
 	shift.set_process(false)
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	expect(shift.audio.players[&"rain"].playing and shift.audio.players[&"music"].playing,"Нет дождя/музыки")
+	shift.session.advance(shift.queue.rules.approach_seconds)
 	shift.preparation.model.place_lavash(&"board_1",&"plain_lavash")
 	shift.preparation.model.apply_meat(&"audio:meat",&"board_1",Vector2(0.5,0.5),3.0)
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:

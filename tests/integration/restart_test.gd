@@ -18,6 +18,7 @@ func run() -> void:
 		expect(not shift.preparation.model.dirt.has_residue and shift.phone.model.events().is_empty(), "Остатки или звонок пережили повтор")
 		expect(shift.inventory.stock(&"chicken").remaining == 700.0, "Запас не восстановлен")
 		await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
+		shift.session.advance(shift.queue.rules.approach_seconds)
 		expect(shift.queue.active().size() == 1 and shift.orders.snapshot(&"1").state == "active", "Первый гость/номер дублируется")
 		shift.preparation.model.place_lavash(&"board_1", &"plain_lavash")
 		shift.preparation.model.apply_meat(&"dirty", &"board_1", Vector2(0.5, 0.5), 1.0)

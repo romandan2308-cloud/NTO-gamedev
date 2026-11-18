@@ -33,7 +33,24 @@ func run() -> void:
 		shift.session.advance(DishModel.GEOMETRY.fold_seconds)
 	shift.fulfillment.pickup(&"1")
 	shift.fulfillment.drop(&"grill_1")
-	shift.session.advance(40.0)
+	shift._camera_rig.select_view(&"overview")
+	shift.session.advance(5.0)
+	var first: ProgressBar = shift.grill._indicator_bars[0]
+	var second: ProgressBar = shift.grill._indicator_bars[1]
+	expect(shift.grill._indicators.visible and fits(first) and fits(second) and first.value > 0.0 and first.value < 100.0,
+		"В общем виде пропал прогресс гриля")
+	expect(shift.grill._fills[0].bg_color == GrillController.HEATING_COLOR and second.value == 0.0, "Нагрев и свободный гриль не различаются")
+	await capture("overview-heating")
+	shift._camera_rig.select_view(&"preparation")
+	expect(first.is_visible_in_tree(), "Полоска скрывается при сборке")
+	shift._camera_rig.select_view(&"overview")
+	shift.session.advance(35.0)
+	var ready_color: Color = shift.grill._fills[0].bg_color
+	expect(first.value == 100.0 and ready_color.r > ready_color.g, "Готовый гриль не стал красным")
+	shift.session.advance(0.25)
+	expect(shift.grill._fills[0].bg_color != ready_color and shift.grill._indicator_labels[0].text.contains("готово"),
+		"Готовый гриль не пульсирует")
+	await capture("overview-ready")
 	shift.preparation.sync_views()
 	shift._camera_rig.select_view(&"grill")
 	await process_frame
@@ -62,7 +79,9 @@ func settle() -> void:
 	await process_frame
 
 func capture(label: String) -> void:
-	if "--capture" not in OS.get_cmdline_user_args(): return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/" + ("t38" if "--regression" in OS.get_cmdline_user_args() else "t36")))
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if "--capture" not in args and "--capture-kitchen-update" not in args: return
+	var folder: String = "user://kitchen-update" if "--capture-kitchen-update" in args else "res://docs/test_reports/" + ("t38" if "--regression" in args else "t36")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	await RenderingServer.frame_post_draw
-	expect(root.get_texture().get_image().save_png("res://docs/test_reports/%s/%s_%s.png" % ["t38" if "--regression" in OS.get_cmdline_user_args() else "t36",label,_size_label]) == OK,"Кадр не сохранён")
+	expect(root.get_texture().get_image().save_png(folder.path_join("%s_%s.png" % [label, _size_label])) == OK,"Кадр не сохранён")
