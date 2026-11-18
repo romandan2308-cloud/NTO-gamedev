@@ -62,6 +62,10 @@ func _set_base_view(marker: KitchenViewMarker) -> void:
 	_current_angles = Vector2.ZERO
 
 
+func has_view(view_id: StringName) -> bool:
+	return _views.has(view_id)
+
+
 func view_ids() -> Array[StringName]:
 	return _views.keys()
 

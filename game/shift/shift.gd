@@ -76,6 +76,10 @@ func _ready() -> void:
 		return
 	interaction.configure(_camera_rig.camera, loaded.catalog)
 	_camera_rig.interaction = interaction
+	var hover_outline := KitchenHoverOutline.new()
+	hover_outline.name = "KitchenHoverOutline"
+	add_child(hover_outline)
+	hover_outline.configure(interaction, _camera_rig)
 	session = ShiftSession.new(TIMING)
 	session.phase_changed.connect(_on_phase_changed)
 	session.pause_changed.connect(_on_pause_changed)

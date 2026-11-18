@@ -49,6 +49,19 @@ func _run() -> void:
 			_expect(areas.has(ingredient.id), "У продукта нет контейнера: %s" % ingredient.id)
 	_expect(rig.view_ids().size() == 7 and rig.current_view == &"overview", "Нет семи ракурсов или общего вида по умолчанию")
 	var return_button: Button = shift.get_node("Overlay/Navigation/ReturnToOverview")
+	var outline: KitchenHoverOutline = shift.get_node("KitchenHoverOutline")
+	var board: KitchenFocusArea = areas[&"board_1"]
+	var board_position: Vector2 = rig.camera.unproject_position(board.global_position)
+	_send_motion(board_position)
+	await physics_frame
+	await physics_frame
+	_expect(outline.visible and outline._target == board and not outline._proxies.is_empty(), "Доска не подсвечена в общем виде")
+	_expect(rig.current_view == &"overview", "Наведение само переключило ракурс")
+	var help: Button = shift.get_node("Overlay/Margin/Controls/HelpButton")
+	_send_motion(help.get_global_rect().get_center())
+	await physics_frame
+	await physics_frame
+	_expect(not outline.visible and outline._mask.render_target_update_mode == SubViewport.UPDATE_DISABLED, "Контур виден над интерфейсом")
 	_expect(not return_button.visible, "Стрелка видна в общем ракурсе")
 	_expect(not rig.select_view(&"unknown"), "Неизвестный ракурс не отклонён")
 	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"phone", &"receipts", &"cash_register", &"trash", &"mystery_filling"]:
@@ -59,6 +72,11 @@ func _run() -> void:
 		for station_id: StringName in areas:
 			_expect(areas[station_id].get_instance_id() == ids[station_id] and areas[station_id].global_transform == transforms[station_id], "Переключение меняет объект %s" % station_id)
 		_expect(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0, "Камера изменила состояние смены")
+		if id == &"board_1":
+			_send_motion(rig.camera.unproject_position(board.global_position))
+			await physics_frame
+			await physics_frame
+			_expect(not outline.visible and shift.interaction.camera_hover_target(rig.camera.unproject_position(board.global_position), rig) == null, "Контур остался на доске в её ракурсе")
 		if id == &"cash_register":
 			_expect(shift.fulfillment_panel.is_open(), "Касса не открывает выбор номера")
 			_expect(not return_button.visible, "Стрелка видна поверх кассы")
@@ -69,6 +87,9 @@ func _run() -> void:
 	_check_cursor_look(rig)
 	await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button)
 	await _click(shift.get_node("Overlay/Margin/Controls/PauseButton") as Button)
+	await physics_frame
+	await physics_frame
+	_expect(not outline.visible, "Контур виден на паузе")
 	_expect(paused and not kitchen.is_visible_in_tree(), "Кухня не скрывается на паузе")
 	_expect(not return_button.visible, "Ракурсы доступны на паузе")
 	await _click(shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton") as Button)
@@ -117,11 +138,15 @@ func _click(button: Button) -> void:
 	await process_frame
 
 
-func _send_click(position: Vector2) -> void:
+func _send_motion(position: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = position
 	motion.global_position = position
 	root.push_input(motion, true)
+
+
+func _send_click(position: Vector2) -> void:
+	_send_motion(position)
 	for pressed: bool in [true, false]:
 		var click := InputEventMouseButton.new()
 		click.position = position
