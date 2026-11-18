@@ -7,9 +7,10 @@ func run() -> void:
 	var orders := OrderService.new()
 	var queue := QueueService.new(orders, OrderGenerator.new(catalog, orders, MenuService.new(catalog), 42))
 	queue.start()
+	queue.advance(queue.rules.approach_seconds)
 	for index: int in range(1, 8):
 		orders.cancel(StringName(str(index)))
-		queue.advance(index * 50.0)
+		queue.advance(index * 50.0 + queue.rules.approach_seconds)
 	expect(orders.snapshot(&"2").guest_type == &"courier" and orders.snapshot(&"2").patience_seconds == 90.0, "Курьер не имеет своего терпения")
 	expect(orders.snapshot(&"5").guest_type == &"neighbour", "Нет соседки в очередности")
 	expect(orders.snapshot(&"8").guest_type == &"crispy" and orders.snapshot(&"8").roast == &"crispy", "Любитель не просит хрустящую")
@@ -28,7 +29,7 @@ func run() -> void:
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
-	shift.session.advance(50.0)
+	shift.session.advance(50.0 + shift.queue.rules.approach_seconds)
 	await click(shift.receipt.get_node("ReceiptButton2"))
 	var label: Label = shift.receipt.get_node("Modal/CenterContainer/Content/TextScroll/Details")
 	expect(label.text.contains("Курьер") and label.text.contains("доставке"), "Профиль/реплика отсутствуют в чеке")

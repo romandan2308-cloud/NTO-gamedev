@@ -12,20 +12,24 @@ var _summaries: Dictionary[StringName, Button] = {}
 var _message: Label
 var _cancel_button: Button
 var _papers: Array[Label3D] = []
+var _assembly_cards: HBoxContainer
+var _assembly_printouts: Array[Label] = []
+var _rig: KitchenCameraRig
 
 
-func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -> void:
+func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D, rig: KitchenCameraRig) -> void:
 	orders = model
 	session = shift_session
+	_rig = rig
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sync_summaries()
-	for index: int in range(4):
+	for index: int in range(QueueService.RULES.capacity):
 		var paper: MeshInstance3D = rack.get_node("Paper%d" % index)
 		var printout := Label3D.new()
 		printout.name = "OrderPrint"
-		printout.position = Vector3(-0.349, 0.355, 0.016)
-		printout.pixel_size = 0.00155
+		printout.position = Vector3(-0.47, 0.395, 0.016)
+		printout.pixel_size = 0.00185
 		printout.font_size = 32
 		printout.outline_size = 0
 		printout.line_spacing = 1.0
@@ -34,6 +38,8 @@ func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -
 		printout.modulate = Color(0.15, 0.09, 0.056)
 		paper.add_child(printout)
 		_papers.append(printout)
+	_build_assembly_cards()
+	rig.view_changed.connect(func(_id: StringName) -> void: _refresh_papers())
 	orders.changed.connect(_refresh_papers)
 	_refresh_papers()
 	_panel = ColorRect.new()
@@ -98,6 +104,7 @@ func close_receipt() -> void:
 
 func refresh() -> void:
 	_sync_summaries()
+	_update_assembly_visibility()
 	var order: Dictionary = orders.snapshot(order_id)
 	for id: StringName in _summaries:
 		var order_state: Dictionary = orders.snapshot(id)
@@ -135,8 +142,43 @@ func _cancel() -> void:
 		refresh()
 
 
+func _build_assembly_cards() -> void:
+	_assembly_cards = HBoxContainer.new()
+	_assembly_cards.name = "AssemblyReceipts"
+	_assembly_cards.position = Vector2(322, 123)
+	_assembly_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_assembly_cards.add_theme_constant_override("separation", 12)
+	add_child(_assembly_cards)
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color(0.96, 0.89, 0.74)
+	paper.set_corner_radius_all(4)
+	paper.content_margin_left = 10.0
+	paper.content_margin_right = 10.0
+	paper.content_margin_top = 6.0
+	paper.content_margin_bottom = 6.0
+	for slot: int in range(_papers.size()):
+		var card := PanelContainer.new()
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.custom_minimum_size.x = 252
+		card.add_theme_stylebox_override("panel", paper)
+		_assembly_cards.add_child(card)
+		var printout := Label.new()
+		printout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		printout.add_theme_font_size_override("font_size", 15)
+		printout.add_theme_constant_override("line_spacing", -2)
+		printout.add_theme_color_override("font_color", Color(0.16, 0.09, 0.06))
+		card.add_child(printout)
+		_assembly_printouts.append(printout)
+
+
+func _update_assembly_visibility() -> void:
+	_assembly_cards.visible = _rig.current_view == &"preparation" and not session.clock.paused \
+		and session.phase != ShiftSession.Phase.REPORT and not is_open()
+
+
 func _refresh_papers() -> void:
 	var slot: int = 0
+	var show_paper: bool = _rig.current_view != &"preparation"
 	for order: Dictionary in orders.snapshots():
 		if order.state != "active" or slot >= _papers.size():
 			continue
@@ -144,17 +186,30 @@ func _refresh_papers() -> void:
 		var status: String = "На доске %s" % String(board).trim_prefix("board_")
 		if board.is_empty():
 			status = "Готовится" if orders.has_dish(order.id) else "Ждёт доску"
-		var lines: PackedStringArray = ["№%s  ·  %s" % [order.id, order.size_name], status]
+		var header: String = "№%s  ·  %s" % [order.id, order.size_name]
+		var items: PackedStringArray = []
 		for line: Dictionary in order.lines:
-			lines.append("%s  %s" % [line.name, String.num(line.amount, 2)])
-		lines.append("Корочка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
-		lines.append("Цена: %.0f ₽" % order.price)
+			items.append("%s  %s" % [line.name, String.num(line.amount, 2)])
+		var crust: String = "Корочка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая")
+		var price: String = "%.0f ₽" % order.price
+		var lines: PackedStringArray = [header, status]
+		lines.append_array(items)
+		lines.append(crust)
+		lines.append("Цена: " + price)
 		_papers[slot].text = "\n".join(lines)
-		_papers[slot].get_parent().show()
+		_papers[slot].get_parent().visible = show_paper
+		var compact: PackedStringArray = [header + "  ·  " + status]
+		compact.append_array(items)
+		compact.append(crust + "  ·  " + price)
+		_assembly_printouts[slot].text = "\n".join(compact)
+		_assembly_printouts[slot].get_parent().show()
 		slot += 1
 	for index: int in range(slot, _papers.size()):
 		_papers[index].text = ""
 		_papers[index].get_parent().hide()
+		_assembly_printouts[index].text = ""
+		_assembly_printouts[index].get_parent().hide()
+	_update_assembly_visibility()
 
 
 func _can_act() -> bool:
@@ -175,9 +230,9 @@ func _sync_summaries() -> void:
 	var snapshots: Array[Dictionary] = orders.snapshots()
 	var shown: Array[StringName] = []
 	for order: Dictionary in snapshots:
-		if order.state == "active": shown.append(order.id)
+		if order.state == "active" and shown.size() < QueueService.RULES.capacity: shown.append(order.id)
 	for index: int in range(snapshots.size() - 1, -1, -1):
-		if shown.size() >= 4: break
+		if shown.size() >= QueueService.RULES.capacity: break
 		if snapshots[index].id not in shown: shown.append(snapshots[index].id)
 	for index: int in range(snapshots.size()):
 		var order: Dictionary = snapshots[index]
