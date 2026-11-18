@@ -35,10 +35,13 @@ func _run() -> void:
 	Carrying.move(high_flow, &"1", &"delivery_1")
 	_expect(high_flow.serve(&"1") and high_flow.result(&"1").penalties[&"folding"] == 10.0, "Геометрия не дошла до оценки")
 	await _open_working_scene()
+	# Repeated clicks use the same projection while the pieces settle.
+	_shift._camera_rig.set_process(false)
 	var center: Vector2 = _board_point(Vector2(0.5, 0.5))
 	_send_button(center, true)
 	_shift.session.advance(3.0)
 	_send_button(center, false)
+	await _test_drop()
 	await _capture_geometry("pile")
 	await _click(_shift.get_node("Overlay/PreparationStatus/Tools/Spatula"))
 	_send_button(center, true)
@@ -58,9 +61,108 @@ func _run() -> void:
 	_near(_mass(), 85.0, "Лопатка в отходы не удалила реальный объём")
 	_expect(_shift.economy.expenses == 43.0, "Удаление в сцене вернуло деньги")
 	await _capture_geometry("removed")
+	await _test_overfilled_dish(center)
 	if _failures == 0:
 		print("PASS: геометрия начинки и лопатка (%d проверок)" % _checks)
 	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
+
+
+func _test_drop() -> void:
+	var filling: FillingView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView/Filling")
+	var pieces: Dictionary = filling._pieces.get(&"chicken", {})
+	_expect(pieces.size() > 12 and pieces.size() <= FillingView.MAX_PIECES, "Одна полная порция не рассыпалась на отдельные кусочки")
+	if pieces.is_empty():
+		return
+	var piece: FillingView.Piece = pieces.values()[0]
+	var start: Vector3 = piece.transform().origin
+	var target: Vector3 = piece.center
+	_expect(start.y > target.y + 0.20 and filling.is_physics_processing(), "Кусочки появились на лаваше без падения")
+	_expect(target.y < 0.14 and piece.size.y <= FillingView.PIECE_HEIGHT, "Кучка вытянула кусок по высоте")
+	var destinations: Array[Vector2] = []
+	for crumb: FillingView.Piece in pieces.values():
+		var landing := Vector2(crumb.center.x, crumb.center.z)
+		destinations.append(landing)
+		var half_diagonal: float = Vector2(crumb.size.x, crumb.size.z).length() * 0.5
+		_expect(absf(landing.x) + half_diagonal <= FillingView.CELL_SIZE.x * 0.5 + 0.0001
+			and absf(landing.y) + half_diagonal <= FillingView.CELL_SIZE.y * 0.5 + 0.0001,
+			"Кусочек осел за пределами области работы лопатки")
+	_expect(destinations[0].distance_to(destinations[1]) > 0.02, "Кусочки приземляются в одну точку")
+	_expect(filling.settled_top < 0.14, "Вся кучка всё ещё вытягивается вверх")
+	_shift.preparation.sync_views()
+	_expect(piece.transform().origin.is_equal_approx(start), "Обновление сцены заново запустило падение")
+	var paused_at: float = piece.elapsed
+	_shift.session.pause()
+	await physics_frame
+	await physics_frame
+	_expect(piece.elapsed == paused_at, "Падение продолжается в паузе")
+	_shift.session.resume()
+	for frame: int in range(8):
+		await physics_frame
+	_expect(piece.transform().origin.y < start.y - 0.03, "Тяжесть не опускает кусочек")
+	await _capture_filling("air")
+	for frame: int in range(30):
+		await physics_frame
+	_expect(not filling.is_physics_processing() and filling._airborne.is_empty(), "Падение не завершилось")
+	_expect(piece.transform().origin.is_equal_approx(target), "Кусочек не осел на своей высоте")
+	# Check the contact and rebound at exact times, independent of sampling rate.
+	var settled_at: float = piece.elapsed
+	piece.elapsed = piece.fall_time
+	var contact: Vector3 = piece.transform().origin
+	piece.elapsed += piece.bounce_time * 0.5
+	var rebound: Vector3 = piece.transform().origin
+	piece.elapsed = settled_at
+	_expect(is_equal_approx(contact.y, target.y) and rebound.y > contact.y and rebound.y < contact.y + 0.03,
+		"После контакта нет небольшого отскока")
+	_expect(Vector2(contact.x, contact.z).distance_to(Vector2(target.x, target.z)) > 0.002,
+		"Кусочек не сместился в сторону после контакта")
+	await _capture_filling("settled")
+
+
+func _capture_filling(id: String) -> void:
+	if "--capture-filling" not in OS.get_cmdline_user_args():
+		return
+	if DisplayServer.get_name() == "headless":
+		_expect(false, "Для снимков падения нужен реальный рендерер")
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://filling-physics"))
+	await RenderingServer.frame_post_draw
+	_expect(root.get_texture().get_image().save_png("user://filling-physics/%s.png" % id) == OK, "Снимок падения не записан")
+
+
+func _test_overfilled_dish(center: Vector2) -> void:
+	await _click_area(&"chicken")
+	_send_button(center, true)
+	_shift.session.advance(18.0)
+	_send_button(center, false)
+	_near(_mass(), 685.0, "Ограничение размера кучки изменило расход")
+	var view: DraftView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView")
+	var filling: FillingView = view.get_node("Filling")
+	_expect(filling.settled_top < 0.14 and _shift.preparation.model.draft(&"board_1").geometry.untidy,
+		"Переполненная точка вытянула столб или потеряла оценку геометрии")
+	var model: PreparationService = _shift.preparation.model
+	model.apply_ingredient(&"test:mixed", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0)
+	model.apply_ingredient(&"test:sauce", &"board_1", &"basic_sauce", Vector2(0.5, 0.5), 1.0)
+	_shift.preparation.sync_views()
+	_expect(not filling._pieces.get(&"cucumber", {}).is_empty(), "Мясо вытеснило добавку из переполненной ячейки")
+	var sauce: MultiMeshInstance3D = filling.get_node("basic_sauce")
+	_expect(sauce.multimesh.visible_instance_count == 1 and not filling._pieces.has(&"basic_sauce"),
+		"Соус перестал отображаться тонким слоем")
+	var id: StringName = _shift.fulfillment.dish(&"1").id
+	_expect(_shift.fulfillment.pickup(&"1") and _shift.fulfillment.release_held(Vector3(0, 1.7, 2.95)),
+		"Нельзя отпустить несвёрнутую заготовку")
+	_shift.preparation.sync_views()
+	var body: FallingDishBody = _shift.falls._bodies.get(id)
+	_expect(body != null and view.get_parent() == body and filling._airborne.is_empty(),
+		"Кусочки остались в воздухе при переносе заготовки")
+	if body == null:
+		return
+	var shapes: Array[Node] = body.find_children("*", "CollisionShape3D", false, false)
+	_expect(shapes.size() == 1, "Падающая заготовка не получила коллайдер")
+	if shapes.size() != 1:
+		return
+	var collision: CollisionShape3D = shapes[0]
+	var shape: BoxShape3D = collision.shape
+	_near(collision.position.y + shape.size.y * 0.5, view.filling_top(), "Коллайдер не совпадает с видимой высотой начинки")
 
 
 func _capture_geometry(id: String) -> void:

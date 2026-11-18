@@ -145,7 +145,8 @@ func _test_ui() -> void:
 	var state: Dictionary = _shift.preparation.model.draft(&"board_1")
 	_expect(state.occupied_cells >= 8, "Движение не изменило распределение в сцене")
 	var view: DraftView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView")
-	_expect(view.visible and (view.get_node("Portions") as MultiMeshInstance3D).multimesh.visible_instance_count == state.occupied_cells, "Визуальные порции не соответствуют данным распределения")
+	var chicken: MultiMesh = (view.get_node("Filling/chicken") as MultiMeshInstance3D).multimesh
+	_expect(view.visible and chicken.visible_instance_count > state.occupied_cells, "Визуальная начинка не разбита на кусочки")
 	await _capture("distributed")
 	point = _board_point(Vector2(0.5, 0.5))
 	var before: float = _mass()

@@ -220,7 +220,10 @@ func _advance(delta: float, _elapsed: float) -> void:
 				elif model.can_apply(_shift.interaction.selected_ingredient_id):
 					amount = model.apply_ingredient(StringName("prep:apply:%d" % _step), _painting_board, _shift.interaction.selected_ingredient_id, uv, delta)
 				if amount > 0.0:
-					sync_views()
+					if _shift.interaction.tool_mode == InteractionController.ToolMode.SCOOP:
+						sync_views(_painting_board, uv)
+					else:
+						sync_views()
 					_message = "Отпустите ЛКМ, чтобы остановиться."
 				elif not model.last_error.is_empty():
 					_message = model.last_error
@@ -249,26 +252,28 @@ func _can_work() -> bool:
 	return not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible and not (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) and not (_shift.menu_panel != null and _shift.menu_panel.is_open())
 
 
-func sync_views() -> void:
+func sync_views(pouring_board: StringName = &"", pour_from: Vector2 = Vector2.INF) -> void:
 	_shift.interaction.carrying_dish = not _shift.fulfillment.held_order.is_empty()
 	var alive: Dictionary[StringName, bool] = {}
+	var carried: Node3D = _shift.get_node("World/CarriedDish")
 	for state: Dictionary in _shift.fulfillment.all_dishes():
 		var id: StringName = state.id
 		alive[id] = true
-		var host: Node3D = _shift.get_node("World/CarriedDish")
+		var view: DraftView = _views.get(id)
+		if view == null:
+			view = DraftView.new()
+			view.name = "DraftView"
+			carried.add_child(view)
+			_views[id] = view
+		view.sync(state, pour_from if state.location_id == pouring_board else Vector2.INF)
+		var host: Node3D = carried
 		if state.location_id in [&"falling", &"floor"]:
-			host = _shift.falls.host_for(state)
+			host = _shift.falls.host_for(state, view.filling_top())
 		elif state.location_id != &"held":
 			for area: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 				if area is KitchenFocusArea and area.station_id == state.location_id:
 					host = area
 					break
-		if not _views.has(id):
-			var created := DraftView.new()
-			created.name = "DraftView"
-			host.add_child(created)
-			_views[id] = created
-		var view: DraftView = _views[id]
 		if view.get_parent() != host:
 			view.reparent(host, false)
 		view.position = Vector3(0, 0.055, 0)
@@ -278,7 +283,6 @@ func sync_views() -> void:
 			view.position.y = -0.075
 		elif state.location_id in [&"held", &"falling", &"floor"]:
 			view.position = Vector3.ZERO
-		view.sync(state)
 		view.set_carry_mode(_shift.interaction.tool_mode == InteractionController.ToolMode.CARRY)
 	for id: StringName in _views.keys():
 		if not alive.has(id):
