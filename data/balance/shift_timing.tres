@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="ShiftTimingDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="ShiftTimingDefinition" format=3 uid="uid://djmdsv536gek7"]
 
-[ext_resource type="Script" path="res://game/core/data/shift_timing_definition.gd" id="1_timing"]
-[ext_resource type="Script" path="res://game/core/data/design_value.gd" id="2_value"]
+[ext_resource type="Script" uid="uid://btfd57p2vk6ki" path="res://game/core/data/shift_timing_definition.gd" id="1_timing"]
+[ext_resource type="Script" uid="uid://cu6nshblj5df1" path="res://game/core/data/design_value.gd" id="2_value"]
 
 [sub_resource type="Resource" id="CloseAfter"]
 script = ExtResource("2_value")

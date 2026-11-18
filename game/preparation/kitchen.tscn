@@ -1,114 +1,33 @@
-[gd_scene load_steps=97 format=3]
+[gd_scene format=3 uid="uid://cb2oj1lm8b47t"]
 
-[ext_resource type="Script" path="res://game/interaction/kitchen_focus_area.gd" id="1_focus"]
-[ext_resource type="Script" path="res://game/interaction/kitchen_camera_rig.gd" id="1_rig"]
-
-[sub_resource type="StandardMaterial3D" id="R1"]
-albedo_color = Color(0.38, 0.42, 0.45, 1)
-metallic = 0.5
-roughness = 0.6
-
-[sub_resource type="StandardMaterial3D" id="R2"]
-albedo_color = Color(0.07, 0.08, 0.095, 1)
-metallic = 0.3
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R3"]
-albedo_color = Color(0.56, 0.33, 0.16, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R4"]
-albedo_color = Color(0.1, 0.12, 0.14, 1)
-metallic = 0.5
-roughness = 0.8
+[ext_resource type="Script" uid="uid://dtnp8txnrt1s4" path="res://game/interaction/kitchen_focus_area.gd" id="1_focus"]
+[ext_resource type="Script" uid="uid://cfuqocncf52uk" path="res://game/interaction/kitchen_camera_rig.gd" id="1_rig"]
 
 [sub_resource type="StandardMaterial3D" id="R5"]
 albedo_color = Color(0.25, 0.17, 0.13, 1)
-metallic = 0.0
 roughness = 0.8
+
+[sub_resource type="BoxMesh" id="R20"]
+material = SubResource("R5")
+size = Vector3(9.4, 4, 0.16)
+
+[sub_resource type="BoxMesh" id="R21"]
+material = SubResource("R5")
+size = Vector3(0.16, 4, 6.5)
 
 [sub_resource type="StandardMaterial3D" id="R6"]
 albedo_color = Color(0.035, 0.075, 0.15, 1)
 metallic = 0.15
 roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="R7"]
-albedo_color = Color(0.85, 0.8, 0.69, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R8"]
-albedo_color = Color(0.24, 0.09, 0.38, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R9"]
-albedo_color = Color(0.19, 0.22, 0.24, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R10"]
-albedo_color = Color(0.72, 0.47, 0.22, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R11"]
-albedo_color = Color(0.25, 0.12, 0.075, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R12"]
-albedo_color = Color(0.28, 0.49, 0.13, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R13"]
-albedo_color = Color(0.25, 0.34, 0.1, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R14"]
-albedo_color = Color(0.9, 0.33, 0.055, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R15"]
-albedo_color = Color(0.9, 0.66, 0.22, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R16"]
-albedo_color = Color(0.78, 0.66, 0.43, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R17"]
-albedo_color = Color(0.86, 0.56, 0.16, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R18"]
-albedo_color = Color(0.88, 0.84, 0.7, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="R19"]
-albedo_color = Color(0.73, 0.8, 0.53, 1)
-metallic = 0.0
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="R20"]
-material = SubResource("R5")
-size = Vector3(9.4, 4.0, 0.16)
-
-[sub_resource type="BoxMesh" id="R21"]
-material = SubResource("R5")
-size = Vector3(0.16, 4.0, 6.5)
-
 [sub_resource type="BoxMesh" id="R22"]
 material = SubResource("R6")
 size = Vector3(7.7, 2.4, 0.035)
+
+[sub_resource type="StandardMaterial3D" id="R4"]
+albedo_color = Color(0.1, 0.12, 0.14, 1)
+metallic = 0.5
+roughness = 0.8
 
 [sub_resource type="BoxMesh" id="R23"]
 material = SubResource("R4")
@@ -118,68 +37,63 @@ size = Vector3(0.08, 2.55, 0.08)
 material = SubResource("R4")
 size = Vector3(7.9, 0.08, 0.08)
 
+[sub_resource type="StandardMaterial3D" id="R1"]
+albedo_color = Color(0.38, 0.42, 0.45, 1)
+metallic = 0.5
+roughness = 0.6
+
 [sub_resource type="BoxMesh" id="R25"]
 material = SubResource("R1")
-size = Vector3(8.0, 0.16, 2.6)
+size = Vector3(8, 0.16, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="R9"]
+albedo_color = Color(0.19, 0.22, 0.24, 1)
+roughness = 0.8
 
 [sub_resource type="BoxMesh" id="R26"]
 material = SubResource("R9")
 size = Vector3(7.8, 0.86, 2.5)
 
 [sub_resource type="BoxShape3D" id="R27"]
-size = Vector3(8.0, 0.16, 2.6)
+size = Vector3(8, 0.16, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="R3"]
+albedo_color = Color(0.56, 0.33, 0.16, 1)
+roughness = 0.8
 
 [sub_resource type="BoxMesh" id="R28"]
 material = SubResource("R3")
-size = Vector3(8.0, 0.16, 0.75)
+size = Vector3(8, 0.16, 0.75)
 
 [sub_resource type="BoxMesh" id="R29"]
 material = SubResource("R4")
-size = Vector3(7.8, 1.0, 0.65)
+size = Vector3(7.8, 1, 0.65)
 
 [sub_resource type="BoxShape3D" id="R30"]
-size = Vector3(8.0, 0.16, 0.75)
+size = Vector3(8, 0.16, 0.75)
 
 [sub_resource type="BoxShape3D" id="R31"]
-size = Vector3(1.45, 0.16, 1.0)
+size = Vector3(1.45, 0.16, 1)
 
 [sub_resource type="BoxMesh" id="R32"]
 material = SubResource("R3")
-size = Vector3(1.45, 0.08, 1.0)
+size = Vector3(1.45, 0.08, 1)
 
 [sub_resource type="BoxShape3D" id="R33"]
 size = Vector3(0.82, 0.22, 1.05)
 
+[sub_resource type="StandardMaterial3D" id="R2"]
+albedo_color = Color(0.07, 0.08, 0.095, 1)
+metallic = 0.3
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="R34"]
 material = SubResource("R2")
-size = Vector3(0.8, 0.055, 1.0)
+size = Vector3(0.8, 0.055, 1)
 
 [sub_resource type="BoxMesh" id="R35"]
 material = SubResource("R1")
 size = Vector3(0.72, 0.028, 0.025)
-
-[sub_resource type="BoxMesh" id="R36"]
-material = SubResource("R1")
-size = Vector3(1.85, 0.35, 1.2)
-
-[sub_resource type="BoxMesh" id="R37"]
-material = SubResource("R2")
-size = Vector3(1.88, 0.17, 0.08)
-
-[sub_resource type="CylinderMesh" id="R38"]
-material = SubResource("R9")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.07
-radial_segments = 12
-
-[sub_resource type="BoxMesh" id="R39"]
-material = SubResource("R1")
-size = Vector3(2.15, 0.32, 1.4)
-
-[sub_resource type="BoxMesh" id="R40"]
-material = SubResource("R9")
-size = Vector3(0.7, 0.9, 0.6)
 
 [sub_resource type="BoxShape3D" id="R41"]
 size = Vector3(1.3, 0.24, 0.65)
@@ -211,6 +125,10 @@ size = Vector3(0.7, 0.24, 0.03)
 material = SubResource("R1")
 size = Vector3(0.03, 0.24, 0.58)
 
+[sub_resource type="StandardMaterial3D" id="R10"]
+albedo_color = Color(0.72, 0.47, 0.22, 1)
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="R49"]
 material = SubResource("R10")
 size = Vector3(0.61, 0.08, 0.49)
@@ -219,6 +137,10 @@ size = Vector3(0.61, 0.08, 0.49)
 material = SubResource("R10")
 size = Vector3(0.11, 0.08, 0.16)
 
+[sub_resource type="StandardMaterial3D" id="R11"]
+albedo_color = Color(0.25, 0.12, 0.075, 1)
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="R51"]
 material = SubResource("R11")
 size = Vector3(0.61, 0.08, 0.49)
@@ -226,6 +148,10 @@ size = Vector3(0.61, 0.08, 0.49)
 [sub_resource type="BoxMesh" id="R52"]
 material = SubResource("R11")
 size = Vector3(0.11, 0.08, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="R12"]
+albedo_color = Color(0.28, 0.49, 0.13, 1)
+roughness = 0.8
 
 [sub_resource type="BoxMesh" id="R53"]
 material = SubResource("R12")
@@ -238,6 +164,10 @@ bottom_radius = 0.085
 height = 0.035
 radial_segments = 12
 
+[sub_resource type="StandardMaterial3D" id="R13"]
+albedo_color = Color(0.25, 0.34, 0.1, 1)
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="R55"]
 material = SubResource("R13")
 size = Vector3(0.61, 0.08, 0.49)
@@ -249,6 +179,10 @@ bottom_radius = 0.085
 height = 0.035
 radial_segments = 12
 
+[sub_resource type="StandardMaterial3D" id="R14"]
+albedo_color = Color(0.9, 0.33, 0.055, 1)
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="R57"]
 material = SubResource("R14")
 size = Vector3(0.61, 0.08, 0.49)
@@ -256,6 +190,10 @@ size = Vector3(0.61, 0.08, 0.49)
 [sub_resource type="BoxMesh" id="R58"]
 material = SubResource("R14")
 size = Vector3(0.045, 0.035, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="R15"]
+albedo_color = Color(0.9, 0.66, 0.22, 1)
+roughness = 0.8
 
 [sub_resource type="BoxMesh" id="R59"]
 material = SubResource("R15")
@@ -267,6 +205,10 @@ size = Vector3(0.045, 0.035, 0.2)
 
 [sub_resource type="BoxShape3D" id="R61"]
 size = Vector3(0.31, 0.72, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="R18"]
+albedo_color = Color(0.88, 0.84, 0.7, 1)
+roughness = 0.8
 
 [sub_resource type="CylinderMesh" id="R62"]
 material = SubResource("R18")
@@ -303,6 +245,10 @@ bottom_radius = 0.09
 height = 0.08
 radial_segments = 12
 
+[sub_resource type="StandardMaterial3D" id="R19"]
+albedo_color = Color(0.73, 0.8, 0.53, 1)
+roughness = 0.8
+
 [sub_resource type="CylinderMesh" id="R67"]
 material = SubResource("R19")
 top_radius = 0.13
@@ -318,11 +264,15 @@ height = 0.08
 radial_segments = 12
 
 [sub_resource type="BoxShape3D" id="R69"]
-size = Vector3(1.0, 0.3, 1.0)
+size = Vector3(1, 0.3, 1)
 
 [sub_resource type="BoxMesh" id="R70"]
 material = SubResource("R1")
 size = Vector3(1.08, 0.045, 1.05)
+
+[sub_resource type="StandardMaterial3D" id="R16"]
+albedo_color = Color(0.78, 0.66, 0.43, 1)
+roughness = 0.8
 
 [sub_resource type="CylinderMesh" id="R71"]
 material = SubResource("R16")
@@ -331,16 +281,16 @@ bottom_radius = 0.43
 height = 0.025
 radial_segments = 12
 
+[sub_resource type="StandardMaterial3D" id="R17"]
+albedo_color = Color(0.86, 0.56, 0.16, 1)
+roughness = 0.8
+
 [sub_resource type="CylinderMesh" id="R72"]
 material = SubResource("R17")
 top_radius = 0.43
 bottom_radius = 0.43
 height = 0.025
 radial_segments = 12
-
-[sub_resource type="BoxMesh" id="R73"]
-material = SubResource("R1")
-size = Vector3(0.055, 0.6, 1.07)
 
 [sub_resource type="BoxShape3D" id="R74"]
 size = Vector3(0.8, 0.65, 0.55)
@@ -367,6 +317,10 @@ size = Vector3(2.8, 0.9, 0.23)
 [sub_resource type="BoxMesh" id="R80"]
 material = SubResource("R1")
 size = Vector3(2.8, 0.055, 0.055)
+
+[sub_resource type="StandardMaterial3D" id="R7"]
+albedo_color = Color(0.85, 0.8, 0.69, 1)
+roughness = 0.8
 
 [sub_resource type="BoxMesh" id="R81"]
 material = SubResource("R7")
@@ -413,6 +367,10 @@ size = Vector3(0.6, 0.035, 0.6)
 [sub_resource type="BoxShape3D" id="R92"]
 size = Vector3(0.85, 1.25, 0.85)
 
+[sub_resource type="StandardMaterial3D" id="R8"]
+albedo_color = Color(0.24, 0.09, 0.38, 1)
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="R93"]
 material = SubResource("R8")
 size = Vector3(0.85, 1.16, 0.85)
@@ -421,90 +379,113 @@ size = Vector3(0.85, 1.16, 0.85)
 material = SubResource("R8")
 size = Vector3(0.94, 0.12, 0.94)
 
-[node name="Kitchen" type="Node3D"]
+[sub_resource type="BoxMesh" id="R36"]
+material = SubResource("R1")
+size = Vector3(1.85, 0.35, 1.2)
 
-[node name="Room" type="Node3D" parent="."]
+[sub_resource type="BoxMesh" id="R37"]
+material = SubResource("R2")
+size = Vector3(1.88, 0.17, 0.08)
 
+[sub_resource type="CylinderMesh" id="R38"]
+material = SubResource("R9")
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.07
+radial_segments = 12
 
-[node name="BackWall" type="MeshInstance3D" parent="Room"]
-position = Vector3(0.0, 2.0, -3.7)
+[sub_resource type="BoxMesh" id="R39"]
+material = SubResource("R1")
+size = Vector3(2.15, 0.32, 1.4)
+
+[sub_resource type="BoxMesh" id="R40"]
+material = SubResource("R9")
+size = Vector3(0.7, 0.9, 0.6)
+
+[sub_resource type="BoxMesh" id="R73"]
+material = SubResource("R1")
+size = Vector3(0.055, 0.6, 1.07)
+
+[node name="Kitchen" type="Node3D" unique_id=587102460]
+
+[node name="Room" type="Node3D" parent="." unique_id=24166632]
+
+[node name="BackWall" type="MeshInstance3D" parent="Room" unique_id=264864697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -3.7)
 mesh = SubResource("R20")
 
-[node name="LeftWall" type="MeshInstance3D" parent="Room"]
-position = Vector3(-4.65, 2.0, -0.5)
+[node name="LeftWall" type="MeshInstance3D" parent="Room" unique_id=1917284435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 2, -0.5)
 mesh = SubResource("R21")
 
-[node name="RightWall" type="MeshInstance3D" parent="Room"]
-position = Vector3(4.65, 2.0, -0.5)
+[node name="RightWall" type="MeshInstance3D" parent="Room" unique_id=1151084603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2, -0.5)
 mesh = SubResource("R21")
 
-[node name="Window" type="MeshInstance3D" parent="Room"]
-position = Vector3(0.0, 2.05, -3.59)
+[node name="Window" type="MeshInstance3D" parent="Room" unique_id=251415442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -3.59)
 mesh = SubResource("R22")
 
-[node name="WindowFrameLeft" type="MeshInstance3D" parent="Room"]
-position = Vector3(-3.9, 2.05, -3.54)
+[node name="WindowFrameLeft" type="MeshInstance3D" parent="Room" unique_id=1884901894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 2.05, -3.54)
 mesh = SubResource("R23")
 
-[node name="WindowFrameMiddle" type="MeshInstance3D" parent="Room"]
-position = Vector3(0.0, 2.05, -3.54)
+[node name="WindowFrameMiddle" type="MeshInstance3D" parent="Room" unique_id=2076211604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -3.54)
 mesh = SubResource("R23")
 
-[node name="WindowFrameRight" type="MeshInstance3D" parent="Room"]
-position = Vector3(3.9, 2.05, -3.54)
+[node name="WindowFrameRight" type="MeshInstance3D" parent="Room" unique_id=1177113083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 2.05, -3.54)
 mesh = SubResource("R23")
 
-[node name="WindowFrameBottom" type="MeshInstance3D" parent="Room"]
-position = Vector3(0.0, 0.8, -3.54)
+[node name="WindowFrameBottom" type="MeshInstance3D" parent="Room" unique_id=916092719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -3.54)
 mesh = SubResource("R24")
 
-[node name="WindowFrameTop" type="MeshInstance3D" parent="Room"]
-position = Vector3(0.0, 3.3, -3.54)
+[node name="WindowFrameTop" type="MeshInstance3D" parent="Room" unique_id=56110128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -3.54)
 mesh = SubResource("R24")
 
-[node name="Sign" type="Label3D" parent="Room"]
-position = Vector3(1.3, 3.23, -3.43)
+[node name="Sign" type="Label3D" parent="Room" unique_id=2091378548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 3.23, -3.43)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.58, 0.18, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "ШАУРМА НА РАЙОНЕ"
 font_size = 82
 outline_size = 8
-text = "ШАУРМА НА РАЙОНЕ"
 
-[node name="MainCounter" type="StaticBody3D" parent="."]
-position = Vector3(0.0, 0.95, 0.3)
+[node name="MainCounter" type="StaticBody3D" parent="." unique_id=1063574284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.3)
 
-[node name="Surface" type="MeshInstance3D" parent="MainCounter"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Surface" type="MeshInstance3D" parent="MainCounter" unique_id=251299941]
 mesh = SubResource("R25")
 
-[node name="Cabinet" type="MeshInstance3D" parent="MainCounter"]
-position = Vector3(0.0, -0.5, 0.0)
+[node name="Cabinet" type="MeshInstance3D" parent="MainCounter" unique_id=1761687571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 mesh = SubResource("R26")
 
-[node name="CounterCollision" type="CollisionShape3D" parent="MainCounter"]
+[node name="CounterCollision" type="CollisionShape3D" parent="MainCounter" unique_id=513871725]
 shape = SubResource("R27")
 
-[node name="ServiceCounter" type="StaticBody3D" parent="."]
-position = Vector3(0.0, 1.23, -1.7)
+[node name="ServiceCounter" type="StaticBody3D" parent="." unique_id=1631403724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.23, -1.7)
 
-[node name="Surface" type="MeshInstance3D" parent="ServiceCounter"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Surface" type="MeshInstance3D" parent="ServiceCounter" unique_id=1836157574]
 mesh = SubResource("R28")
 
-[node name="Cabinet" type="MeshInstance3D" parent="ServiceCounter"]
-position = Vector3(0.0, -0.58, 0.0)
+[node name="Cabinet" type="MeshInstance3D" parent="ServiceCounter" unique_id=1159108896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.58, 0)
 mesh = SubResource("R29")
 
-[node name="CounterCollision" type="CollisionShape3D" parent="ServiceCounter"]
+[node name="CounterCollision" type="CollisionShape3D" parent="ServiceCounter" unique_id=40270778]
 shape = SubResource("R30")
 
-[node name="Stations" type="Node3D" parent="."]
+[node name="Stations" type="Node3D" parent="." unique_id=306274532]
 
-
-[node name="Board1" type="Area3D" parent="Stations"]
-position = Vector3(-0.85, 1.085, 0.8)
+[node name="Board1" type="Area3D" parent="Stations" unique_id=334279569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 1.085, 0.8)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -513,25 +494,24 @@ station_id = &"board_1"
 view_id = &"preparation"
 display_name = "Доска 1"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Board1"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Board1" unique_id=472926067]
 shape = SubResource("R31")
 
-[node name="Board" type="MeshInstance3D" parent="Stations/Board1"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Board" type="MeshInstance3D" parent="Stations/Board1" unique_id=11259862]
 mesh = SubResource("R32")
 
-[node name="Label" type="Label3D" parent="Stations/Board1"]
-position = Vector3(0.0, 0.13, 0.48)
+[node name="Label" type="Label3D" parent="Stations/Board1" unique_id=181484115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Доска 1"
 font_size = 48
 outline_size = 8
-text = "Доска 1"
 
-[node name="Board2" type="Area3D" parent="Stations"]
-position = Vector3(0.85, 1.085, 0.8)
+[node name="Board2" type="Area3D" parent="Stations" unique_id=1815272315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 1.085, 0.8)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -540,25 +520,24 @@ station_id = &"board_2"
 view_id = &"preparation"
 display_name = "Доска 2"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Board2"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Board2" unique_id=55843686]
 shape = SubResource("R31")
 
-[node name="Board" type="MeshInstance3D" parent="Stations/Board2"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Board" type="MeshInstance3D" parent="Stations/Board2" unique_id=791306046]
 mesh = SubResource("R32")
 
-[node name="Label" type="Label3D" parent="Stations/Board2"]
-position = Vector3(0.0, 0.13, 0.48)
+[node name="Label" type="Label3D" parent="Stations/Board2" unique_id=2042291019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Доска 2"
 font_size = 48
 outline_size = 8
-text = "Доска 2"
 
-[node name="Grill1" type="Area3D" parent="Stations"]
-position = Vector3(2.38, 1.43, 0.05)
+[node name="Grill1" type="Area3D" parent="Stations" unique_id=1242951265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.38, 1.43, 0.05)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -567,69 +546,68 @@ station_id = &"grill_1"
 view_id = &"grill"
 display_name = "Гриль 1"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Grill1"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Grill1" unique_id=1557353867]
 shape = SubResource("R33")
 
-[node name="Plate" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Plate" type="MeshInstance3D" parent="Stations/Grill1" unique_id=2125109994]
 mesh = SubResource("R34")
 
-[node name="Ridge0" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, -0.43)
+[node name="Ridge0" type="MeshInstance3D" parent="Stations/Grill1" unique_id=1204050726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.43)
 mesh = SubResource("R35")
 
-[node name="Ridge1" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, -0.344)
+[node name="Ridge1" type="MeshInstance3D" parent="Stations/Grill1" unique_id=935249655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.344)
 mesh = SubResource("R35")
 
-[node name="Ridge2" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, -0.258)
+[node name="Ridge2" type="MeshInstance3D" parent="Stations/Grill1" unique_id=350732970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.258)
 mesh = SubResource("R35")
 
-[node name="Ridge3" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, -0.172)
+[node name="Ridge3" type="MeshInstance3D" parent="Stations/Grill1" unique_id=829709976]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.172)
 mesh = SubResource("R35")
 
-[node name="Ridge4" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, -0.08600000000000002)
+[node name="Ridge4" type="MeshInstance3D" parent="Stations/Grill1" unique_id=469044474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.086)
 mesh = SubResource("R35")
 
-[node name="Ridge5" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, -5.551115123125783e-17)
+[node name="Ridge5" type="MeshInstance3D" parent="Stations/Grill1" unique_id=362656908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -5.551115e-17)
 mesh = SubResource("R35")
 
-[node name="Ridge6" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, 0.08600000000000002)
+[node name="Ridge6" type="MeshInstance3D" parent="Stations/Grill1" unique_id=1508877073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.086)
 mesh = SubResource("R35")
 
-[node name="Ridge7" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, 0.172)
+[node name="Ridge7" type="MeshInstance3D" parent="Stations/Grill1" unique_id=487005220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.172)
 mesh = SubResource("R35")
 
-[node name="Ridge8" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, 0.25799999999999995)
+[node name="Ridge8" type="MeshInstance3D" parent="Stations/Grill1" unique_id=1133597049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.258)
 mesh = SubResource("R35")
 
-[node name="Ridge9" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, 0.3439999999999999)
+[node name="Ridge9" type="MeshInstance3D" parent="Stations/Grill1" unique_id=1777148932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.344)
 mesh = SubResource("R35")
 
-[node name="Ridge10" type="MeshInstance3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.04, 0.4299999999999999)
+[node name="Ridge10" type="MeshInstance3D" parent="Stations/Grill1" unique_id=20637810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
-[node name="Label" type="Label3D" parent="Stations/Grill1"]
-position = Vector3(0.0, 0.18, 0.52)
+[node name="Label" type="Label3D" parent="Stations/Grill1" unique_id=295966625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Гриль 1"
 font_size = 48
 outline_size = 8
-text = "Гриль 1"
 
-[node name="Grill2" type="Area3D" parent="Stations"]
-position = Vector3(3.3, 1.43, 0.05)
+[node name="Grill2" type="Area3D" parent="Stations" unique_id=1463063588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.43, 0.05)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -638,93 +616,68 @@ station_id = &"grill_2"
 view_id = &"grill"
 display_name = "Гриль 2"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Grill2"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Grill2" unique_id=1745057820]
 shape = SubResource("R33")
 
-[node name="Plate" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Plate" type="MeshInstance3D" parent="Stations/Grill2" unique_id=65409850]
 mesh = SubResource("R34")
 
-[node name="Ridge0" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, -0.43)
+[node name="Ridge0" type="MeshInstance3D" parent="Stations/Grill2" unique_id=878451471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.43)
 mesh = SubResource("R35")
 
-[node name="Ridge1" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, -0.344)
+[node name="Ridge1" type="MeshInstance3D" parent="Stations/Grill2" unique_id=214477448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.344)
 mesh = SubResource("R35")
 
-[node name="Ridge2" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, -0.258)
+[node name="Ridge2" type="MeshInstance3D" parent="Stations/Grill2" unique_id=464127382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.258)
 mesh = SubResource("R35")
 
-[node name="Ridge3" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, -0.172)
+[node name="Ridge3" type="MeshInstance3D" parent="Stations/Grill2" unique_id=1094941160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.172)
 mesh = SubResource("R35")
 
-[node name="Ridge4" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, -0.08600000000000002)
+[node name="Ridge4" type="MeshInstance3D" parent="Stations/Grill2" unique_id=1893045290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.086)
 mesh = SubResource("R35")
 
-[node name="Ridge5" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, -5.551115123125783e-17)
+[node name="Ridge5" type="MeshInstance3D" parent="Stations/Grill2" unique_id=806248364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -5.551115e-17)
 mesh = SubResource("R35")
 
-[node name="Ridge6" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, 0.08600000000000002)
+[node name="Ridge6" type="MeshInstance3D" parent="Stations/Grill2" unique_id=673832594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.086)
 mesh = SubResource("R35")
 
-[node name="Ridge7" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, 0.172)
+[node name="Ridge7" type="MeshInstance3D" parent="Stations/Grill2" unique_id=1001954918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.172)
 mesh = SubResource("R35")
 
-[node name="Ridge8" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, 0.25799999999999995)
+[node name="Ridge8" type="MeshInstance3D" parent="Stations/Grill2" unique_id=429853475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.258)
 mesh = SubResource("R35")
 
-[node name="Ridge9" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, 0.3439999999999999)
+[node name="Ridge9" type="MeshInstance3D" parent="Stations/Grill2" unique_id=988512664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.344)
 mesh = SubResource("R35")
 
-[node name="Ridge10" type="MeshInstance3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.04, 0.4299999999999999)
+[node name="Ridge10" type="MeshInstance3D" parent="Stations/Grill2" unique_id=1230174034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
-[node name="Label" type="Label3D" parent="Stations/Grill2"]
-position = Vector3(0.0, 0.18, 0.52)
+[node name="Label" type="Label3D" parent="Stations/Grill2" unique_id=1804771470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Гриль 2"
 font_size = 48
 outline_size = 8
-text = "Гриль 2"
 
-[node name="GrillBase" type="MeshInstance3D" parent="."]
-position = Vector3(2.85, 1.2, 0.05)
-mesh = SubResource("R36")
-
-[node name="GrillFront" type="MeshInstance3D" parent="."]
-position = Vector3(2.85, 1.16, 0.69)
-mesh = SubResource("R37")
-
-[node name="GrillDial2.38" type="MeshInstance3D" parent="."]
-position = Vector3(2.38, 1.28, 0.75)
-mesh = SubResource("R38")
-
-[node name="GrillDial3.3" type="MeshInstance3D" parent="."]
-position = Vector3(3.3, 1.28, 0.75)
-mesh = SubResource("R38")
-
-[node name="Hood" type="MeshInstance3D" parent="."]
-position = Vector3(2.85, 2.65, 0.0)
-mesh = SubResource("R39")
-
-[node name="HoodDuct" type="MeshInstance3D" parent="."]
-position = Vector3(2.85, 3.25, -0.22)
-mesh = SubResource("R40")
-
-[node name="Delivery1" type="Area3D" parent="Stations"]
-position = Vector3(-0.8, 1.425, -1.7)
+[node name="Delivery1" type="Area3D" parent="Stations" unique_id=2099724351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.425, -1.7)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -733,41 +686,41 @@ station_id = &"delivery_1"
 view_id = &"delivery"
 display_name = "Выдача 1"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Delivery1"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Delivery1" unique_id=417289010]
 shape = SubResource("R41")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Delivery1"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Delivery1" unique_id=173271022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R42")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Delivery1"]
-position = Vector3(0.0, 0.0, 0.31)
+[node name="Front" type="MeshInstance3D" parent="Stations/Delivery1" unique_id=594294436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.31)
 mesh = SubResource("R43")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Delivery1"]
-position = Vector3(0.0, 0.0, -0.31)
+[node name="Back" type="MeshInstance3D" parent="Stations/Delivery1" unique_id=589016686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.31)
 mesh = SubResource("R43")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Delivery1"]
-position = Vector3(-0.635, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Delivery1" unique_id=137300833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0, 0)
 mesh = SubResource("R44")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Delivery1"]
-position = Vector3(0.635, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Delivery1" unique_id=62306792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
-[node name="Label" type="Label3D" parent="Stations/Delivery1"]
-position = Vector3(0.0, 0.18, 0.4)
+[node name="Label" type="Label3D" parent="Stations/Delivery1" unique_id=306837650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Выдача 1"
 font_size = 48
 outline_size = 8
-text = "Выдача 1"
 
-[node name="Delivery2" type="Area3D" parent="Stations"]
-position = Vector3(0.75, 1.425, -1.7)
+[node name="Delivery2" type="Area3D" parent="Stations" unique_id=366716837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.425, -1.7)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -776,41 +729,41 @@ station_id = &"delivery_2"
 view_id = &"delivery"
 display_name = "Выдача 2"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Delivery2"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Delivery2" unique_id=1900486379]
 shape = SubResource("R41")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Delivery2"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Delivery2" unique_id=1918678465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R42")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Delivery2"]
-position = Vector3(0.0, 0.0, 0.31)
+[node name="Front" type="MeshInstance3D" parent="Stations/Delivery2" unique_id=843521134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.31)
 mesh = SubResource("R43")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Delivery2"]
-position = Vector3(0.0, 0.0, -0.31)
+[node name="Back" type="MeshInstance3D" parent="Stations/Delivery2" unique_id=1236318679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.31)
 mesh = SubResource("R43")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Delivery2"]
-position = Vector3(-0.635, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Delivery2" unique_id=1948099357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0, 0)
 mesh = SubResource("R44")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Delivery2"]
-position = Vector3(0.635, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Delivery2" unique_id=196865738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
-[node name="Label" type="Label3D" parent="Stations/Delivery2"]
-position = Vector3(0.0, 0.18, 0.4)
+[node name="Label" type="Label3D" parent="Stations/Delivery2" unique_id=1268334310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Выдача 2"
 font_size = 48
 outline_size = 8
-text = "Выдача 2"
 
-[node name="Ingredient_chicken" type="Area3D" parent="Stations"]
-position = Vector3(-2.8, 1.17, -0.48)
+[node name="Ingredient_chicken" type="Area3D" parent="Stations" unique_id=95475200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -819,75 +772,69 @@ station_id = &"chicken"
 view_id = &"preparation"
 display_name = "Курица"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_chicken"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_chicken" unique_id=512716091]
 shape = SubResource("R45")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1785510391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R46")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.0, 0.0, 0.27499999999999997)
+[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=320343356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
 mesh = SubResource("R47")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.0, 0.0, -0.27499999999999997)
+[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1477267982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
 mesh = SubResource("R47")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(-0.33499999999999996, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1523901374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.33499999999999996, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1887010426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.0, -0.045, 0.0)
+[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=949919949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
 mesh = SubResource("R49")
 
-[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(-0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 0.0, 0.0)
+[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1924566539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
 mesh = SubResource("R50")
 
-[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.0, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 13.0, 0.0)
+[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1841406763]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
 mesh = SubResource("R50")
 
-[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 26.0, 0.0)
+[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=462518037]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
 mesh = SubResource("R50")
 
-[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(-0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 39.0, 0.0)
+[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=911557646]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
 mesh = SubResource("R50")
 
-[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.0, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 52.0, 0.0)
+[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1486348467]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
 mesh = SubResource("R50")
 
-[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 65.0, 0.0)
+[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_chicken" unique_id=1480908260]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
 mesh = SubResource("R50")
 
-[node name="Label" type="Label3D" parent="Stations/Ingredient_chicken"]
-position = Vector3(0.0, 0.04, 0.36)
+[node name="Label" type="Label3D" parent="Stations/Ingredient_chicken" unique_id=458595005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Курица"
 font_size = 40
 outline_size = 8
-text = "Курица"
 
-[node name="Ingredient_beef" type="Area3D" parent="Stations"]
-position = Vector3(-2.05, 1.17, -0.48)
+[node name="Ingredient_beef" type="Area3D" parent="Stations" unique_id=1810694166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -896,75 +843,69 @@ station_id = &"beef"
 view_id = &"preparation"
 display_name = "Говядина"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_beef"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_beef" unique_id=945568038]
 shape = SubResource("R45")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1413302124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R46")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.0, 0.0, 0.27499999999999997)
+[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1309530194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
 mesh = SubResource("R47")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.0, 0.0, -0.27499999999999997)
+[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=18792122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
 mesh = SubResource("R47")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(-0.33499999999999996, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1610434067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.33499999999999996, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1991783461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.0, -0.045, 0.0)
+[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=949028792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
 mesh = SubResource("R51")
 
-[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(-0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 0.0, 0.0)
+[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1310803270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
 mesh = SubResource("R52")
 
-[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.0, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 13.0, 0.0)
+[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=354533333]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
 mesh = SubResource("R52")
 
-[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 26.0, 0.0)
+[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1601692000]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
 mesh = SubResource("R52")
 
-[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(-0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 39.0, 0.0)
+[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1826564233]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
 mesh = SubResource("R52")
 
-[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.0, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 52.0, 0.0)
+[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=1199748466]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
 mesh = SubResource("R52")
 
-[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 65.0, 0.0)
+[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_beef" unique_id=447136414]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
 mesh = SubResource("R52")
 
-[node name="Label" type="Label3D" parent="Stations/Ingredient_beef"]
-position = Vector3(0.0, 0.04, 0.36)
+[node name="Label" type="Label3D" parent="Stations/Ingredient_beef" unique_id=1208162539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Говядина"
 font_size = 40
 outline_size = 8
-text = "Говядина"
 
-[node name="Ingredient_cucumber" type="Area3D" parent="Stations"]
-position = Vector3(-1.2999999999999998, 1.17, -0.48)
+[node name="Ingredient_cucumber" type="Area3D" parent="Stations" unique_id=1403801233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -973,69 +914,69 @@ station_id = &"cucumber"
 view_id = &"preparation"
 display_name = "Огурцы"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_cucumber"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_cucumber" unique_id=1746931718]
 shape = SubResource("R45")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=1062272509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R46")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.0, 0.0, 0.27499999999999997)
+[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=100123507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
 mesh = SubResource("R47")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.0, 0.0, -0.27499999999999997)
+[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=1020070686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
 mesh = SubResource("R47")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(-0.33499999999999996, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=2065554237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.33499999999999996, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=254421584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.0, -0.045, 0.0)
+[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=2146084962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
 mesh = SubResource("R53")
 
-[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(-0.2, 0.035, -0.13)
+[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=859566475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
 mesh = SubResource("R54")
 
-[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.0, 0.035, -0.13)
+[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=354074285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.13)
 mesh = SubResource("R54")
 
-[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.2, 0.035, -0.13)
+[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=392795778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, -0.13)
 mesh = SubResource("R54")
 
-[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(-0.2, 0.035, 0.12)
+[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=1304552243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, 0.12)
 mesh = SubResource("R54")
 
-[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.0, 0.035, 0.12)
+[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=726476230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0.12)
 mesh = SubResource("R54")
 
-[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.2, 0.035, 0.12)
+[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_cucumber" unique_id=36606695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R54")
 
-[node name="Label" type="Label3D" parent="Stations/Ingredient_cucumber"]
-position = Vector3(0.0, 0.04, 0.36)
+[node name="Label" type="Label3D" parent="Stations/Ingredient_cucumber" unique_id=446738022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Огурцы"
 font_size = 40
 outline_size = 8
-text = "Огурцы"
 
-[node name="Ingredient_pickled_cucumber" type="Area3D" parent="Stations"]
-position = Vector3(-0.5499999999999998, 1.17, -0.48)
+[node name="Ingredient_pickled_cucumber" type="Area3D" parent="Stations" unique_id=2066544623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1044,69 +985,69 @@ station_id = &"pickled_cucumber"
 view_id = &"preparation"
 display_name = "Сол. огурцы"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_pickled_cucumber"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=747600655]
 shape = SubResource("R45")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=821587253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R46")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.0, 0.0, 0.27499999999999997)
+[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=2056429117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
 mesh = SubResource("R47")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.0, 0.0, -0.27499999999999997)
+[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=22569524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
 mesh = SubResource("R47")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(-0.33499999999999996, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=2062036251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.33499999999999996, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=517064918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.0, -0.045, 0.0)
+[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=1412547281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
 mesh = SubResource("R55")
 
-[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(-0.2, 0.035, -0.13)
+[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=736873597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
 mesh = SubResource("R56")
 
-[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.0, 0.035, -0.13)
+[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=625151540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.13)
 mesh = SubResource("R56")
 
-[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.2, 0.035, -0.13)
+[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=46715264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, -0.13)
 mesh = SubResource("R56")
 
-[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(-0.2, 0.035, 0.12)
+[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=660123693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, 0.12)
 mesh = SubResource("R56")
 
-[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.0, 0.035, 0.12)
+[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=1164229404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0.12)
 mesh = SubResource("R56")
 
-[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.2, 0.035, 0.12)
+[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=973658939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R56")
 
-[node name="Label" type="Label3D" parent="Stations/Ingredient_pickled_cucumber"]
-position = Vector3(0.0, 0.04, 0.36)
+[node name="Label" type="Label3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=844554981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Сол. огурцы"
 font_size = 40
 outline_size = 8
-text = "Сол. огурцы"
 
-[node name="Ingredient_carrot" type="Area3D" parent="Stations"]
-position = Vector3(0.20000000000000018, 1.17, -0.48)
+[node name="Ingredient_carrot" type="Area3D" parent="Stations" unique_id=2092566445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1115,75 +1056,69 @@ station_id = &"carrot"
 view_id = &"preparation"
 display_name = "Морковь"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_carrot"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_carrot" unique_id=905629057]
 shape = SubResource("R45")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=202040100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R46")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.0, 0.0, 0.27499999999999997)
+[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1451424365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
 mesh = SubResource("R47")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.0, 0.0, -0.27499999999999997)
+[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=303099753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
 mesh = SubResource("R47")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(-0.33499999999999996, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1906329558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.33499999999999996, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1886347082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.0, -0.045, 0.0)
+[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1801453771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
 mesh = SubResource("R57")
 
-[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(-0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 0.0, 0.0)
+[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=815738046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
 mesh = SubResource("R58")
 
-[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.0, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 13.0, 0.0)
+[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1147125555]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
 mesh = SubResource("R58")
 
-[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 26.0, 0.0)
+[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1134437196]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
 mesh = SubResource("R58")
 
-[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(-0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 39.0, 0.0)
+[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1016000848]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
 mesh = SubResource("R58")
 
-[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.0, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 52.0, 0.0)
+[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=755145700]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
 mesh = SubResource("R58")
 
-[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 65.0, 0.0)
+[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_carrot" unique_id=1380009396]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
 mesh = SubResource("R58")
 
-[node name="Label" type="Label3D" parent="Stations/Ingredient_carrot"]
-position = Vector3(0.0, 0.04, 0.36)
+[node name="Label" type="Label3D" parent="Stations/Ingredient_carrot" unique_id=72662926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Морковь"
 font_size = 40
 outline_size = 8
-text = "Морковь"
 
-[node name="Ingredient_fries" type="Area3D" parent="Stations"]
-position = Vector3(0.9500000000000002, 1.17, -0.48)
+[node name="Ingredient_fries" type="Area3D" parent="Stations" unique_id=1967860041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1192,75 +1127,69 @@ station_id = &"fries"
 view_id = &"preparation"
 display_name = "Фри"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_fries"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_fries" unique_id=1258038299]
 shape = SubResource("R45")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.0, -0.11, 0.0)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=602254389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
 mesh = SubResource("R46")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.0, 0.0, 0.27499999999999997)
+[node name="Front" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=1398773257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
 mesh = SubResource("R47")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.0, 0.0, -0.27499999999999997)
+[node name="Back" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=88542105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
 mesh = SubResource("R47")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(-0.33499999999999996, 0.0, 0.0)
+[node name="Left" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=1810730864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.33499999999999996, 0.0, 0.0)
+[node name="Right" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=439585847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
 mesh = SubResource("R48")
 
-[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.0, -0.045, 0.0)
+[node name="Contents" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=235488971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
 mesh = SubResource("R59")
 
-[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(-0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 0.0, 0.0)
+[node name="Portion0" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=1045903159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
 mesh = SubResource("R60")
 
-[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.0, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 13.0, 0.0)
+[node name="Portion1" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=179939862]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
 mesh = SubResource("R60")
 
-[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.2, 0.035, -0.13)
-rotation_degrees = Vector3(0.0, 26.0, 0.0)
+[node name="Portion2" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=183493134]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
 mesh = SubResource("R60")
 
-[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(-0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 39.0, 0.0)
+[node name="Portion3" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=573017726]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
 mesh = SubResource("R60")
 
-[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.0, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 52.0, 0.0)
+[node name="Portion4" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=1840653450]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
 mesh = SubResource("R60")
 
-[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.2, 0.035, 0.12)
-rotation_degrees = Vector3(0.0, 65.0, 0.0)
+[node name="Portion5" type="MeshInstance3D" parent="Stations/Ingredient_fries" unique_id=616063817]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
 mesh = SubResource("R60")
 
-[node name="Label" type="Label3D" parent="Stations/Ingredient_fries"]
-position = Vector3(0.0, 0.04, 0.36)
+[node name="Label" type="Label3D" parent="Stations/Ingredient_fries" unique_id=827958184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Фри"
 font_size = 40
 outline_size = 8
-text = "Фри"
 
-[node name="Sauce0" type="Area3D" parent="Stations"]
-position = Vector3(-2.65, 1.38, 1.06)
+[node name="Sauce0" type="Area3D" parent="Stations" unique_id=1529218932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 1.38, 1.06)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1269,33 +1198,33 @@ station_id = &"basic_sauce"
 view_id = &"preparation"
 display_name = "Базовый соус"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce0"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce0" unique_id=206681285]
 shape = SubResource("R61")
 
-[node name="Bottle" type="MeshInstance3D" parent="Stations/Sauce0"]
-position = Vector3(0.0, -0.03, 0.0)
+[node name="Bottle" type="MeshInstance3D" parent="Stations/Sauce0" unique_id=923460026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
 mesh = SubResource("R62")
 
-[node name="Cap" type="MeshInstance3D" parent="Stations/Sauce0"]
-position = Vector3(0.0, 0.28, 0.0)
+[node name="Cap" type="MeshInstance3D" parent="Stations/Sauce0" unique_id=1844880205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 mesh = SubResource("R63")
 
-[node name="Nozzle" type="MeshInstance3D" parent="Stations/Sauce0"]
-position = Vector3(0.0, 0.38, 0.0)
+[node name="Nozzle" type="MeshInstance3D" parent="Stations/Sauce0" unique_id=1423358969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
-[node name="Label" type="Label3D" parent="Stations/Sauce0"]
-position = Vector3(0.0, -0.1, 0.18)
+[node name="Label" type="Label3D" parent="Stations/Sauce0" unique_id=539531350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Базовый"
 font_size = 30
 outline_size = 8
-text = "Базовый"
 
-[node name="Sauce1" type="Area3D" parent="Stations"]
-position = Vector3(-2.2, 1.38, 1.06)
+[node name="Sauce1" type="Area3D" parent="Stations" unique_id=317876882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.38, 1.06)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1304,33 +1233,33 @@ station_id = &"cheese_sauce"
 view_id = &"preparation"
 display_name = "Сырный соус"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce1"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce1" unique_id=818047664]
 shape = SubResource("R61")
 
-[node name="Bottle" type="MeshInstance3D" parent="Stations/Sauce1"]
-position = Vector3(0.0, -0.03, 0.0)
+[node name="Bottle" type="MeshInstance3D" parent="Stations/Sauce1" unique_id=1811100313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
 mesh = SubResource("R65")
 
-[node name="Cap" type="MeshInstance3D" parent="Stations/Sauce1"]
-position = Vector3(0.0, 0.28, 0.0)
+[node name="Cap" type="MeshInstance3D" parent="Stations/Sauce1" unique_id=330867046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 mesh = SubResource("R66")
 
-[node name="Nozzle" type="MeshInstance3D" parent="Stations/Sauce1"]
-position = Vector3(0.0, 0.38, 0.0)
+[node name="Nozzle" type="MeshInstance3D" parent="Stations/Sauce1" unique_id=2055662461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
-[node name="Label" type="Label3D" parent="Stations/Sauce1"]
-position = Vector3(0.0, -0.1, 0.18)
+[node name="Label" type="Label3D" parent="Stations/Sauce1" unique_id=1343223966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Сырный"
 font_size = 30
 outline_size = 8
-text = "Сырный"
 
-[node name="Sauce2" type="Area3D" parent="Stations"]
-position = Vector3(-1.75, 1.38, 1.06)
+[node name="Sauce2" type="Area3D" parent="Stations" unique_id=1910737723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.38, 1.06)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1339,33 +1268,33 @@ station_id = &"garlic_sauce"
 view_id = &"preparation"
 display_name = "Чесночный соус"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce2"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce2" unique_id=902648843]
 shape = SubResource("R61")
 
-[node name="Bottle" type="MeshInstance3D" parent="Stations/Sauce2"]
-position = Vector3(0.0, -0.03, 0.0)
+[node name="Bottle" type="MeshInstance3D" parent="Stations/Sauce2" unique_id=1325032410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
 mesh = SubResource("R67")
 
-[node name="Cap" type="MeshInstance3D" parent="Stations/Sauce2"]
-position = Vector3(0.0, 0.28, 0.0)
+[node name="Cap" type="MeshInstance3D" parent="Stations/Sauce2" unique_id=41079856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 mesh = SubResource("R68")
 
-[node name="Nozzle" type="MeshInstance3D" parent="Stations/Sauce2"]
-position = Vector3(0.0, 0.38, 0.0)
+[node name="Nozzle" type="MeshInstance3D" parent="Stations/Sauce2" unique_id=1119588129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
-[node name="Label" type="Label3D" parent="Stations/Sauce2"]
-position = Vector3(0.0, -0.1, 0.18)
+[node name="Label" type="Label3D" parent="Stations/Sauce2" unique_id=894761139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Чесн."
 font_size = 30
 outline_size = 8
-text = "Чесн."
 
-[node name="Lavash0" type="Area3D" parent="Stations"]
-position = Vector3(-3.5, 1.52, 0.73)
+[node name="Lavash0" type="Area3D" parent="Stations" unique_id=920988701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.52, 0.73)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1374,37 +1303,37 @@ station_id = &"plain_lavash"
 view_id = &"preparation"
 display_name = "Обычный лаваш"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Lavash0"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Lavash0" unique_id=169113993]
 shape = SubResource("R69")
 
-[node name="Shelf" type="MeshInstance3D" parent="Stations/Lavash0"]
-position = Vector3(0.0, -0.12, 0.0)
+[node name="Shelf" type="MeshInstance3D" parent="Stations/Lavash0" unique_id=1030943758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 mesh = SubResource("R70")
 
-[node name="Sheet0" type="MeshInstance3D" parent="Stations/Lavash0"]
-position = Vector3(0.0, -0.07, 0.0)
+[node name="Sheet0" type="MeshInstance3D" parent="Stations/Lavash0" unique_id=1997779984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
 mesh = SubResource("R71")
 
-[node name="Sheet1" type="MeshInstance3D" parent="Stations/Lavash0"]
-position = Vector3(0.0, -0.04200000000000001, 0.0)
+[node name="Sheet1" type="MeshInstance3D" parent="Stations/Lavash0" unique_id=256412669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.042, 0)
 mesh = SubResource("R71")
 
-[node name="Sheet2" type="MeshInstance3D" parent="Stations/Lavash0"]
-position = Vector3(0.0, -0.014000000000000005, 0.0)
+[node name="Sheet2" type="MeshInstance3D" parent="Stations/Lavash0" unique_id=903423951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R71")
 
-[node name="Label" type="Label3D" parent="Stations/Lavash0"]
-position = Vector3(0.0, 0.09, 0.57)
+[node name="Label" type="Label3D" parent="Stations/Lavash0" unique_id=1856235831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Обычный лаваш"
 font_size = 34
 outline_size = 8
-text = "Обычный лаваш"
 
-[node name="Lavash1" type="Area3D" parent="Stations"]
-position = Vector3(-3.5, 1.13, 1.35)
+[node name="Lavash1" type="Area3D" parent="Stations" unique_id=312459607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.13, 1.35)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1413,45 +1342,37 @@ station_id = &"cheese_lavash"
 view_id = &"preparation"
 display_name = "Сырный лаваш"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Lavash1"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Lavash1" unique_id=259361499]
 shape = SubResource("R69")
 
-[node name="Shelf" type="MeshInstance3D" parent="Stations/Lavash1"]
-position = Vector3(0.0, -0.12, 0.0)
+[node name="Shelf" type="MeshInstance3D" parent="Stations/Lavash1" unique_id=576116308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 mesh = SubResource("R70")
 
-[node name="Sheet0" type="MeshInstance3D" parent="Stations/Lavash1"]
-position = Vector3(0.0, -0.07, 0.0)
+[node name="Sheet0" type="MeshInstance3D" parent="Stations/Lavash1" unique_id=2034291707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
 mesh = SubResource("R72")
 
-[node name="Sheet1" type="MeshInstance3D" parent="Stations/Lavash1"]
-position = Vector3(0.0, -0.04200000000000001, 0.0)
+[node name="Sheet1" type="MeshInstance3D" parent="Stations/Lavash1" unique_id=2083429183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.042, 0)
 mesh = SubResource("R72")
 
-[node name="Sheet2" type="MeshInstance3D" parent="Stations/Lavash1"]
-position = Vector3(0.0, -0.014000000000000005, 0.0)
+[node name="Sheet2" type="MeshInstance3D" parent="Stations/Lavash1" unique_id=1022369307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R72")
 
-[node name="Label" type="Label3D" parent="Stations/Lavash1"]
-position = Vector3(0.0, 0.09, 0.57)
+[node name="Label" type="Label3D" parent="Stations/Lavash1" unique_id=1987860857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Сырный лаваш"
 font_size = 34
 outline_size = 8
-text = "Сырный лаваш"
 
-[node name="RackLeg-4.02" type="MeshInstance3D" parent="."]
-position = Vector3(-4.02, 1.3, 0.73)
-mesh = SubResource("R73")
-
-[node name="RackLeg-2.97" type="MeshInstance3D" parent="."]
-position = Vector3(-2.97, 1.3, 0.73)
-mesh = SubResource("R73")
-
-[node name="CashRegister" type="Area3D" parent="Stations"]
-position = Vector3(2.35, 1.62, -1.65)
+[node name="CashRegister" type="Area3D" parent="Stations" unique_id=969749472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 1.62, -1.65)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1460,37 +1381,37 @@ station_id = &"cash_register"
 view_id = &"delivery"
 display_name = "Касса"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/CashRegister"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/CashRegister" unique_id=2018857612]
 shape = SubResource("R74")
 
-[node name="Base" type="MeshInstance3D" parent="Stations/CashRegister"]
-position = Vector3(0.0, -0.23, 0.0)
+[node name="Base" type="MeshInstance3D" parent="Stations/CashRegister" unique_id=1403364140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
 mesh = SubResource("R75")
 
-[node name="Stand" type="MeshInstance3D" parent="Stations/CashRegister"]
-position = Vector3(0.0, -0.05, -0.08)
+[node name="Stand" type="MeshInstance3D" parent="Stations/CashRegister" unique_id=211835592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.08)
 mesh = SubResource("R76")
 
-[node name="Frame" type="MeshInstance3D" parent="Stations/CashRegister"]
-position = Vector3(0.0, 0.16, 0.0)
+[node name="Frame" type="MeshInstance3D" parent="Stations/CashRegister" unique_id=1118613616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 mesh = SubResource("R77")
 
-[node name="Screen" type="MeshInstance3D" parent="Stations/CashRegister"]
-position = Vector3(0.0, 0.16, 0.075)
+[node name="Screen" type="MeshInstance3D" parent="Stations/CashRegister" unique_id=751582050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.075)
 mesh = SubResource("R78")
 
-[node name="Label" type="Label3D" parent="Stations/CashRegister"]
-position = Vector3(0.0, 0.17, 0.12)
+[node name="Label" type="Label3D" parent="Stations/CashRegister" unique_id=12065647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.12)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Касса"
 font_size = 52
 outline_size = 8
-text = "Касса"
 
-[node name="Receipts" type="Area3D" parent="Stations"]
-position = Vector3(-0.7, 2.4, -2.35)
+[node name="Receipts" type="Area3D" parent="Stations" unique_id=267217662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 2.4, -2.35)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1499,49 +1420,49 @@ station_id = &"receipts"
 view_id = &"orders"
 display_name = "Рейка чеков"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Receipts"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Receipts" unique_id=1884567699]
 shape = SubResource("R79")
 
-[node name="Rail" type="MeshInstance3D" parent="Stations/Receipts"]
-position = Vector3(0.0, 0.4, 0.0)
+[node name="Rail" type="MeshInstance3D" parent="Stations/Receipts" unique_id=1202550493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 mesh = SubResource("R80")
 
-[node name="Paper0" type="MeshInstance3D" parent="Stations/Receipts"]
-position = Vector3(-0.9, -0.05, 0.0)
+[node name="Paper0" type="MeshInstance3D" parent="Stations/Receipts" unique_id=2124287215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, -0.05, 0)
 mesh = SubResource("R81")
 
-[node name="Clip0" type="MeshInstance3D" parent="Stations/Receipts"]
-position = Vector3(-0.9, 0.32, 0.04)
+[node name="Clip0" type="MeshInstance3D" parent="Stations/Receipts" unique_id=299153491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.32, 0.04)
 mesh = SubResource("R82")
 
-[node name="Paper1" type="MeshInstance3D" parent="Stations/Receipts"]
-position = Vector3(0.0, -0.05, 0.0)
+[node name="Paper1" type="MeshInstance3D" parent="Stations/Receipts" unique_id=1771055484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 mesh = SubResource("R81")
 
-[node name="Clip1" type="MeshInstance3D" parent="Stations/Receipts"]
-position = Vector3(0.0, 0.32, 0.04)
+[node name="Clip1" type="MeshInstance3D" parent="Stations/Receipts" unique_id=76476792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0.04)
 mesh = SubResource("R82")
 
-[node name="Paper2" type="MeshInstance3D" parent="Stations/Receipts"]
-position = Vector3(0.9, -0.05, 0.0)
+[node name="Paper2" type="MeshInstance3D" parent="Stations/Receipts" unique_id=822052917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, -0.05, 0)
 mesh = SubResource("R81")
 
-[node name="Clip2" type="MeshInstance3D" parent="Stations/Receipts"]
-position = Vector3(0.9, 0.32, 0.04)
+[node name="Clip2" type="MeshInstance3D" parent="Stations/Receipts" unique_id=966701014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.32, 0.04)
 mesh = SubResource("R82")
 
-[node name="Label" type="Label3D" parent="Stations/Receipts"]
-position = Vector3(0.0, 0.66, 0.05)
+[node name="Label" type="Label3D" parent="Stations/Receipts" unique_id=724444638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.05)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Чеки"
 font_size = 58
 outline_size = 8
-text = "Чеки"
 
-[node name="Phone" type="Area3D" parent="Stations"]
-position = Vector3(-4.04, 1.77, -0.9)
+[node name="Phone" type="Area3D" parent="Stations" unique_id=809043885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.04, 1.77, -0.9)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1550,69 +1471,68 @@ station_id = &"phone"
 view_id = &"phone"
 display_name = "Телефон"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Phone"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Phone" unique_id=1851109115]
 shape = SubResource("R83")
 
-[node name="Body" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Body" type="MeshInstance3D" parent="Stations/Phone" unique_id=1125607967]
 mesh = SubResource("R84")
 
-[node name="Display" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.07, 0.15, 0.13)
+[node name="Display" type="MeshInstance3D" parent="Stations/Phone" unique_id=979386785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.15, 0.13)
 mesh = SubResource("R85")
 
-[node name="Receiver" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(-0.17, 0.0, 0.17)
+[node name="Receiver" type="MeshInstance3D" parent="Stations/Phone" unique_id=10626855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0, 0.17)
 mesh = SubResource("R86")
 
-[node name="Key0" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.01, -0.05, 0.13)
+[node name="Key0" type="MeshInstance3D" parent="Stations/Phone" unique_id=810965219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.05, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key1" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.08499999999999999, -0.05, 0.13)
+[node name="Key1" type="MeshInstance3D" parent="Stations/Phone" unique_id=1192349097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.05, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key2" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.16, -0.05, 0.13)
+[node name="Key2" type="MeshInstance3D" parent="Stations/Phone" unique_id=1081737027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.05, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key3" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.01, -0.135, 0.13)
+[node name="Key3" type="MeshInstance3D" parent="Stations/Phone" unique_id=628807987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.135, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key4" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.08499999999999999, -0.135, 0.13)
+[node name="Key4" type="MeshInstance3D" parent="Stations/Phone" unique_id=391492027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.135, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key5" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.16, -0.135, 0.13)
+[node name="Key5" type="MeshInstance3D" parent="Stations/Phone" unique_id=958128570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.135, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key6" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.01, -0.22000000000000003, 0.13)
+[node name="Key6" type="MeshInstance3D" parent="Stations/Phone" unique_id=774630053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.22, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key7" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.08499999999999999, -0.22000000000000003, 0.13)
+[node name="Key7" type="MeshInstance3D" parent="Stations/Phone" unique_id=1190650185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.22, 0.13)
 mesh = SubResource("R87")
 
-[node name="Key8" type="MeshInstance3D" parent="Stations/Phone"]
-position = Vector3(0.16, -0.22000000000000003, 0.13)
+[node name="Key8" type="MeshInstance3D" parent="Stations/Phone" unique_id=23709212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.22, 0.13)
 mesh = SubResource("R87")
 
-[node name="Label" type="Label3D" parent="Stations/Phone"]
-position = Vector3(0.0, 0.58, 0.15)
+[node name="Label" type="Label3D" parent="Stations/Phone" unique_id=1461445210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0.15)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "Телефон"
 font_size = 46
 outline_size = 8
-text = "Телефон"
 
-[node name="Trash" type="Area3D" parent="Stations"]
-position = Vector3(-3.65, 0.58, 2.05)
+[node name="Trash" type="Area3D" parent="Stations" unique_id=809502803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 0.58, 2.05)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1621,33 +1541,32 @@ station_id = &"trash"
 view_id = &"cleaning"
 display_name = "Мусор"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Trash"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Trash" unique_id=569024920]
 shape = SubResource("R88")
 
-[node name="Bin" type="MeshInstance3D" parent="Stations/Trash"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Bin" type="MeshInstance3D" parent="Stations/Trash" unique_id=978466051]
 mesh = SubResource("R89")
 
-[node name="Rim" type="MeshInstance3D" parent="Stations/Trash"]
-position = Vector3(0.0, 0.56, 0.0)
+[node name="Rim" type="MeshInstance3D" parent="Stations/Trash" unique_id=875106308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
 mesh = SubResource("R90")
 
-[node name="Opening" type="MeshInstance3D" parent="Stations/Trash"]
-position = Vector3(0.0, 0.615, 0.0)
+[node name="Opening" type="MeshInstance3D" parent="Stations/Trash" unique_id=779010436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.615, 0)
 mesh = SubResource("R91")
 
-[node name="Label" type="Label3D" parent="Stations/Trash"]
-position = Vector3(0.0, 0.18, 0.46)
+[node name="Label" type="Label3D" parent="Stations/Trash" unique_id=393285970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.46)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "МУСОР"
 font_size = 46
 outline_size = 8
-text = "МУСОР"
 
-[node name="Mystery" type="Area3D" parent="Stations"]
-position = Vector3(3.6, 0.7, 1.95)
+[node name="Mystery" type="Area3D" parent="Stations" unique_id=754928270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.7, 1.95)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1656,93 +1575,123 @@ station_id = &"mystery_filling"
 view_id = &"cleaning"
 display_name = "Таинственная начинка"
 
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Mystery"]
+[node name="FocusShape" type="CollisionShape3D" parent="Stations/Mystery" unique_id=133245650]
 shape = SubResource("R92")
 
-[node name="Bin" type="MeshInstance3D" parent="Stations/Mystery"]
-position = Vector3(0.0, 0.0, 0.0)
+[node name="Bin" type="MeshInstance3D" parent="Stations/Mystery" unique_id=1381295931]
 mesh = SubResource("R93")
 
-[node name="Lid" type="MeshInstance3D" parent="Stations/Mystery"]
-position = Vector3(0.0, 0.63, 0.0)
+[node name="Lid" type="MeshInstance3D" parent="Stations/Mystery" unique_id=1757482325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.63, 0)
 mesh = SubResource("R94")
 
-[node name="Label" type="Label3D" parent="Stations/Mystery"]
-position = Vector3(0.0, 0.16, 0.49)
+[node name="Label" type="Label3D" parent="Stations/Mystery" unique_id=1797166562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.49)
+pixel_size = 0.003
 billboard = 1
 modulate = Color(0.88, 0.72, 1, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
-pixel_size = 0.003
+text = "?
+Таинственная
+начинка"
 font_size = 34
 outline_size = 8
-text = "?\nТаинственная\nначинка"
 
-[node name="CounterLight" type="OmniLight3D" parent="."]
-position = Vector3(-0.4, 3.0, 1.0)
+[node name="GrillBase" type="MeshInstance3D" parent="." unique_id=1591592657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.2, 0.05)
+mesh = SubResource("R36")
+
+[node name="GrillFront" type="MeshInstance3D" parent="." unique_id=1169224849]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.16, 0.69)
+mesh = SubResource("R37")
+
+[node name="GrillDial2.38" type="MeshInstance3D" parent="." unique_id=1053102536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.38, 1.28, 0.75)
+mesh = SubResource("R38")
+
+[node name="GrillDial3.3" type="MeshInstance3D" parent="." unique_id=1241788316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.28, 0.75)
+mesh = SubResource("R38")
+
+[node name="Hood" type="MeshInstance3D" parent="." unique_id=1838410740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.65, 0)
+mesh = SubResource("R39")
+
+[node name="HoodDuct" type="MeshInstance3D" parent="." unique_id=761597186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.25, -0.22)
+mesh = SubResource("R40")
+
+[node name="RackLeg-4.02" type="MeshInstance3D" parent="." unique_id=717363987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 1.3, 0.73)
+mesh = SubResource("R73")
+
+[node name="RackLeg-2.97" type="MeshInstance3D" parent="." unique_id=618803698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.97, 1.3, 0.73)
+mesh = SubResource("R73")
+
+[node name="CounterLight" type="OmniLight3D" parent="." unique_id=1827850373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 3, 1)
 light_color = Color(1, 0.79, 0.53, 1)
 light_energy = 0.8
 omni_range = 6.0
 
-[node name="WindowFill" type="OmniLight3D" parent="."]
-position = Vector3(0.0, 2.5, -2.8)
+[node name="WindowFill" type="OmniLight3D" parent="." unique_id=151684623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -2.8)
 light_color = Color(0.38, 0.55, 1, 1)
-light_energy = 1.0
-omni_range = 5.0
 
-[node name="GrillLight" type="OmniLight3D" parent="."]
-position = Vector3(2.8, 2.3, 0.2)
+[node name="GrillLight" type="OmniLight3D" parent="." unique_id=1212659677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.3, 0.2)
 light_color = Color(1, 0.73, 0.4, 1)
-light_energy = 1.0
 omni_range = 2.5
 
-[node name="CameraRig" type="Node3D" parent="."]
+[node name="CameraRig" type="Node3D" parent="." unique_id=2015567491]
 script = ExtResource("1_rig")
 
-[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=823399972]
 current = true
 near = 0.03
 far = 80.0
 
-[node name="Views" type="Node3D" parent="CameraRig"]
+[node name="Views" type="Node3D" parent="CameraRig" unique_id=2143336789]
 
-[node name="overview" type="Marker3D" parent="CameraRig/Views"]
-position = Vector3(0, 3.45, 6.5)
+[node name="overview" type="Marker3D" parent="CameraRig/Views" unique_id=328232301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 6.5)
 metadata/target = Vector3(0, 1.3, -0.4)
 metadata/display_name = "Общий вид"
 metadata/fov = 55.0
 
-[node name="preparation" type="Marker3D" parent="CameraRig/Views"]
-position = Vector3(0, 4.4, 4.5)
+[node name="preparation" type="Marker3D" parent="CameraRig/Views" unique_id=1062765172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 4.5)
 metadata/target = Vector3(0, 1.08, 0.45)
 metadata/display_name = "Сборка"
 metadata/fov = 62.0
 
-[node name="grill" type="Marker3D" parent="CameraRig/Views"]
-position = Vector3(3.3, 2.7, 2.9)
+[node name="grill" type="Marker3D" parent="CameraRig/Views" unique_id=815505314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 2.7, 2.9)
 metadata/target = Vector3(2.85, 1.3, 0.05)
 metadata/display_name = "Гриль"
 metadata/fov = 48.0
 
-[node name="delivery" type="Marker3D" parent="CameraRig/Views"]
-position = Vector3(0.3, 2.5, 0.7)
+[node name="delivery" type="Marker3D" parent="CameraRig/Views" unique_id=501789343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.5, 0.7)
 metadata/target = Vector3(0.4, 1.45, -1.7)
 metadata/display_name = "Выдача"
 metadata/fov = 65.0
 
-[node name="orders" type="Marker3D" parent="CameraRig/Views"]
-position = Vector3(-0.5, 2.5, 0.8)
+[node name="orders" type="Marker3D" parent="CameraRig/Views" unique_id=1690759981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.5, 0.8)
 metadata/target = Vector3(-0.7, 2.4, -2.35)
 metadata/display_name = "Чеки"
 metadata/fov = 52.0
 
-[node name="phone" type="Marker3D" parent="CameraRig/Views"]
-position = Vector3(-2.6, 2.4, 1.6)
+[node name="phone" type="Marker3D" parent="CameraRig/Views" unique_id=426048554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.4, 1.6)
 metadata/target = Vector3(-4.05, 1.8, -0.9)
 metadata/display_name = "Телефон"
 metadata/fov = 52.0
 
-[node name="cleaning" type="Marker3D" parent="CameraRig/Views"]
-position = Vector3(0, 2.6, 7.0)
+[node name="cleaning" type="Marker3D" parent="CameraRig/Views" unique_id=1724656503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 7)
 metadata/target = Vector3(0, 0.9, 1.8)
 metadata/display_name = "Уборка"
 metadata/fov = 62.0
