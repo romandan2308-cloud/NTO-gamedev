@@ -23,7 +23,8 @@ func run() -> void:
 	var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
 	# Неверный край должен оставить шаг/блюдо прежними и дать объяснение.
 	tap(camera.unproject_position(board.get_node("Fold_right").global_position))
-	expect(kitchen.fulfillment.dish(&"1").fold_step == 0 and not kitchen.fulfillment.last_error.is_empty(), "Неверный сгиб прошёл молча")
+	expect(kitchen.fulfillment.dish(&"1").fold_step == 0 and kitchen.preparation._readout.text.contains("Следующий шаг"),
+		"Неверный сгиб прошёл молча")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		tap(camera.unproject_position(board.get_node("Fold_" + String(edge)).global_position))
 		kitchen.session.advance(DishModel.GEOMETRY.fold_seconds)
