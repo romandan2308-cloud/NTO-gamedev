@@ -206,7 +206,9 @@ func _open_working_scene() -> void:
 	await _settle()
 	_shift = current_scene as ShiftController
 	_shift.set_process(false)
-	await _click(_shift.get_node("Overlay/Navigation/Buttons/preparation"))
+	_shift._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	await _click(_shift.receipt.get_node("ReceiptButton"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Board1"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))

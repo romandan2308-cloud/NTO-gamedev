@@ -4,7 +4,9 @@ func run() -> void:
 	await part1()
 	await lesson()
 	kitchen.session.advance(200.0)
-	await click(kitchen.get_node("Overlay/Navigation/Buttons/preparation"))
+	kitchen._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	for source: StringName in [&"cucumber", &"basic_sauce"]:
 		await ingredient(source)
 		for index: int in range(20):
@@ -28,7 +30,9 @@ func run() -> void:
 	kitchen.observe()
 	expect(kitchen.step == 9, "Реальные сгибы не завершили урок")
 	await lesson()
-	await click(kitchen.get_node("Overlay/Navigation/Buttons/grill"))
+	kitchen._camera_rig.select_view(&"grill")
+	await process_frame
+	await process_frame
 	await click(kitchen.grill._choices[0])
 	var popup: PopupMenu = kitchen.grill._choices[0].get_popup()
 	motion(Vector2(popup.position) + Vector2(20, 12))
@@ -43,7 +47,9 @@ func run() -> void:
 	if not kitchen._mode_chosen:
 		await AudioTestCleanup.finish(self,1)
 		return
-	await click(kitchen.get_node("Overlay/Navigation/Buttons/preparation"))
+	kitchen._camera_rig.select_view(&"preparation")
+	await process_frame
+	await process_frame
 	tap(board_point(Vector2(0.5, 0.5)))
 	await settle()
 	expect(kitchen.fulfillment.held_order == &"1" and kitchen._camera_rig.current_view == &"overview", "Захват не переводит в общий вид")
@@ -57,7 +63,9 @@ func run() -> void:
 	expect(kitchen.step == 11 and kitchen.fulfillment.held_order == &"1", "Снятие готового блюда не завершает урок")
 	await lesson()
 	await ingredient(&"delivery_1", false)
-	await click(kitchen.get_node("Overlay/Navigation/Buttons/delivery"))
+	kitchen._camera_rig.select_view(&"delivery")
+	await process_frame
+	await process_frame
 	await ingredient(&"cash_register", false)
 	expect(kitchen.fulfillment_panel.is_open(), "Касса недоступна мышью")
 	await click(kitchen.fulfillment_panel._numbers.get_node("Number1"))

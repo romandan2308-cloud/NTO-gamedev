@@ -141,89 +141,32 @@ offset_right = -24.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
-
-[node name="Background" type="Panel" parent="Overlay/Navigation"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_hud")
-
-[node name="Buttons" type="HBoxContainer" parent="Overlay/Navigation"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 34.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 8
 
 [node name="ViewName" type="Label" parent="Overlay/Navigation"]
-layout_mode = 0
-offset_right = 1232.0
-offset_bottom = 28.0
+layout_mode = 1
+anchor_right = 1.0
+offset_bottom = 30.0
+grow_horizontal = 2
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("Style_hud")
 text = "Общий вид"
 mouse_filter = 2
 
-[node name="overview" type="Button" parent="Overlay/Navigation/Buttons"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 48)
-theme_override_font_sizes/font_size = 18
-toggle_mode = true
-text = "Общий вид"
-
-[node name="preparation" type="Button" parent="Overlay/Navigation/Buttons"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 48)
-theme_override_font_sizes/font_size = 18
-toggle_mode = true
-text = "Сборка"
-
-[node name="grill" type="Button" parent="Overlay/Navigation/Buttons"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 48)
-theme_override_font_sizes/font_size = 18
-toggle_mode = true
-text = "Гриль"
-
-[node name="delivery" type="Button" parent="Overlay/Navigation/Buttons"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 48)
-theme_override_font_sizes/font_size = 18
-toggle_mode = true
-text = "Выдача"
-
-[node name="orders" type="Button" parent="Overlay/Navigation/Buttons"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 48)
-theme_override_font_sizes/font_size = 18
-toggle_mode = true
-text = "Чеки"
-
-[node name="phone" type="Button" parent="Overlay/Navigation/Buttons"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 48)
-theme_override_font_sizes/font_size = 18
-toggle_mode = true
-text = "Телефон"
-
-[node name="cleaning" type="Button" parent="Overlay/Navigation/Buttons"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(130, 48)
-theme_override_font_sizes/font_size = 18
-toggle_mode = true
-text = "Уборка"
+[node name="ReturnToOverview" type="Button" parent="Overlay/Navigation"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -210.0
+offset_top = 34.0
+offset_right = 210.0
+offset_bottom = 86.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 23
+text = "↓  Общий вид"
+tooltip_text = "Вернуться к общему виду"
 
 [node name="HelpScreen" type="Control" parent="Overlay"]
 visible = false
@@ -270,7 +213,7 @@ horizontal_alignment = 1
 [node name="Instructions" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Нажмите на рабочую зону, чтобы приблизить её.\n\nКонтейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.\n\n«Осмотр» сбрасывает выбор. Нижние кнопки меняют ракурс.\n\nОкно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
+text = "Нажмите на рабочую зону, чтобы приблизить её.\n\nКонтейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.\n\n«Осмотр» сбрасывает выбор. Стрелка внизу возвращает к общему виду.\n\nОкно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
 autowrap_mode = 3
 
 [node name="CloseButton" type="Button" parent="Overlay/HelpScreen/Center/Panel/Buttons"]

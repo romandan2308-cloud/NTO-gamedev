@@ -37,7 +37,7 @@ var _previous_picking: bool = false
 @onready var _pause_button: Button = $Overlay/Margin/Controls/PauseButton
 @onready var _pause_screen: Control = $Overlay/PauseScreen
 @onready var _camera_rig: KitchenCameraRig = $World/Kitchen/CameraRig
-@onready var _view_buttons: HBoxContainer = $Overlay/Navigation/Buttons
+@onready var _return_to_overview: Button = $Overlay/Navigation/ReturnToOverview
 @onready var _view_caption: Label = $Overlay/Navigation/ViewName
 @onready var interaction: InteractionController = $Interaction
 @onready var _help_screen: Control = $Overlay/HelpScreen
@@ -56,12 +56,10 @@ func _ready() -> void:
 	# обработчика object picking на каждой Area3D.
 	get_viewport().physics_object_picking = false
 	_camera_rig.view_changed.connect(_on_view_changed)
-	for child: Node in _view_buttons.get_children():
-		var button := child as Button
-		button.pressed.connect(_on_view_requested.bind(StringName(button.name)))
+	_return_to_overview.pressed.connect(_on_view_requested.bind(&"overview"))
 	interaction.view_requested.connect(_on_view_requested)
 	interaction.selection_changed.connect(_refresh_view_caption)
-	_on_view_changed(_camera_rig.current_view)
+	_on_view_changed()
 	var errors: PackedStringArray = TIMING.validation_errors()
 	var loaded: GameDataCatalog.LoadResult = GameDataCatalog.load_checked()
 	errors.append_array(loaded.errors)
@@ -77,6 +75,7 @@ func _ready() -> void:
 		_pause_button.disabled = true
 		return
 	interaction.configure(_camera_rig.camera, loaded.catalog)
+	_camera_rig.interaction = interaction
 	session = ShiftSession.new(TIMING)
 	session.phase_changed.connect(_on_phase_changed)
 	session.pause_changed.connect(_on_pause_changed)
@@ -215,7 +214,6 @@ func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
 	_pause_button.visible = session.can_pause
 	_update_clock()
 	_sync_tree_pause()
-	_update_view_buttons()
 	_sync_interaction_state()
 
 
@@ -248,7 +246,6 @@ func _on_pause_changed(paused: bool) -> void:
 	_world.visible = not paused
 	_pause_screen.visible = paused
 	_sync_tree_pause()
-	_update_view_buttons()
 	_sync_interaction_state()
 
 
@@ -278,6 +275,7 @@ func _sync_interaction_state() -> void:
 		grill.refresh()
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
 	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()) or (fulfillment_panel != null and fulfillment_panel.is_open()) or (menu_panel != null and menu_panel.is_open()))
+	_update_view_navigation()
 	if preparation != null:
 		preparation.refresh()
 
@@ -298,11 +296,9 @@ func _on_view_requested(view_id: StringName) -> void:
 	_camera_rig.select_view(view_id)
 
 
-func _on_view_changed(view_id: StringName) -> void:
+func _on_view_changed(_view_id: StringName = &"") -> void:
 	_refresh_view_caption()
-	for child: Node in _view_buttons.get_children():
-		var button := child as Button
-		button.set_pressed_no_signal(StringName(button.name) == view_id)
+	_update_view_navigation()
 
 
 func _refresh_view_caption() -> void:
@@ -325,10 +321,10 @@ func _refresh_view_caption() -> void:
 	_view_caption.text = "%s · %s" % [_camera_rig.view_name(_camera_rig.current_view), tool_name]
 
 
-func _update_view_buttons() -> void:
-	var locked: bool = session.clock.paused or session.phase == ShiftSession.Phase.REPORT
-	for child: Node in _view_buttons.get_children():
-		(child as Button).disabled = locked
+func _update_view_navigation() -> void:
+	var blocked: bool = session == null or session.clock.paused or session.phase == ShiftSession.Phase.REPORT or interaction._ui_blocked
+	_return_to_overview.visible = not blocked and _camera_rig.current_view != &"overview"
+	_camera_rig.set_cursor_look_enabled(not blocked)
 
 
 func _sync_tree_pause() -> void:
