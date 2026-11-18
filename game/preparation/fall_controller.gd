@@ -29,7 +29,7 @@ func _refresh_button() -> void:
 	_floor_button.visible = not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
 
 
-func host_for(state: Dictionary) -> FallingDishBody:
+func host_for(state: Dictionary, filling_top: float) -> FallingDishBody:
 	var id: StringName = state.id
 	if _bodies.has(id) and _bodies[id].sequence != state.fall_sequence:
 		_bodies[id].freeze = true
@@ -38,7 +38,7 @@ func host_for(state: Dictionary) -> FallingDishBody:
 	if not _bodies.has(id):
 		var body := FallingDishBody.new()
 		body.name = "FallingDish_" + String(id).replace(":", "_")
-		body.configure(state, _shift.fulfillment)
+		body.configure(state, _shift.fulfillment, filling_top)
 		_shift.get_node("World").add_child(body)
 		body.global_position = state.floor_position
 		_bodies[id] = body

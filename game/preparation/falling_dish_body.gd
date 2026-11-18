@@ -8,7 +8,7 @@ var impact_notifications: int = 0
 var _flow: OrderFulfillmentService
 
 
-func configure(state: Dictionary, flow: OrderFulfillmentService) -> void:
+func configure(state: Dictionary, flow: OrderFulfillmentService, filling_top: float) -> void:
 	_flow = flow
 	order_id = state.order_id
 	sequence = state.fall_sequence
@@ -25,7 +25,7 @@ func configure(state: Dictionary, flow: OrderFulfillmentService) -> void:
 	var collision := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	var rolled: bool = state.readiness != DishModel.Readiness.ASSEMBLING
-	var height: float = 0.34 if rolled else maxf(0.06, state.geometry.max_height + 0.02)
+	var height: float = 0.34 if rolled else maxf(0.06, filling_top + 0.01)
 	box.size = Vector3(0.86, height, 0.34) if rolled else Vector3(1.24, height, 0.74)
 	collision.shape = box
 	# Свёрнутый меш центрирован на 0,145, его нижняя кромка ниже origin.
