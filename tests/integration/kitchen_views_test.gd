@@ -40,6 +40,16 @@ func _run() -> void:
 		transforms[area.station_id] = area.global_transform
 		areas[area.station_id] = area
 	_expect(areas.size() == 22, "Неполный набор рабочих зон")
+	var rotisserie: Node3D = kitchen.get_node("Rotisserie")
+	var left_spit: Node3D = rotisserie.get_node("Spit1")
+	var right_spit: Node3D = rotisserie.get_node("Spit2")
+	_expect(rotisserie.position.x > areas[&"grill_2"].position.x and rotisserie.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"Вертел стоит слева от гриля или реагирует на взаимодействие")
+	_expect(left_spit.has_node("Meat") and right_spit.has_node("Meat"), "На вертелах отсутствует мясо")
+	var initial_angles := Vector2(left_spit.rotation.y, right_spit.rotation.y)
+	await process_frame
+	await process_frame
+	_expect(left_spit.rotation.y > initial_angles.x and right_spit.rotation.y > initial_angles.y, "Вертела не вращаются в обычной сцене")
 	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"cash_register", &"receipts", &"phone", &"trash", &"mystery_filling"]:
 		_expect(areas.has(id), "Отсутствует обязательная зона %s" % id)
 	var loaded: GameDataCatalog.LoadResult = GameDataCatalog.load_checked()

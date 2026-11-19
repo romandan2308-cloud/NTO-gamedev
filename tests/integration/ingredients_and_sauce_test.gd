@@ -25,7 +25,9 @@ func _test_ingredients() -> void:
 	var copy: Dictionary = f.model.draft(&"board_1")
 	copy.layers[&"carrot"][0] = 999.0
 	copy.actual[&"carrot"] = 999.0
+	copy.sauce_positions[&"basic_sauce"][0] = Vector2.ZERO
 	_expect(f.model.draft(&"board_1").layers[&"carrot"][0] == 0.0 and f.model.draft(&"board_1").actual[&"carrot"] == 30.0, "Снимок меняет продуктовый слой")
+	_expect(f.model.draft(&"board_1").sauce_positions[&"basic_sauce"][0] == Vector2(0.5, 0.5), "Снимок меняет точку нанесения соуса")
 	var mixed := _ready_fixture()
 	mixed.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 3.0)
 	mixed.model.apply_ingredient(&"cucumber", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0)
@@ -115,7 +117,10 @@ func _test_sauce_animation() -> void:
 	await _click_area(&"basic_sauce")
 	var filling: FillingView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView/Filling")
 	var solid_top: float = filling.settled_top
-	var point: Vector2 = _board_point(Vector2(0.5, 0.5))
+	var piece: FillingView.Piece = filling._pieces[&"chicken"].values()[0]
+	var first_center := Vector2(piece.center.x, piece.center.z)
+	var first_uv: Vector2 = first_center / PreparationService.LAVASH_SIZE + Vector2(0.5, 0.5)
+	var point: Vector2 = _board_point(first_uv)
 	var cost: float = _shift.economy.expenses
 	_send_button(point, true)
 	_shift.session.advance(1.0)
@@ -129,7 +134,9 @@ func _test_sauce_animation() -> void:
 	var initial_width: float = drop.mark.scale.x
 	_expect(drop.replaces_patch and drop.mark.position.y > solid_top + 0.15,
 		"Капля сразу появилась на начинке")
-	_near(drop.resting.origin.y - FillingView.SAUCE_HEIGHT * 0.5, solid_top, "Соус осел внутри начинки")
+	_expect(absf(drop.resting.origin.y - FillingView.SAUCE_HEIGHT * 0.5 - solid_top) <= 0.0021, "Соус осел внутри начинки")
+	_expect(Vector2(drop.mark.position.x, drop.mark.position.z).distance_to(first_center) < 0.0001, "Капля падает в стороне от курсора")
+	_expect(Vector2(drop.resting.origin.x, drop.resting.origin.z).distance_to(first_center) < 0.0001, "Капля сместилась при приземлении")
 	_expect(drop.mark._rebound == 0.0 and drop.mark._spread > 0.0, "Соус не использует анимацию жидкости")
 	for frame: int in range(5):
 		await physics_frame
@@ -152,15 +159,26 @@ func _test_sauce_animation() -> void:
 
 	_send_button(point, true)
 	_shift.session.advance(0.5)
-	var repeat: FillingView.SauceDrop = drops.get(31)
+	var repeat: FillingView.SauceDrop = drops.get(0)
 	_expect(repeat != null and not repeat.replaces_patch, "Повторная капля не появилась поверх нанесённого слоя")
-	_shift.session.advance(0.5)
+	_shift.session.advance(0.25)
 	_send_button(point, false)
-	_expect(drops.size() == 1 and drops.get(31) == repeat, "Долгое удержание перезапускает текущую каплю")
+	_expect(drops.size() == 1 and drops.get(0) == repeat, "Долгое удержание перезапускает текущую каплю")
+	var second_uv := Vector2(0.54, 0.55) if first_uv.x <= 0.5 else Vector2(0.46, 0.45)
+	var second_center: Vector2 = (second_uv - Vector2(0.5, 0.5)) * PreparationService.LAVASH_SIZE
+	var second_point: Vector2 = _board_point(second_uv)
+	_send_button(second_point, true)
+	_motion(_board_point(Vector2(0.60, 0.60)))
+	_shift.session.advance(0.25)
+	_send_button(second_point, false)
+	var second: FillingView.SauceDrop = drops.get(1)
+	_expect(second != null and Vector2(second.resting.origin.x, second.resting.origin.z).distance_to(second_center) < 0.0001,
+		"Второй клик в той же ячейке не создал каплю в точке курсора")
+	_near(model._dish(&"board_1").sauce_coverage(&"basic_sauce"), 1.0 / 35.0, "Визуальные капли изменили покрытие рецепта")
 	_near(_shift.economy.expenses - cost, 3.0, "Анимация изменила стоимость соуса")
 	_expect(_shift.fulfillment.fold_edge(&"1", &"left"), "Не начался сгиб для проверки капли")
 	_shift.preparation.sync_views()
-	_expect(drops.is_empty() and filling._layers[&"basic_sauce"].visible_instance_count == 1,
+	_expect(drops.is_empty() and filling._layers[&"basic_sauce"].visible_instance_count == 2,
 		"Сгиб оставил каплю в воздухе или удалил соус")
 
 

@@ -6,6 +6,7 @@ var _shift: ShiftController
 var _boards: Dictionary[StringName, KitchenFocusArea] = {}
 var _views: Dictionary[StringName, DraftView] = {}
 var _painting_board: StringName = &""
+var _sauce_press := Vector2.INF
 var _step: int = 0
 var _spatula_source := Vector2(-1, -1)
 var _remove_mode: bool = false
@@ -186,6 +187,10 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 			_message = "Удерживайте лопатку над начинкой на лаваше."
 	elif model.can_apply(_shift.interaction.selected_ingredient_id):
 		_painting_board = target.station_id
+		if _shift.interaction.tool_mode == InteractionController.ToolMode.SAUCE:
+			var uv: Vector2 = _surface_uv(target)
+			if Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
+				_sauce_press = uv
 		_message = "Удерживайте ЛКМ над лавашем."
 	else:
 		_message = "Выберите лаваш, продукт или соус."
@@ -198,6 +203,9 @@ func _advance(delta: float, _elapsed: float) -> void:
 		var area := hit.get("collider") as KitchenFocusArea
 		if area != null and area.station_id in [_painting_board, &"work_surface"]:
 			var uv: Vector2 = _surface_uv(_boards[_painting_board])
+			var start_stroke: bool = _sauce_press.is_finite()
+			if start_stroke:
+				uv = _sauce_press
 			if area.station_id == _painting_board and Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv) and not model.draft(_painting_board).is_empty():
 				_step += 1
 				var amount: float = 0.0
@@ -208,8 +216,10 @@ func _advance(delta: float, _elapsed: float) -> void:
 					else:
 						amount = model.move_filling(_painting_board, _spatula_source, uv, limit)
 				elif model.can_apply(_shift.interaction.selected_ingredient_id):
-					amount = model.apply_ingredient(StringName("prep:apply:%d" % _step), _painting_board, _shift.interaction.selected_ingredient_id, uv, delta)
+					amount = model.apply_ingredient(StringName("prep:apply:%d" % _step), _painting_board,
+						_shift.interaction.selected_ingredient_id, uv, delta, start_stroke)
 				if amount > 0.0:
+					_sauce_press = Vector2.INF
 					if _shift.interaction.tool_mode in [InteractionController.ToolMode.SCOOP, InteractionController.ToolMode.SAUCE]:
 						sync_views(_painting_board, uv)
 					else:
@@ -285,6 +295,7 @@ func sync_views(pouring_board: StringName = &"", pour_from: Vector2 = Vector2.IN
 
 func _stop_painting() -> void:
 	_painting_board = &""
+	_sauce_press = Vector2.INF
 	if _message == "Отпустите ЛКМ, чтобы остановиться.":
 		_message = "Нанесение остановлено."
 		refresh()
