@@ -3,6 +3,7 @@ extends RefCounted
 
 enum Readiness { ASSEMBLING, FOLDED, COOKED, BURNT }
 const GEOMETRY: DraftGeometryRules = preload("res://data/balance/draft_geometry.tres")
+const SAUCE_STAMP_SPACING: float = 0.028
 
 var id: StringName
 var order_id: StringName
@@ -35,6 +36,7 @@ var waste_amount: float = 0.0
 var paid_cost: float = 0.0
 var waste_cost: float = 0.0
 var _cost_layers: Dictionary[StringName, PackedFloat64Array] = {}
+var _sauce_positions: Dictionary[StringName, PackedVector2Array] = {}
 
 
 func geometry() -> Dictionary:
@@ -96,6 +98,17 @@ func add_amount(ingredient: StringName, category: StringName, cell: int, amount:
 		cells[cell] += amount
 	if category == &"meat":
 		meat_amount += amount
+
+
+func record_sauce_position(ingredient: StringName, position: Vector2, start_stroke: bool) -> void:
+	var positions: PackedVector2Array = _sauce_positions.get(ingredient, PackedVector2Array())
+	if not positions.is_empty() and not start_stroke:
+		var distance: Vector2 = (positions[-1] - position) * PreparationService.LAVASH_SIZE
+		if distance.length_squared() < SAUCE_STAMP_SPACING * SAUCE_STAMP_SPACING:
+			return
+	if not positions.has(position):
+		positions.append(position)
+		_sauce_positions[ingredient] = positions
 
 
 func edit_solid(from: int, to: int, amount: float, remove: bool) -> float:
@@ -171,7 +184,8 @@ func snapshot() -> Dictionary:
 		"readiness": readiness, "heat": heat, "heat_target": heat_target, "reached_target": reached_target, "heat_seconds": heat_seconds,
 		"cooling_started": cooling_started, "seconds_after_ready": seconds_after_ready, "seconds_since_removed": seconds_since_removed,
 		"actual": actual_amounts(), "layers": _layer_snapshots(), "categories": categories.duplicate(),
-		"sauce_coverage": _coverage_snapshots(), "waste_by_ingredient": waste_by_ingredient.duplicate(),
+		"sauce_coverage": _coverage_snapshots(), "sauce_positions": _sauce_positions.duplicate(true),
+		"waste_by_ingredient": waste_by_ingredient.duplicate(),
 		"fold_step": fold_step, "fold_remaining": fold_remaining, "falls": falls,
 		"fall_sequence": fall_sequence, "floor_position": floor_position,
 		"geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount, "paid_cost": paid_cost, "waste_cost": waste_cost}

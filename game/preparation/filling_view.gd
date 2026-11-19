@@ -49,13 +49,13 @@ class Piece:
 
 class SauceDrop:
 	var mark: SpillMark
-	var index: int
 	var resting: Transform3D
 	var replaces_patch: bool
 
 
 var _layers: Dictionary[StringName, MultiMesh] = {}
 var _snapshot: Dictionary = {}
+var _sauce_positions: Dictionary = {}
 var _pieces: Dictionary[StringName, Dictionary] = {}
 var _airborne: Array[Piece] = []
 var _sauce_drops: Dictionary[StringName, Dictionary] = {}
@@ -75,13 +75,14 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 		_settle_all()
 	if not exposed or not on_board or state.fold_remaining > 0.0 or state.fold_step > 0:
 		for sauce: StringName in _sauce_drops:
-			for cell: int in _sauce_drops[sauce].keys():
-				_settle_sauce(sauce, cell)
+			for index: int in _sauce_drops[sauce].keys():
+				_settle_sauce(sauce, index)
 	if not exposed or _snapshot == state.layers:
 		return
 	var previous: Dictionary = _snapshot
 	_snapshot = state.layers
 	var pouring: bool = on_board and pour_from.is_finite()
+	var pour_cell: int = PreparationService.cell_at(pour_from) if pouring else -1
 	var pour_position: Vector2 = (pour_from - Vector2(0.5, 0.5)) * PreparationService.LAVASH_SIZE
 	var solids: Array[StringName] = []
 	var sauces: Array[StringName] = []
@@ -102,44 +103,51 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 	_airborne.clear()
 	settled_top = SHEET_TOP
 	for cell: int in range(CELL_COUNT):
-		var top: float = _arrange_solids(cell, solids, counts, next_pieces, pouring, pour_position)
-		for sauce: StringName in sauces:
-			if _snapshot[sauce][cell] < DishModel.GEOMETRY.sauce_visible_minimum:
-				continue
-			var before: float = previous[sauce][cell] if previous.has(sauce) else 0.0
-			var applied: bool = pouring and _snapshot[sauce][cell] > before
-			_arrange_sauce(sauce, cell, counts[sauce], top, before, pour_position if applied else Vector2.INF)
-			counts[sauce] += 1
-			top += SAUCE_HEIGHT
-		settled_top = maxf(settled_top, top)
+		settled_top = maxf(settled_top, _arrange_solids(cell, solids, counts, next_pieces, pouring, pour_position))
+	_pieces = next_pieces
+	for sauce: StringName in sauces:
+		var positions: PackedVector2Array = state.sauce_positions[sauce]
+		var old_positions: PackedVector2Array = _sauce_positions.get(sauce, PackedVector2Array())
+		var batch: MultiMesh = _layers[sauce]
+		if positions.size() > batch.instance_count:
+			batch.instance_count = maxi(positions.size(), batch.instance_count * 2)
+		var applied_index: int = -1
+		if pouring and (not previous.has(sauce) or _snapshot[sauce][pour_cell] > previous[sauce][pour_cell]):
+			applied_index = positions.find(pour_from)
+		for index: int in range(positions.size()):
+			_arrange_sauce(sauce, index, positions[index], index == applied_index, index >= old_positions.size())
+		counts[sauce] = positions.size()
+	_sauce_positions = state.sauce_positions
 	for ingredient: StringName in _layers:
 		_layers[ingredient].visible_instance_count = counts.get(ingredient, 0)
-	_pieces = next_pieces
 	_sync_mystery_light()
 	set_physics_process(not _airborne.is_empty())
 
 
-func _arrange_sauce(sauce: StringName, cell: int, index: int, top: float, before: float, pour_position: Vector2) -> void:
+func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, new_patch: bool) -> void:
 	var batch: MultiMesh = _layers[sauce]
-	var center: Vector2 = _cell_center(cell)
-	var size := Vector3(CELL_SIZE.x * 0.90, SAUCE_HEIGHT, CELL_SIZE.y * 0.90)
+	var center: Vector2 = (uv - Vector2(0.5, 0.5)) * PreparationService.LAVASH_SIZE
+	var edge: Vector2 = PreparationService.LAVASH_SIZE * 0.5 - center.abs()
+	_rng.seed = hash(Vector2i(sauce.hash(), index))
+	var width: Vector2 = (CELL_SIZE * _rng.randf_range(0.78, 1.08)).min((2.0 * edge).max(Vector2.ONE * 0.001))
+	var size := Vector3(width.x, SAUCE_HEIGHT, width.y)
+	var top: float = _sauce_support(PreparationService.cell_at(uv), center) + _rng.randf_range(0.0, 0.002)
 	var landing := Vector3(center.x, top + SAUCE_HEIGHT / 2.0, center.y)
-	var drop: SauceDrop = _sauce_drops[sauce].get(cell)
-	if drop == null and pour_position.is_finite():
+	settled_top = maxf(settled_top, top + SAUCE_HEIGHT)
+	var drop: SauceDrop = _sauce_drops[sauce].get(index)
+	if drop == null and applied:
 		drop = SauceDrop.new()
-		drop.replaces_patch = before < DishModel.GEOMETRY.sauce_visible_minimum
+		drop.replaces_patch = new_patch
 		var mark := SpillMark.new()
 		mark.mesh = batch.mesh
 		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mark.settled.connect(_settle_sauce.bind(sauce, cell), CONNECT_ONE_SHOT)
+		mark.settled.connect(_settle_sauce.bind(sauce, index), CONNECT_ONE_SHOT)
 		add_child(mark)
-		var offset: Vector2 = pour_position - center
-		mark.launch_liquid(landing, Vector3(offset.x, 0.0, offset.y), _rng, size)
+		mark.launch_liquid(landing, Vector3.ZERO, _rng, size)
 		drop.mark = mark
-		_sauce_drops[sauce][cell] = drop
+		_sauce_drops[sauce][index] = drop
 	var resting := Transform3D(Basis.from_scale(size), landing)
 	if drop != null:
-		drop.index = index
 		drop.resting = resting
 		# A fresh patch lands with the drop. Further drops spread over the existing sauce.
 		drop.mark.retarget(landing if drop.replaces_patch else landing + Vector3.UP * 0.0015)
@@ -148,13 +156,26 @@ func _arrange_sauce(sauce: StringName, cell: int, index: int, top: float, before
 	batch.set_instance_transform(index, resting)
 
 
-func _settle_sauce(sauce: StringName, cell: int) -> void:
-	var drop: SauceDrop = _sauce_drops[sauce][cell]
-	_layers[sauce].set_instance_transform(drop.index, drop.resting)
+func _sauce_support(cell: int, center: Vector2) -> float:
+	var top: float = SHEET_TOP
+	for pieces: Dictionary in _pieces.values():
+		for portion: int in range(MAX_PIECES):
+			var piece: Piece = pieces.get(Vector2i(cell, portion))
+			if piece == null:
+				break
+			var offset: Vector2 = (center - Vector2(piece.center.x, piece.center.z)).rotated(piece.rotation.y)
+			if (offset / Vector2(piece.size.x, piece.size.z)).length_squared() <= 0.25:
+				top = maxf(top, piece.center.y + piece.size.y * 0.5)
+	return top
+
+
+func _settle_sauce(sauce: StringName, index: int) -> void:
+	var drop: SauceDrop = _sauce_drops[sauce][index]
+	_layers[sauce].set_instance_transform(index, drop.resting)
 	drop.mark.hide()
 	drop.mark.set_physics_process(false)
 	drop.mark.queue_free()
-	_sauce_drops[sauce].erase(cell)
+	_sauce_drops[sauce].erase(index)
 
 
 func _sync_mystery_light() -> void:

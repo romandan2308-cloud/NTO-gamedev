@@ -82,7 +82,8 @@ func source(ingredient_id: StringName) -> Dictionary:
 	return _sources.get(ingredient_id, {}).duplicate(true)
 
 
-func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient_id: StringName, position: Vector2, seconds: float) -> float:
+func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient_id: StringName,
+		position: Vector2, seconds: float, start_stroke: bool = true) -> float:
 	if not can_apply(ingredient_id):
 		_reject("Этот продукт пока не наносится")
 		return 0.0
@@ -106,9 +107,16 @@ func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient
 	# Повтор финансовой операции не создаёт вторую порцию.
 	if used.status != EconomyService.Status.APPLIED:
 		return 0.0
-	var cell: int = mini(floori(position.y * ROWS), ROWS - 1) * COLUMNS + mini(floori(position.x * COLUMNS), COLUMNS - 1)
-	_drafts[board_id].add_amount(ingredient_id, _sources[ingredient_id].category, cell, used.entry.amount, used.entry.expense)
+	var dish: DishModel = _drafts[board_id]
+	var category: StringName = _sources[ingredient_id].category
+	dish.add_amount(ingredient_id, category, cell_at(position), used.entry.amount, used.entry.expense)
+	if category == &"sauce":
+		dish.record_sauce_position(ingredient_id, position, start_stroke)
 	return used.entry.amount
+
+
+static func cell_at(position: Vector2) -> int:
+	return mini(floori(position.y * ROWS), ROWS - 1) * COLUMNS + mini(floori(position.x * COLUMNS), COLUMNS - 1)
 
 
 func _active_order(board_id: StringName) -> Dictionary:

@@ -7,6 +7,7 @@ var _shift: ShiftController
 var _summaries: Dictionary[StringName, Button] = {}
 var order_id: StringName = &"1"
 var _numbers: HBoxContainer
+var _instructions: Label
 var _title: Label
 var _modal: ColorRect
 var _status: Label
@@ -36,10 +37,10 @@ func configure(shift: ShiftController) -> void:
 	_numbers.name = "OrderNumbers"
 	content.add_child(_numbers)
 	_shift.interaction.world_pressed.connect(func(target: KitchenFocusArea, _point: Vector3) -> void:
-		if target.station_id == &"cash_register" and _shift.fulfillment.held_order.is_empty() and not _shift.orders.snapshots().is_empty():
-			open_panel(_shift.orders.snapshots()[0].id))
+		if target.station_id == &"cash_register" and _shift.fulfillment.held_order.is_empty():
+			_open_register())
 	_title = _label(content, "", 26)
-	_label(content, "Сгибы: нажимайте кнопку шага или подсвеченный край.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
+	_instructions = _label(content, "Сгибы: нажимайте кнопку шага или подсвеченный край.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
 	_status = _label(content, "", 20)
 	var first_row := HBoxContainer.new()
 	content.add_child(first_row)
@@ -72,11 +73,19 @@ func is_open() -> bool:
 
 
 func open_panel(id: StringName = &"1") -> void:
+	if _shift.orders.snapshot(id).is_empty():
+		return
+	_show_order(id)
+
+
+func _open_register() -> void:
+	_show_order(&"")
+
+
+func _show_order(id: StringName) -> void:
 	if not _can_open():
 		return
 	get_viewport().set_input_as_handled()
-	if _shift.orders.snapshot(id).is_empty():
-		return
 	order_id = id
 	_message.text = ""
 	_modal.show()
@@ -99,6 +108,22 @@ func refresh() -> void:
 		_summaries[id].text = ("Отзыв №%s" if not _shift.fulfillment.result(id).is_empty() else "Блюдо №%s") % id
 	if not is_open():
 		return
+	if order_id.is_empty():
+		for order: Dictionary in _shift.orders.snapshots():
+			if order.state == "active":
+				order_id = order.id
+				break
+	_instructions.visible = not order_id.is_empty()
+	if order_id.is_empty():
+		_title.text = "Касса"
+		_status.text = "Нет открытых заказов."
+		_feedback.text = ""
+		for button: Button in _buttons.values():
+			button.disabled = true
+			button.hide()
+		return
+	for button: Button in _buttons.values():
+		button.show()
 	_title.text = "Блюдо №%s" % order_id
 	var feedback: Dictionary = _shift.fulfillment.result(order_id)
 	var dish: Dictionary = _shift.fulfillment.dish(order_id)
@@ -206,7 +231,7 @@ func _sync_summaries() -> void:
 			number.custom_minimum_size = Vector2(70, 40)
 			_numbers.add_child(number)
 			number.pressed.connect(open_panel.bind(order.id))
-		if _numbers != null: _numbers.get_node("Number" + String(order.id)).visible = order.id in shown
+		if _numbers != null: _numbers.get_node("Number" + String(order.id)).visible = order.state == "active"
 		var button: Button = _summaries[order.id]
 		button.visible = order.id in shown
 		button.position = Vector2(24 + shown.find(order.id) * 120, 186)
