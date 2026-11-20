@@ -60,7 +60,6 @@ func _ready() -> void:
 func _build_guide() -> void:
 	_prompt = PanelContainer.new()
 	_prompt.name = "TutorialPrompt"
-	_prompt.position = Vector2(24, 535)
 	_prompt.custom_minimum_size = Vector2(235, 150)
 	_prompt.add_theme_stylebox_override("panel", get_node("Overlay/Margin").get_theme_stylebox("panel"))
 	var box := VBoxContainer.new()
@@ -77,15 +76,24 @@ func _build_guide() -> void:
 	box.add_child(retry)
 	retry.pressed.connect(restart_checkpoint)
 	get_node("Overlay").add_child(_prompt)
+	_prompt.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_prompt.offset_left = 24.0
+	_prompt.offset_right = 259.0
+	_prompt.offset_top = -185.0
+	_prompt.offset_bottom = -35.0
 	_modal = ColorRect.new()
 	_modal.name = "TutorialExplanation"
 	_modal.color = Color(0.035, 0.045, 0.06, 1)
 	get_node("Overlay").add_child(_modal)
 	_modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(260, 60)
-	scroll.size = Vector2(760, 490)
 	_modal.add_child(scroll)
+	scroll.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	scroll.anchor_bottom = 1.0
+	scroll.offset_left = -380.0
+	scroll.offset_right = 380.0
+	scroll.offset_top = 60.0
+	scroll.offset_bottom = -170.0
 	var content := VBoxContainer.new()
 	content.custom_minimum_size = Vector2(720, 0)
 	scroll.add_child(content)
@@ -98,16 +106,22 @@ func _build_guide() -> void:
 	_continue = Button.new()
 	_continue.name = "Continue"
 	_continue.custom_minimum_size.y = 56
-	_continue.position = Vector2(280, 580)
-	_continue.size = Vector2(720, 56)
 	_modal.add_child(_continue)
+	_continue.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_continue.offset_left = -360.0
+	_continue.offset_right = 360.0
+	_continue.offset_top = -140.0
+	_continue.offset_bottom = -84.0
 	_continue.pressed.connect(continue_lesson)
 	var back := Button.new()
 	back.text = "В меню"
 	back.custom_minimum_size.y = 44
-	back.position = Vector2(280, 650)
-	back.size = Vector2(720, 44)
 	_modal.add_child(back)
+	back.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	back.offset_left = -360.0
+	back.offset_right = 360.0
+	back.offset_top = -70.0
+	back.offset_bottom = -26.0
 	back.pressed.connect(func() -> void:
 		checkpoint = 1
 		_on_back_pressed())

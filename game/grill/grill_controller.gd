@@ -21,18 +21,24 @@ func configure(shift: ShiftController) -> void:
 	_shift = shift
 	_panel = PanelContainer.new()
 	_panel.name = "GrillStatus"
-	_panel.position = Vector2(900, 300)
 	_panel.custom_minimum_size.x = 350
 	_panel.add_theme_stylebox_override("panel", shift.get_node("Overlay/Margin").get_theme_stylebox("panel"))
 	var box := VBoxContainer.new()
 	_panel.add_child(box)
 	shift.get_node("Overlay").add_child(_panel)
+	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_panel.offset_left = -380.0
+	_panel.offset_right = -30.0
+	_panel.offset_top = 300.0
 	_indicators = HBoxContainer.new()
 	_indicators.name = "GrillIndicators"
-	_indicators.position = Vector2(902, 74)
 	_indicators.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_indicators.add_theme_constant_override("separation", 12)
 	shift.get_node("Overlay").add_child(_indicators)
+	_indicators.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_indicators.offset_left = -378.0
+	_indicators.offset_right = -50.0
+	_indicators.offset_top = 74.0
 	for index: int in range(2):
 		var label := Label.new()
 		label.custom_minimum_size.x = 318

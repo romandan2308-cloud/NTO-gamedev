@@ -28,7 +28,6 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift.get_node("World").add_child(held_host)
 	_hud = PanelContainer.new()
 	_hud.name = "PreparationStatus"
-	_hud.position = Vector2(900, 130)
 	_hud.custom_minimum_size = Vector2(356, 0)
 	_hud.add_theme_stylebox_override("panel", shift.get_node("Overlay/Margin").get_theme_stylebox("panel"))
 	_readout = Label.new()
@@ -87,6 +86,10 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	tools.add_child(remove)
 	_hud.add_child(tools)
 	shift.get_node("Overlay").add_child(_hud)
+	_hud.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_hud.offset_left = -380.0
+	_hud.offset_right = -24.0
+	_hud.offset_top = 130.0
 	shift.interaction.world_pressed.connect(_on_world_pressed)
 	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
 	shift.interaction.gesture_cancelled.connect(_stop_painting)

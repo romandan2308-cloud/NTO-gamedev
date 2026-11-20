@@ -44,17 +44,35 @@ func configure(kitchen: Node3D) -> void:
 		multimesh.set_instance_transform(index, Transform3D(basis, Vector3(rng.randf_range(-0.25,0.25),rng.randf_range(-0.02,0.04),rng.randf_range(-0.18,0.18))))
 	pieces.multimesh = multimesh
 	container.add_child(pieces)
-	var shade := ArtShapes.material(Color(0.075,0.095,0.11),0.3)
-	var lamp := ArtShapes.cylinder(self, "WarmShade", 0.28, 0.18, Vector3(-1.7,3.55,0), shade)
-	(lamp.mesh as CylinderMesh).top_radius = 0.13
-	var glow := ArtShapes.material(Color(1.0,0.65,0.24))
-	glow.emission_enabled = true
-	glow.emission = Color(1.0,0.55,0.15)
-	glow.emission_energy_multiplier = 1.5
-	ArtShapes.cylinder(self, "LampGlow",0.24,0.025,Vector3(-1.7,3.45,0),glow)
-	ArtShapes.cylinder(self, "LampCord",0.012,0.5,Vector3(-1.7,3.88,0),shade)
+	_add_pendant_lights()
 	var guest: Node3D = ArtShapes.guest(Color(0.14,0.28,0.32))
 	guest.name = "SampleGuest"
 	guest.position = Vector3(-2.4,0,-2.8)
 	add_child(guest)
 	guest.hide() # Образец показывается только в художественной проверке.
+
+
+func _add_pendant_lights() -> void:
+	var shade := ArtShapes.material(Color(0.075, 0.095, 0.11), 0.3)
+	var glow := ArtShapes.material(Color(1.0, 0.65, 0.24))
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.55, 0.15)
+	glow.emission_energy_multiplier = 1.5
+	for x: float in [-1.7, 1.7]:
+		var pendant := Node3D.new()
+		pendant.name = "LeftPendant" if x < 0.0 else "RightPendant"
+		pendant.position = Vector3(x, 3.55, 0.0)
+		add_child(pendant)
+		var lamp := ArtShapes.cylinder(pendant, "Shade", 0.28, 0.18, Vector3.ZERO, shade)
+		(lamp.mesh as CylinderMesh).top_radius = 0.13
+		ArtShapes.cylinder(pendant, "Glow", 0.24, 0.025, Vector3(0, -0.10, 0), glow)
+		ArtShapes.cylinder(pendant, "Cord", 0.012, 0.36, Vector3(0, 0.27, 0), shade)
+		var light := SpotLight3D.new()
+		light.name = "WorkLight"
+		light.position.y = -0.13
+		light.rotation_degrees.x = -90.0
+		light.light_color = Color(1.0, 0.75, 0.46)
+		light.light_energy = 0.38
+		light.spot_range = 3.2
+		light.spot_angle = 48.0
+		pendant.add_child(light)
