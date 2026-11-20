@@ -145,10 +145,13 @@ func _cancel() -> void:
 func _build_assembly_cards() -> void:
 	_assembly_cards = HBoxContainer.new()
 	_assembly_cards.name = "AssemblyReceipts"
-	_assembly_cards.position = Vector2(322, 123)
 	_assembly_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_assembly_cards.add_theme_constant_override("separation", 12)
 	add_child(_assembly_cards)
+	_assembly_cards.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_assembly_cards.offset_left = -318.0
+	_assembly_cards.offset_right = 198.0
+	_assembly_cards.offset_top = 123.0
 	var paper := StyleBoxFlat.new()
 	paper.bg_color = Color(0.96, 0.89, 0.74)
 	paper.set_corner_radius_all(4)

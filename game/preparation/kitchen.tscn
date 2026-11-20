@@ -20,7 +20,15 @@ size = Vector3(0.8, 4, 0.16)
 
 [sub_resource type="BoxMesh" id="R21"]
 material = ExtResource("5_brick")
-size = Vector3(0.16, 4, 6.5)
+size = Vector3(0.16, 4, 8.9)
+
+[sub_resource type="StandardMaterial3D" id="CeilingMaterial"]
+albedo_color = Color(0.25, 0.22, 0.19, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="CeilingMesh"]
+material = SubResource("CeilingMaterial")
+size = Vector3(9.45, 0.12, 8.9)
 
 [sub_resource type="StandardMaterial3D" id="R6"]
 albedo_color = Color(0.035, 0.075, 0.15, 1)
@@ -330,6 +338,18 @@ size = Vector3(2.65, 1.06, 0.23)
 material = SubResource("R1")
 size = Vector3(2.65, 0.055, 0.055)
 
+[sub_resource type="BoxMesh" id="ReceiptMountPlate"]
+material = SubResource("R4")
+size = Vector3(0.18, 0.21, 0.065)
+
+[sub_resource type="BoxMesh" id="ReceiptMountArm"]
+material = SubResource("R4")
+size = Vector3(0.065, 0.065, 1.28)
+
+[sub_resource type="BoxMesh" id="ReceiptMountHanger"]
+material = SubResource("R4")
+size = Vector3(0.048, 0.82, 0.048)
+
 [sub_resource type="StandardMaterial3D" id="R7"]
 albedo_color = Color(0.85, 0.8, 0.69, 1)
 roughness = 0.8
@@ -427,12 +447,17 @@ position = Vector3(4.3, 2, -3.7)
 mesh = SubResource("BackWallSideMesh")
 
 [node name="LeftWall" type="MeshInstance3D" parent="Room" unique_id=1917284435]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 2, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 2, 0.7)
 mesh = SubResource("R21")
 
 [node name="RightWall" type="MeshInstance3D" parent="Room" unique_id=1151084603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2, 0.7)
 mesh = SubResource("R21")
+
+[node name="Ceiling" type="MeshInstance3D" parent="Room"]
+position = Vector3(0, 4.06, 0.7)
+cast_shadow = 0
+mesh = SubResource("CeilingMesh")
 
 [node name="Window" type="MeshInstance3D" parent="Room" unique_id=251415442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, -3.59)
@@ -1440,6 +1465,32 @@ shape = SubResource("R79")
 [node name="Rail" type="MeshInstance3D" parent="Stations/Receipts" unique_id=1202550493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 mesh = SubResource("R80")
+
+[node name="Mount" type="Node3D" parent="Stations/Receipts"]
+
+[node name="LeftPlate" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
+position = Vector3(-0.58, 1.22, -1.25)
+mesh = SubResource("ReceiptMountPlate")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
+position = Vector3(-0.58, 1.22, -0.625)
+mesh = SubResource("ReceiptMountArm")
+
+[node name="LeftHanger" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
+position = Vector3(-0.58, 0.81, 0)
+mesh = SubResource("ReceiptMountHanger")
+
+[node name="RightPlate" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
+position = Vector3(0.58, 1.22, -1.25)
+mesh = SubResource("ReceiptMountPlate")
+
+[node name="RightArm" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
+position = Vector3(0.58, 1.22, -0.625)
+mesh = SubResource("ReceiptMountArm")
+
+[node name="RightHanger" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
+position = Vector3(0.58, 0.81, 0)
+mesh = SubResource("ReceiptMountHanger")
 
 [node name="Paper0" type="MeshInstance3D" parent="Stations/Receipts" unique_id=2124287215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, -0.14, 0)

@@ -20,6 +20,7 @@ func _run() -> void:
 	var rig: KitchenCameraRig = shift.get_node("World/Kitchen/CameraRig")
 	var kitchen: Node3D = shift.get_node("World/Kitchen")
 	_check_surface_materials(shift, kitchen.get_node("Room"))
+	_check_fixtures(shift, kitchen)
 	_expect(rig.scene_file_path.is_empty() and rig.owner == kitchen and rig.camera.owner == kitchen, "Камера должна редактироваться в сцене кухни")
 	for marker: Node in rig.get_node("Views").get_children():
 		_expect(marker is KitchenViewMarker and marker.owner == kitchen, "Маркер должен редактироваться в сцене кухни")
@@ -111,6 +112,26 @@ func _run() -> void:
 	if _failures == 0:
 		print("PASS: планировка кухни и ракурсы (%d проверок)" % _checks)
 	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
+
+
+func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
+	var rack: Node3D = kitchen.get_node("Stations/Receipts")
+	var wall: AABB = _mesh_bounds(kitchen.get_node("Room/BackWallTop"))
+	var rail: AABB = _mesh_bounds(rack.get_node("Rail"))
+	for side: String in ["Left", "Right"]:
+		var plate: AABB = _mesh_bounds(rack.get_node("Mount/" + side + "Plate"))
+		var arm: AABB = _mesh_bounds(rack.get_node("Mount/" + side + "Arm"))
+		var hanger: AABB = _mesh_bounds(rack.get_node("Mount/" + side + "Hanger"))
+		_expect(rail.intersects(hanger) and hanger.intersects(arm) and arm.intersects(plate) and plate.intersects(wall),
+			"Крепление рейки не соединяет её с кирпичной стеной: %s" % side)
+	var left: Node3D = shift.get_node("World/ArtSample/LeftPendant")
+	var right: Node3D = shift.get_node("World/ArtSample/RightPendant")
+	_expect(left.position.is_equal_approx(right.position * Vector3(-1, 1, 1)), "Лампы не висят симметрично")
+	_expect(left.get_node("WorkLight") is SpotLight3D and right.get_node("WorkLight") is SpotLight3D, "Одна из ламп не освещает стол")
+
+
+func _mesh_bounds(mesh: MeshInstance3D) -> AABB:
+	return mesh.global_transform * mesh.get_aabb()
 
 
 func _check_surface_materials(shift: ShiftController, room: Node3D) -> void:

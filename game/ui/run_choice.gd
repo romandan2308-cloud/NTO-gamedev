@@ -2,8 +2,12 @@ class_name RunChoice
 extends PanelContainer
 
 func _ready() -> void:
-	position = Vector2(380, 210)
 	custom_minimum_size = Vector2(520, 260)
+	set_anchors_preset(Control.PRESET_CENTER)
+	offset_left = -260.0
+	offset_right = 260.0
+	offset_top = -150.0
+	offset_bottom = 110.0
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 20)
 	add_child(box)

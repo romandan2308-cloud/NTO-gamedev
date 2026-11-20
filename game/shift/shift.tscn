@@ -66,7 +66,8 @@ process_mode = 3
 [node name="Margin" type="PanelContainer" parent="Overlay" unique_id=786169428]
 offset_left = 24.0
 offset_top = 16.0
-offset_right = 1256.0
+anchor_right = 1.0
+offset_right = -24.0
 offset_bottom = 110.0
 theme_override_styles/panel = SubResource("Style_hud")
 
@@ -214,6 +215,8 @@ text = "Нажмите на рабочую зону, чтобы приблизи
 Контейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.
 
 «Осмотр» сбрасывает выбор. Стрелка внизу возвращает к общему виду.
+
+F11 переключает полноэкранный и оконный режимы.
 
 Окно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
 autowrap_mode = 3

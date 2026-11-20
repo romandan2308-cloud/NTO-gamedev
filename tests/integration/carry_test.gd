@@ -74,7 +74,7 @@ func _test_mouse_carry() -> void:
 	_expect(_shift.fulfillment.held_order == &"1" and rig.current_view == &"overview", "Захват не перевёл камеру в общий вид")
 	_expect(view.get_parent() == _shift.get_node("World/CarriedDish") and view.get_instance_id() == instance, "В руках создана копия визуального узла")
 	var before: Vector3 = view.global_position
-	_motion(Vector2(500, 400))
+	_motion(rig.camera.unproject_position(Vector3(0.0, 1.7, 2.4)))
 	await _settle()
 	_expect(not view.global_position.is_equal_approx(before), "Блюдо не следует за мышью")
 	await _capture_carry("held")

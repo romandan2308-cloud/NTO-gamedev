@@ -21,7 +21,6 @@ func configure(shift: ShiftController) -> void:
 	_button.pressed.connect(_answer)
 	_banner = PanelContainer.new()
 	_banner.name = "PhoneSubtitles"
-	_banner.position = Vector2(290, 510)
 	_banner.custom_minimum_size = Vector2(590, 80)
 	_banner.add_theme_stylebox_override("panel", shift.get_node("Overlay/Margin").get_theme_stylebox("panel"))
 	_label = Label.new()
@@ -30,6 +29,11 @@ func configure(shift: ShiftController) -> void:
 	_label.add_theme_font_size_override("font_size", 19)
 	_banner.add_child(_label)
 	shift.get_node("Overlay").add_child(_banner)
+	_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_banner.offset_left = -350.0
+	_banner.offset_right = 240.0
+	_banner.offset_top = -210.0
+	_banner.offset_bottom = -130.0
 	_sound = AudioStreamPlayer.new()
 	_sound.stream = preload("res://assets/audio/phone.wav")
 	_sound.volume_db = -5.0

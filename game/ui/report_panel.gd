@@ -18,11 +18,15 @@ func configure(shift: ShiftController) -> void:
 	title.add_theme_font_size_override("font_size", 30)
 	add_child(title)
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(40, 80)
-	scroll.size = Vector2(1200, 510)
 	add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = 40.0
+	scroll.offset_top = 80.0
+	scroll.offset_right = -40.0
+	scroll.offset_bottom = -130.0
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 1150
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 16)
 	scroll.add_child(box)
 	_text = _label(box, "Summary")
@@ -31,29 +35,33 @@ func configure(shift: ShiftController) -> void:
 	var menu := Button.new()
 	menu.name = "MenuButton"
 	menu.text = "В меню"
-	menu.position = Vector2(40, 620)
-	menu.size = Vector2(250, 50)
-	add_child(menu)
+	_add_footer_button(menu, 40.0)
 	menu.pressed.connect(shift._on_back_pressed)
 	var details := Button.new()
 	details.name = "DetailsButton"
 	details.text = "Причины оценок"
-	details.position = Vector2(310, 620)
-	details.size = Vector2(250, 50)
-	add_child(details)
+	_add_footer_button(details, 310.0)
 	details.pressed.connect(func() -> void: _details.visible = not _details.visible)
 	var replay := Button.new()
 	replay.name = "ReplayButton"
 	replay.text = "Ещё смена"
-	replay.position = Vector2(580, 620)
-	replay.size = Vector2(250, 50)
-	add_child(replay)
+	_add_footer_button(replay, 580.0)
 	replay.pressed.connect(func() -> void:
 		if has_node("RunChoice"): return
 		var choice := RunChoice.new()
 		choice.name = "RunChoice"
 		add_child(choice))
 	hide()
+
+
+func _add_footer_button(button: Button, left: float) -> void:
+	add_child(button)
+	button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	button.offset_left = left
+	button.offset_right = left + 250.0
+	button.offset_top = -100.0
+	button.offset_bottom = -50.0
+
 
 func show_result() -> void:
 	var data: Dictionary = _shift.summary.snapshot()
