@@ -4,25 +4,22 @@
 [ext_resource type="Script" uid="uid://cfuqocncf52uk" path="res://game/interaction/kitchen_camera_rig.gd" id="1_rig"]
 [ext_resource type="Script" path="res://game/interaction/kitchen_view_marker.gd" id="3_view_marker"]
 [ext_resource type="Script" path="res://game/art/rotisserie_display.gd" id="4_rotisserie"]
-
-[sub_resource type="StandardMaterial3D" id="R5"]
-albedo_color = Color(0.25, 0.17, 0.13, 1)
-roughness = 0.8
+[ext_resource type="Material" path="res://assets/materials/kitchen_brick.tres" id="5_brick"]
 
 [sub_resource type="BoxMesh" id="R20"]
-material = SubResource("R5")
+material = ExtResource("5_brick")
 size = Vector3(7.8, 0.8, 0.16)
 
 [sub_resource type="BoxMesh" id="BackWallTopMesh"]
-material = SubResource("R5")
+material = ExtResource("5_brick")
 size = Vector3(7.8, 0.7, 0.16)
 
 [sub_resource type="BoxMesh" id="BackWallSideMesh"]
-material = SubResource("R5")
+material = ExtResource("5_brick")
 size = Vector3(0.8, 4, 0.16)
 
 [sub_resource type="BoxMesh" id="R21"]
-material = SubResource("R5")
+material = ExtResource("5_brick")
 size = Vector3(0.16, 4, 6.5)
 
 [sub_resource type="StandardMaterial3D" id="R6"]

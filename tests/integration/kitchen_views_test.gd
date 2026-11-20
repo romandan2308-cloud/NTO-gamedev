@@ -19,6 +19,7 @@ func _run() -> void:
 	var shift := current_scene as ShiftController
 	var rig: KitchenCameraRig = shift.get_node("World/Kitchen/CameraRig")
 	var kitchen: Node3D = shift.get_node("World/Kitchen")
+	_check_surface_materials(shift, kitchen.get_node("Room"))
 	_expect(rig.scene_file_path.is_empty() and rig.owner == kitchen and rig.camera.owner == kitchen, "Камера должна редактироваться в сцене кухни")
 	for marker: Node in rig.get_node("Views").get_children():
 		_expect(marker is KitchenViewMarker and marker.owner == kitchen, "Маркер должен редактироваться в сцене кухни")
@@ -110,6 +111,18 @@ func _run() -> void:
 	if _failures == 0:
 		print("PASS: планировка кухни и ракурсы (%d проверок)" % _checks)
 	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
+
+
+func _check_surface_materials(shift: ShiftController, room: Node3D) -> void:
+	var floor_mesh: MeshInstance3D = shift.get_node("World/Floor/Mesh")
+	var floor_material := floor_mesh.get_active_material(0) as ShaderMaterial
+	_expect(floor_material != null and floor_material.resource_path == "res://assets/materials/kitchen_floor.tres",
+		"В смене не используется материал напольной плитки")
+	for wall_name: String in ["BackWall", "BackWallTop", "BackWallLeft", "BackWallRight", "LeftWall", "RightWall"]:
+		var wall: MeshInstance3D = room.get_node(wall_name)
+		var material: Material = wall.get_active_material(0)
+		_expect(material != null and material.resource_path == "res://assets/materials/kitchen_brick.tres",
+			"В смене не используется материал кирпича на %s" % wall_name)
 
 
 func _click_station(rig: KitchenCameraRig, area: KitchenFocusArea) -> void:

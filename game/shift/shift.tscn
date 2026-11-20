@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://cb2oj1lm8b47t" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
 [ext_resource type="Texture2D" uid="uid://cu60fu8aaeo4p" path="res://images.jpg" id="4_if7qv"]
 [ext_resource type="Script" uid="uid://c51287unttlji" path="res://game/interaction/interaction_controller.gd" id="4_input"]
+[ext_resource type="Material" path="res://assets/materials/kitchen_floor.tres" id="5_floor"]
 
 [sub_resource type="Environment" id="Environment_kitchen"]
 background_mode = 1
@@ -13,12 +14,8 @@ ambient_light_color = Color(1, 0.88, 0.72, 1)
 ambient_light_energy = 0.45
 tonemap_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.32, 0.35, 0.38, 1)
-roughness = 0.9
-
 [sub_resource type="PlaneMesh" id="Mesh_floor"]
-material = SubResource("Material_floor")
+material = ExtResource("5_floor")
 size = Vector2(10, 10)
 
 [sub_resource type="BoxShape3D" id="Shape_floor"]
