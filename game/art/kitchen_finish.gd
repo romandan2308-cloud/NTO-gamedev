@@ -12,7 +12,6 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 	var cabinet := ArtShapes.material(Color(0.075,0.15,0.16),0.1,0.65)
 	for path: String in ["MainCounter/Cabinet", "ServiceCounter/Cabinet"]: kitchen.get_node(path).material_override = cabinet
 	for path: String in ["ServiceCounter/Surface", "Hood", "HoodDuct", "GrillBase"]: kitchen.get_node(path).material_override = steel
-	for path: String in ["Room/BackWall", "Room/BackWallTop", "Room/BackWallLeft", "Room/BackWallRight", "Room/LeftWall", "Room/RightWall"]: kitchen.get_node(path).material_override = ArtShapes.material(Color(0.28,0.31,0.30))
 	var board: MeshInstance3D = kitchen.get_node("Stations/Board2/Board")
 	board.mesh = ArtShapes.bevel_board(Vector3(1.45,0.08,1.0))
 	board.material_override = wood
@@ -37,20 +36,6 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 			var material := ArtShapes.material(Color.WHITE, 0.0, 0.35)
 			PALETTE.tint(material, id)
 			station.get_node("Bottle").material_override = material
-	# Плитка под окном: одна инстансная сетка, без дополнительных коллизий.
-	var tiles := MultiMeshInstance3D.new()
-	tiles.name = "BacksplashTiles"
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	var tile := BoxMesh.new()
-	tile.size = Vector3(0.48,0.23,0.025)
-	tile.material = ArtShapes.material(Color(0.43,0.48,0.44))
-	multimesh.mesh = tile
-	multimesh.instance_count = 48
-	for index: int in range(48):
-		multimesh.set_instance_transform(index, Transform3D(Basis.IDENTITY,Vector3(-3.75+0.5*(index%16),0.25+0.25*floorf(index/16.0),-3.56)))
-	tiles.multimesh = multimesh
-	art.add_child(tiles)
 
 static func _food(station: Node3D, id: StringName) -> void:
 	for child: Node in station.get_children():
