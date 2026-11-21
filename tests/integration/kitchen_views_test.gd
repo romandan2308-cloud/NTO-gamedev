@@ -115,6 +115,10 @@ func _run() -> void:
 
 
 func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
+	var neon: Sprite3D = kitchen.get_node("Room/LeftWall/WallNeon")
+	_expect(neon.texture != null and neon.global_basis.z.dot(Vector3.RIGHT) > 0.99, "Вывеска должна смотреть с левой стены в кухню")
+	var trash: KitchenFocusArea = kitchen.get_node("Stations/Trash")
+	_expect(trash.position.x > 3.0 and trash.position.z > 1.6, "Мусорка должна стоять в правом переднем углу")
 	var rack: Node3D = kitchen.get_node("Stations/Receipts")
 	var wall: AABB = _mesh_bounds(kitchen.get_node("Room/BackWallTop"))
 	var rail: AABB = _mesh_bounds(rack.get_node("Rail"))

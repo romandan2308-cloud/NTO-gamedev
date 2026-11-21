@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bvefiudhwu73n" path="res://game/shift/shift.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cb2oj1lm8b47t" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
-[ext_resource type="Texture2D" uid="uid://cu60fu8aaeo4p" path="res://images.jpg" id="4_if7qv"]
+[ext_resource type="Shader" path="res://assets/materials/rain_city.gdshader" id="4_city"]
 [ext_resource type="Script" uid="uid://c51287unttlji" path="res://game/interaction/interaction_controller.gd" id="4_input"]
 [ext_resource type="Material" path="res://assets/materials/kitchen_floor.tres" id="5_floor"]
 
@@ -13,6 +13,13 @@ ambient_light_source = 2
 ambient_light_color = Color(1, 0.88, 0.72, 1)
 ambient_light_energy = 0.45
 tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="CityMaterial"]
+shader = ExtResource("4_city")
+
+[sub_resource type="QuadMesh" id="CityMesh"]
+material = SubResource("CityMaterial")
+size = Vector2(24, 9)
 
 [sub_resource type="PlaneMesh" id="Mesh_floor"]
 material = ExtResource("5_floor")
@@ -74,12 +81,6 @@ offset_bottom = 110.0
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
-
-[node name="Title" type="Label" parent="Overlay/Margin/Controls" unique_id=108018012]
-layout_mode = 2
-theme_type_variation = &"UiHeading"
-theme_override_font_sizes/font_size = 20
-text = "Шаурма на районе"
 
 [node name="Clock" type="Label" parent="Overlay/Margin/Controls" unique_id=484181235]
 layout_mode = 2
@@ -288,10 +289,10 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "В меню"
 
-[node name="Sprite3D" type="Sprite3D" parent="." unique_id=330896280]
-transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6497724, -11.046394)
-pixel_size = 0.02
-texture = ExtResource("4_if7qv")
+[node name="RainyDistrict" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 2.5, -11)
+cast_shadow = 0
+mesh = SubResource("CityMesh")
 
 [connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]

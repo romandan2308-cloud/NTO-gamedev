@@ -56,6 +56,7 @@ func run() -> void:
 	await capture("overview-heating")
 	shift._camera_rig.select_view(&"preparation")
 	expect(first.is_visible_in_tree(), "Полоска скрывается при сборке")
+	expect(fits(shift.preparation._hud), "Панель сборки выходит за границу экрана")
 	shift._camera_rig.select_view(&"overview")
 	shift.session.advance(35.0)
 	var ready_color: Color = shift.grill._fills[0].bg_color
