@@ -1,46 +1,23 @@
 extends Control
 
 const SHIFT_SCENE: PackedScene = preload("res://game/shift/shift.tscn")
-const ARTWORK: Texture2D = preload("res://assets/textures/ui/menu_rainy_kiosk.png")
+const APPROACH_SECONDS: float = 0.8
 
-var _background: ShaderMaterial
-var _parallax: Vector2 = Vector2.ZERO
-var _animation_time: float = 0.0
-
+var _starting: bool = false
+var _overview_position: Vector3
+@onready var _rig: KitchenCameraRig = $World/Kitchen/CameraRig
 @onready var _volume: HSlider = $Center/Menu/Volume
 
 func _ready() -> void:
 	if OS.has_feature("playtest") and "--qa-smoke" in OS.get_cmdline_user_args() and not get_tree().root.has_meta("qa_running"):
 		get_tree().root.set_meta("qa_running",true)
 		get_tree().root.call_deferred("add_child",load("res://game/qa/standalone_smoke.gd").new())
-	_background = $Background.material.duplicate() as ShaderMaterial
-	$Background.material = _background
-	_background.set_shader_parameter(&"artwork", ARTWORK)
-	resized.connect(_fit_background)
-	_fit_background()
+	_rig.set_cursor_look_enabled(false)
+	_overview_position = _rig.camera.position
+	_rig.camera.position += _rig.camera.basis.z * 2.0
 	var volume: float = SoundSettings.load_volume()
 	_volume.set_value_no_signal(volume)
 	SoundSettings.apply(volume)
-
-
-func _fit_background() -> void:
-	if size.x <= 0.0 or size.y <= 0.0:
-		return
-	var relative_aspect: float = (size.x / size.y) / (float(ARTWORK.get_width()) / ARTWORK.get_height())
-	_background.set_shader_parameter(&"framing", Vector2(minf(1.0, relative_aspect), minf(1.0, 1.0 / relative_aspect)))
-
-
-func _process(delta: float) -> void:
-	if size.x <= 0.0 or size.y <= 0.0:
-		return
-	var pointer: Vector2 = get_local_mouse_position()
-	var target: Vector2 = Vector2.ZERO
-	if get_window().has_focus() and Rect2(Vector2.ZERO, size).has_point(pointer):
-		target = pointer / size * 2.0 - Vector2.ONE
-	_parallax = _parallax.lerp(target, 1.0 - exp(-5.0 * delta))
-	_animation_time += delta
-	_background.set_shader_parameter(&"parallax", _parallax)
-	_background.set_shader_parameter(&"animation_time", _animation_time)
 
 
 func _on_volume_changed(value: float) -> void:
@@ -54,8 +31,20 @@ func _on_tutorial_pressed() -> void:
 
 
 func _on_start_pressed() -> void:
+	if _starting:
+		return
+	_starting = true
+	$Center.hide()
+	var approach := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	approach.tween_property(_rig.camera, "position", _overview_position, APPROACH_SECONDS)
+	approach.tween_property($Background, "modulate:a", 0.0, APPROACH_SECONDS)
+	await approach.finished
 	var error: Error = get_tree().change_scene_to_packed(SHIFT_SCENE)
 	if error != OK:
+		_starting = false
+		$Center.show()
+		$Background.modulate.a = 1.0
+		_rig.camera.position = _overview_position + _rig.camera.basis.z * 2.0
 		push_error("Не удалось открыть стартовую сцену: %s" % error_string(error))
 
 

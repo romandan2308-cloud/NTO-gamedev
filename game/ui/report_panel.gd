@@ -85,7 +85,6 @@ func show_result() -> void:
 func _owner_call(data: Dictionary) -> void:
 	if not is_inside_tree(): return
 	var lines: Dictionary = ReportModel.reactions(data)
-	if _shift.audio != null: _shift.audio.say_report(lines)
 	_owner.text = "Владелец — о деньгах: %s\nО гостях: %s" % [lines.money, lines.service]
 
 func _label(parent: Node, id: String) -> Label:

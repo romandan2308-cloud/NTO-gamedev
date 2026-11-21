@@ -32,13 +32,25 @@ func _run() -> void:
 			_fail("Не открыто главное меню в цикле %d" % cycle)
 			return
 		var start_button := current_scene.get_node_or_null("Center/Menu/StartButton") as Button
+		var menu_camera: Camera3D = root.get_camera_3d()
+		var overview: Vector3 = current_scene.get_node("World/Kitchen/CameraRig/Views/overview").global_position
+		var initial_distance := menu_camera.global_position.distance_to(overview)
+		if not _check(initial_distance > 1.0, "Камера меню должна быть отодвинута от кухни"):
+			return
 		if not await _click(start_button):
 			return
+		await create_timer(0.2).timeout
+		var distance := menu_camera.global_position.distance_to(overview)
+		if not _check(distance > 0.0 and distance < initial_distance, "Камера меню не приближается к общему виду"):
+			return
+		await scene_changed
+		await process_frame
+		await process_frame
 		if current_scene == null or current_scene.scene_file_path != SHIFT_PATH:
 			_fail("Нажатие «Начать» не открывает 3D-сцену")
 			return
 		var camera: Camera3D = current_scene.get_node("World/Kitchen/CameraRig/Camera3D")
-		if not camera.is_current() or current_scene.get_node_or_null("World/Floor/CollisionShape3D") == null:
+		if not camera.global_position.is_equal_approx(overview) or not camera.is_current() or current_scene.get_node_or_null("World/Floor/CollisionShape3D") == null:
 			_fail("В стартовой 3D-сцене отсутствует камера или коллизия пола")
 			return
 		var shift := current_scene as ShiftController

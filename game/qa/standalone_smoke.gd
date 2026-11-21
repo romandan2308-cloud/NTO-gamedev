@@ -9,12 +9,13 @@ func run() -> void:
 	await settle()
 	await click(get_tree().current_scene.get_node("Center/Menu/TutorialButton"))
 	var tutorial: Node = get_tree().current_scene
-	check(tutorial.tutorial_mode and tutorial._explanation_voice.playing,"Обучение/озвучка не упакованы")
+	check(tutorial.tutorial_mode and tutorial._lesson.is_visible_in_tree(),"Нет текста обучения")
 	for button: Node in tutorial._modal.find_children("*","Button",true,false):
 		if button.text == "В меню":
 			await click(button)
 			break
 	await click(get_tree().current_scene.get_node("Center/Menu/StartButton"))
+	await get_tree().scene_changed
 	var shift: Node = get_tree().current_scene
 	shift.set_process(false)
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))

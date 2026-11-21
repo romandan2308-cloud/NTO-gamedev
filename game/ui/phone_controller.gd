@@ -8,8 +8,6 @@ var _label: Label
 var _record: bool = false
 var _sound: AudioStreamPlayer
 var _rang: bool = false
-var _spoke: bool = false
-var _voice: AudioStreamPlayer
 
 func configure(shift: ShiftController) -> void:
 	_shift = shift
@@ -38,10 +36,6 @@ func configure(shift: ShiftController) -> void:
 	_sound.stream = preload("res://assets/audio/phone.wav")
 	_sound.volume_db = -5.0
 	add_child(_sound)
-	_voice = AudioStreamPlayer.new()
-	_voice.stream = preload("res://assets/audio/supplier.wav")
-	_voice.volume_db = -3.0
-	add_child(_voice)
 	shift.session.simulation_advanced.connect(_advance)
 	shift.session.phase_changed.connect(func(_phase: ShiftSession.Phase) -> void: refresh())
 	shift.session.pause_changed.connect(func(_paused: bool) -> void: refresh())
@@ -74,15 +68,9 @@ func refresh() -> void:
 	_button.visible = visible
 	_button.text = "Телефон · звонок" if model.state == &"ringing" else "Телефон · запись"
 	_banner.visible = not _shift.tutorial_mode and visible and (model.state == &"talking" or _record)
-	if model.state == &"talking" and not _spoke:
-		_spoke = true
-		_voice.play()
 	_label.text = PhoneService.RULES.supplier_line if model.state in [&"talking", &"complete"] else model.delivery_status
 
 func _exit_tree() -> void:
-	if is_instance_valid(_voice):
-		_voice.stop()
-		_voice.stream = null
 	if is_instance_valid(_sound):
 		_sound.stop()
 		_sound.stream = null
