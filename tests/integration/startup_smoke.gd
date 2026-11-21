@@ -37,13 +37,22 @@ func _run() -> void:
 		var initial_distance := menu_camera.global_position.distance_to(overview)
 		if not _check(initial_distance > 1.0, "Камера меню должна быть отодвинута от кухни"):
 			return
+		var ceiling: MeshInstance3D = current_scene.get_node("World/Kitchen/Room/Ceiling")
+		var ceiling_bottom: float = (ceiling.global_transform * ceiling.get_aabb()).position.y
+		if not _check(_camera_below_ceiling(menu_camera, ceiling_bottom), "Камера меню начинается над потолком"):
+			return
+		var menu: Node = current_scene
 		if not await _click(start_button):
 			return
-		await create_timer(0.2).timeout
-		var distance := menu_camera.global_position.distance_to(overview)
-		if not _check(distance > 0.0 and distance < initial_distance, "Камера меню не приближается к общему виду"):
+		var approached: bool = false
+		while current_scene == menu:
+			var distance: float = menu_camera.global_position.distance_to(overview)
+			approached = approached or (distance > 0.0 and distance < initial_distance)
+			if not _check(_camera_below_ceiling(menu_camera, ceiling_bottom), "Камера меню пересекает потолок на пути к кухне"):
+				return
+			await process_frame
+		if not _check(approached, "Камера меню не приближается к общему виду"):
 			return
-		await scene_changed
 		await process_frame
 		await process_frame
 		if current_scene == null or current_scene.scene_file_path != SHIFT_PATH:
@@ -81,6 +90,11 @@ func _run() -> void:
 		return
 	# После запроса выхода не оставляем корутину ждать следующего кадра.
 	create_timer(0.5).timeout.connect(_on_exit_not_closed)
+
+
+func _camera_below_ceiling(camera: Camera3D, ceiling_bottom: float) -> bool:
+	var near_top: Vector3 = camera.project_position(Vector2(root.get_visible_rect().size.x / 2.0, 0.0), camera.near)
+	return maxf(camera.global_position.y, near_top.y) < ceiling_bottom
 
 
 func _verify_escape_exit() -> void:
