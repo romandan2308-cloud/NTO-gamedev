@@ -16,11 +16,6 @@ func configure(kitchen: Node3D) -> void:
 	kitchen.get_node("Stations/Board1").add_child(details)
 	for side: int in [-1,1]:
 		ArtShapes.box(details, "Rivet%d" % side, Vector3(0.018,0.005,0.025), Vector3(side*0.67,0.042,0.36), ArtShapes.material(Color(0.12,0.07,0.03)))
-	var neon: Label3D = kitchen.get_node("Room/Sign")
-	neon.modulate = Color(1.0,0.57,0.17)
-	neon.no_depth_test = false
-	var sign_back := ArtShapes.box(self, "SignFrame", Vector3(4.5,0.48,0.06), Vector3(1.3,3.23,-3.49), ArtShapes.material(Color(0.03,0.04,0.06)))
-	sign_back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Законченный образец продукта в первой гастроёмкости.
 	var container: Node3D = kitchen.get_node("Stations/Ingredient_chicken")
 	for child: Node in container.get_children():

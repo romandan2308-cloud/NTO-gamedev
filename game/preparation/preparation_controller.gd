@@ -87,7 +87,8 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	_hud.add_child(tools)
 	shift.get_node("Overlay").add_child(_hud)
 	_hud.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_hud.offset_left = -380.0
+	_hud.offset_left = -424.0
+	_hud.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hud.offset_right = -24.0
 	_hud.offset_top = 130.0
 	shift.interaction.world_pressed.connect(_on_world_pressed)
@@ -145,7 +146,7 @@ func refresh() -> void:
 					lines.append("После снятия: %.1f с" % state.seconds_since_removed)
 				hint = "Готово: откройте «Блюдо» слева."
 				if state.readiness == DishModel.Readiness.FOLDED:
-					hint = "Дождитесь готовности." if state.location_id == &"grill_1" else "Недоготовлено: верните на гриль."
+					hint = "Дождитесь готовности." if state.location_id in [&"grill_1", &"grill_2"] else "Недоготовлено: верните на гриль."
 				if state.readiness == DishModel.Readiness.BURNT:
 					hint = "Подгорело: выбросите блюдо."
 				if state.location_id in [&"falling", &"floor"]:
