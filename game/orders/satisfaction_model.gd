@@ -160,6 +160,8 @@ static func validation_errors(sample: Sample, rules: SatisfactionRules) -> Packe
 
 static func _add(result: Result, id: StringName, text: String, base: float, multiplier: float = 1.0) -> void:
 	var penalty: float = base * multiplier
+	if is_zero_approx(penalty):
+		penalty = 0.0
 	result.penalties[id] = penalty
 	if penalty > 0.0:
 		result.reasons.append({"category": id, "text": text, "base_penalty": base, "multiplier": multiplier, "penalty": penalty, "provisional": true})

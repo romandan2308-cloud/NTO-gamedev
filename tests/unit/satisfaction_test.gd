@@ -32,6 +32,9 @@ func _test_composition() -> void:
 	var sample: Model.Sample = _sample()
 	var result: Model.Result = Model.evaluate(sample)
 	_expect(result.is_valid() and result.score == 100 and result.success and result.reasons.is_empty(), "Идеальное блюдо не получило 100 без причин")
+	sample.seconds_after_ready = 1e-12
+	_expect(Model.evaluate(sample).reasons.is_empty(), "Погрешность часов создала штраф за лишнюю поджарку")
+	sample.seconds_after_ready = 0.0
 	sample.actual.erase(&"chicken")
 	sample.actual[&"beef"] = 100.0
 	result = Model.evaluate(sample)

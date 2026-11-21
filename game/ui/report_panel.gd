@@ -72,7 +72,7 @@ func show_result() -> void:
 	_text.text = "ФИНАНСЫ\nВыручка: %.2f · расходы: %.2f · прибыль: %.2f\nВключено в расходы (не вычитается повторно):\nРассыпано/удалено %.2f · испорчено %.2f · выброшенные блюда %.2f · незавершённые блюда %.2f\n\nОБСЛУЖИВАНИЕ\nВыдано: %d · успешно: %d · отменено: %d · незавершено: %d\nСреднее довольство: %s\nПредварительная оценка обслуживания: %s\nФормула: сумма оценок выданных / все прибывшие. Отмены учитываются как 0." % [data.revenue, data.expenses, data.profit, data.breakdown.waste, data.breakdown.spoiled, data.breakdown.discarded, data.breakdown.unfinished, data.served.size(), data.successful, data.cancelled.size(), data.unfinished.size(), "Недостаточно данных" if data.mean_rating == null else "%.1f" % data.mean_rating, "Недостаточно данных" if data.service_rating == null else "%.1f" % data.service_rating]
 	var lines := PackedStringArray()
 	for result: Dictionary in data.results:
-		for reason: Dictionary in result.get("reasons", []): lines.append("%s: −%s" % [reason.text, str(reason.penalty)])
+		for reason: Dictionary in result.get("reasons", []): lines.append(InterfaceStyle.format_reason(reason))
 	_details.text = "Причины: " + ("нет оценённых ошибок" if lines.is_empty() else "\n" + "\n".join(lines))
 	_details.hide()
 	_owner.text = ""

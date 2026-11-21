@@ -150,9 +150,9 @@ func refresh() -> void:
 		if feedback.reasons.is_empty():
 			lines.append("Ошибок не обнаружено.")
 		for reason: Dictionary in feedback.reasons:
-			lines.append("%s: −%s" % [reason.text, str(reason.penalty)])
+			lines.append(InterfaceStyle.format_reason(reason))
 			for detail: Dictionary in reason.get("details", []):
-				lines.append("  %s: нужно %s, фактически %s" % [_shift.fulfillment.ingredient_name(detail.ingredient_id), str(detail.expected_amount), str(detail.actual_amount)])
+				lines.append("  %s: нужно %s, фактически %s" % [_shift.fulfillment.ingredient_name(detail.ingredient_id), String.num(detail.expected_amount, 1).replace(".", ","), String.num(detail.actual_amount, 1).replace(".", ",")])
 		_feedback.text = "\n".join(lines)
 
 

@@ -73,6 +73,8 @@ func run() -> void:
 	await click(kitchen.fulfillment_panel._buttons[&"Serve"])
 	kitchen.observe()
 	expect(kitchen.step == 11 and kitchen.fulfillment_panel.is_open() and kitchen.fulfillment_panel._feedback.text.contains("Довольство"), "Отзыв скрыт до прочтения")
+	var raw_decimal := RegEx.create_from_string("[.,][0-9]{3,}")
+	expect(raw_decimal.search(kitchen.fulfillment_panel._feedback.text) == null, "В отзыве виден хвост дробного числа")
 	expect(kitchen.fulfillment.result(&"1").penalties.get(&"waiting", 0.0) == 0.0, "Учебный заказ штрафуется ожиданием")
 	await click(kitchen.fulfillment_panel._modal.find_child("Close", true, false))
 	kitchen.observe()

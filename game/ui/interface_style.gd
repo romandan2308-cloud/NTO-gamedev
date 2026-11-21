@@ -13,3 +13,11 @@ static func centered_card(parent: Control, variation: StringName = &"ModalCard")
 	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	return card
+
+
+static func format_reason(reason: Dictionary) -> String:
+	var penalty: float = reason.penalty
+	if is_zero_approx(penalty):
+		return reason.text
+	var points: String = "меньше 0,1" if penalty < 0.05 else "−" + String.num(penalty, 1).replace(".", ",")
+	return "%s: %s" % [reason.text, points]
