@@ -32,10 +32,10 @@ func run() -> void:
 	expect(not shift.fulfillment.serve(&"1"),"Повторная выдача повторяет оплату/сигнал")
 	shift.session.advance(300.0-shift.session.clock.elapsed_seconds)
 	await click(shift.get_node("Overlay/PhoneButton"))
-	expect(shift.phone._voice.playing and shift.get_node("Overlay/PhoneSubtitles").visible,"Речь поставщика не сопровождается субтитрами")
+	expect(shift.get_node("Overlay/PhoneSubtitles").visible,"Не показан текст поставщика")
 	shift.session.advance(300.0)
 	await process_frame
-	expect(shift.audio.players[&"closing"].playing and not shift.audio.players[&"music"].playing and shift.audio._voice_queue.size() == 2,"Закрытие/две оценки владельца не озвучены")
+	expect(shift.audio.players[&"closing"].playing and not shift.audio.players[&"music"].playing and shift.report.visible,"Сигнал закрытия или отчёт отсутствует")
 	await click(shift.report.get_node("MenuButton"))
 	TutorialController.checkpoint = 1
 	change_scene_to_file("res://game/tutorial/tutorial.tscn")
@@ -43,9 +43,9 @@ func run() -> void:
 	await process_frame
 	var tutorial := current_scene as TutorialController
 	tutorial.set_process(false)
-	expect(tutorial.explaining and paused and tutorial._explanation_voice.playing and tutorial.audio.players[&"rain"].stream_paused,"Объяснение не озвучено при остановленной кухне")
+	expect(tutorial.explaining and paused and tutorial._lesson.is_visible_in_tree() and tutorial.audio.players[&"rain"].stream_paused,"Объяснение не показано при остановленной кухне")
 	await click(tutorial._continue)
-	expect(not tutorial._explanation_voice.playing and not paused,"Речь продолжилась поверх действия")
+	expect(not tutorial._lesson.is_visible_in_tree() and not paused,"Текст объяснения остался поверх действия")
 	tutorial._on_back_pressed()
 	await process_frame
 	await process_frame

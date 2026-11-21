@@ -1,12 +1,7 @@
 [gd_scene format=3 uid="uid://gi6kxcsy0ns5"]
 
 [ext_resource type="Script" uid="uid://belypijtm4tq3" path="res://game/ui/main_menu.gd" id="1_script"]
-[ext_resource type="Shader" path="res://assets/materials/menu_rain.gdshader" id="2_rain"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/menu_rainy_kiosk.png" id="3_artwork"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_background"]
-shader = ExtResource("2_rain")
-shader_parameter/artwork = ExtResource("3_artwork")
+[ext_resource type="PackedScene" path="res://game/shift/kitchen_world.tscn" id="world"]
 
 [sub_resource type="FontVariation" id="FontVariation_title"]
 variation_embolden = 1.2
@@ -21,8 +16,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
+[node name="World" parent="." instance=ExtResource("world")]
+
 [node name="Background" type="ColorRect" parent="."]
-material = SubResource("ShaderMaterial_background")
+color = Color(0.018, 0.022, 0.028, 0.4)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -73,7 +70,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 theme_type_variation = &"PrimaryAction"
-text = "Сразу смена"
+text = "Играть"
 alignment = 0
 
 [node name="TutorialButton" type="Button" parent="Center/Menu"]

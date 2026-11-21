@@ -19,6 +19,7 @@ func run() -> void:
 		expect(fits(node), "Кнопка меню вне экрана: " + String(node.name))
 	await capture("menu")
 	await click(current_scene.get_node("Center/Menu/StartButton"))
+	await scene_changed
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
 	if resize_to != Vector2i.ZERO:
