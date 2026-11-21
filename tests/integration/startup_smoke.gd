@@ -5,6 +5,7 @@ const SHIFT_PATH: String = "res://game/shift/shift.tscn"
 
 var _waiting_for_exit: bool = false
 var _failed: bool = false
+var _escape_exit: bool = false
 
 
 func _initialize() -> void:
@@ -13,6 +14,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	create_timer(10.0).timeout.connect(_on_timeout)
+	if "--escape-exit" in OS.get_cmdline_user_args():
+		await _verify_escape_exit()
+		return
 	var startup_scene: String = ProjectSettings.get_setting("application/run/main_scene", "")
 	if startup_scene != MENU_PATH:
 		_fail("Главное меню не назначено сценой запуска проекта")
@@ -64,6 +68,25 @@ func _run() -> void:
 	if not _send_click(exit_button):
 		return
 	# После запроса выхода не оставляем корутину ждать следующего кадра.
+	create_timer(0.5).timeout.connect(_on_exit_not_closed)
+
+
+func _verify_escape_exit() -> void:
+	if not _check(change_scene_to_file(SHIFT_PATH) == OK, "Не открылась смена для проверки Esc"):
+		return
+	await process_frame
+	await process_frame
+	var shift := current_scene as ShiftController
+	shift.session.start_shift()
+	shift.session.pause()
+	if not _check(paused, "Пауза не включилась для проверки Esc"):
+		return
+	_escape_exit = true
+	_waiting_for_exit = true
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	root.push_input(key, true)
 	create_timer(0.5).timeout.connect(_on_exit_not_closed)
 
 
@@ -167,7 +190,7 @@ func _send_click(button: Button) -> bool:
 
 func _finalize() -> void:
 	if _waiting_for_exit and not _failed:
-		print("PASS: кнопка «Выйти» завершила приложение")
+		print("PASS: Esc завершил приложение на паузе" if _escape_exit else "PASS: кнопка «Выйти» завершила приложение")
 
 
 func _on_timeout() -> void:
@@ -175,7 +198,7 @@ func _on_timeout() -> void:
 
 
 func _on_exit_not_closed() -> void:
-	_fail("Кнопка «Выйти» не завершает приложение")
+	_fail("Esc не завершает приложение" if _escape_exit else "Кнопка «Выйти» не завершает приложение")
 
 
 func _fail(message: String) -> void:

@@ -9,15 +9,18 @@ func configure(shift: ShiftController) -> void:
 	_shift = shift
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()
-	background.color = Color(0.025, 0.035, 0.045, 1)
+	background.color = InterfaceStyle.BACKDROP
 	add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var title := Label.new()
 	title.text = "Смена завершена"
+	title.theme_type_variation = &"UiHeading"
 	title.position = Vector2(40, 25)
 	title.add_theme_font_size_override("font_size", 30)
 	add_child(title)
 	var scroll := ScrollContainer.new()
+	scroll.theme_type_variation = &"ReportSurface"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.offset_left = 40.0
@@ -25,7 +28,6 @@ func configure(shift: ShiftController) -> void:
 	scroll.offset_right = -40.0
 	scroll.offset_bottom = -130.0
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 1150
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 16)
 	scroll.add_child(box)
@@ -45,6 +47,7 @@ func configure(shift: ShiftController) -> void:
 	var replay := Button.new()
 	replay.name = "ReplayButton"
 	replay.text = "Ещё смена"
+	replay.theme_type_variation = &"PrimaryAction"
 	_add_footer_button(replay, 580.0)
 	replay.pressed.connect(func() -> void:
 		if has_node("RunChoice"): return
@@ -88,7 +91,6 @@ func _owner_call(data: Dictionary) -> void:
 func _label(parent: Node, id: String) -> Label:
 	var label := Label.new()
 	label.name = id
-	label.custom_minimum_size.x = 1120
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", 20)
 	parent.add_child(label)

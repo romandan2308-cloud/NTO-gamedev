@@ -39,6 +39,11 @@ func run() -> void:
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	expect(shift.receipt._text.text.is_empty() and shift.receipt.get_node("ReceiptButton").tooltip_text.is_empty(), "Состав остаётся после закрытия")
 	expect(shift.receipt.get_node("ReceiptButton/Patience").size.y <= 8.0,"Полоса терпения перекрывает кнопку блюда")
+	await click(shift.menu_panel.get_node("MenuButton"))
+	var close_products: Button = shift.menu_panel.find_child("Close", true, false)
+	expect(shift.menu_panel.is_open() and fits(close_products), "Из меню продуктов нельзя выйти")
+	await capture("products")
+	await click(close_products)
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
@@ -86,6 +91,13 @@ func run() -> void:
 		var background: Control = current_scene.get_node("Background")
 		expect(background.size.is_equal_approx(root.get_visible_rect().size), "Фон меню не заполняет изменённое окно")
 		await capture("menu-resized")
+	if "--capture-interface" in args:
+		if resize_to == Vector2i.ZERO:
+			await click(shift.report.get_node("MenuButton"))
+		await click(current_scene.get_node("Center/Menu/TutorialButton"))
+		var tutorial := current_scene as TutorialController
+		expect(tutorial.explaining and fits(tutorial._continue), "Кнопка обучения вышла за рамки окна")
+		await capture("tutorial")
 	if failures == 0: print("PASS: читаемость интерфейса (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 
@@ -115,8 +127,9 @@ func settle() -> void:
 
 func capture(label: String) -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if "--capture" not in args and "--capture-kitchen-update" not in args: return
-	var folder: String = "user://kitchen-update" if "--capture-kitchen-update" in args else "res://docs/test_reports/" + ("t38" if "--regression" in args else "t36")
+	if "--capture" not in args and "--capture-kitchen-update" not in args and "--capture-interface" not in args: return
+	var folder: String = "user://interface-refresh" if "--capture-interface" in args else (
+		"user://kitchen-update" if "--capture-kitchen-update" in args else "res://docs/test_reports/" + ("t38" if "--regression" in args else "t36"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	await RenderingServer.frame_post_draw
 	expect(root.get_texture().get_image().save_png(folder.path_join("%s_%s.png" % [label, _size_label])) == OK,"Кадр не сохранён")

@@ -23,12 +23,10 @@ func configure(shift: ShiftController) -> void:
 	_sync_summaries()
 	_modal = ColorRect.new()
 	_modal.name = "Modal"
-	_modal.color = Color(0.02, 0.03, 0.04, 0.98)
+	_modal.color = InterfaceStyle.SCRIM
 	add_child(_modal)
 	_modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	_modal.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := InterfaceStyle.centered_card(_modal)
 	var content := VBoxContainer.new()
 	content.custom_minimum_size.x = 760
 	content.add_theme_constant_override("separation", 12)
@@ -40,7 +38,9 @@ func configure(shift: ShiftController) -> void:
 		if target.station_id == &"cash_register" and _shift.fulfillment.held_order.is_empty():
 			_open_register())
 	_title = _label(content, "", 26)
+	_title.theme_type_variation = &"UiHeading"
 	_instructions = _label(content, "Сгибы: нажимайте кнопку шага или подсвеченный край.\nПеренос: нажмите на блюдо, затем на свободное рабочее место.\nРазворачивать можно на доске до нагрева.", 17)
+	_instructions.theme_type_variation = &"UiMuted"
 	_status = _label(content, "", 20)
 	var first_row := HBoxContainer.new()
 	content.add_child(first_row)
@@ -192,6 +192,8 @@ func _add_action(parent: Node, id: StringName, text: String) -> void:
 	button.text = text
 	button.custom_minimum_size = Vector2(245, 44)
 	button.add_theme_font_size_override("font_size", 18)
+	if id == &"Serve":
+		button.theme_type_variation = &"PrimaryAction"
 	parent.add_child(button)
 	button.pressed.connect(_action.bind(id))
 	_buttons[id] = button

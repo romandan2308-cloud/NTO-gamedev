@@ -70,7 +70,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 		var next := Button.new()
 		next.name = "FoldStep" + String(board_id).trim_prefix("board_")
 		next.custom_minimum_size.y = 48
-		next.add_theme_color_override("font_color", Color(1.0, 0.79, 0.41))
+		next.theme_type_variation = &"PrimaryAction"
 		next.add_theme_font_size_override("font_size", 18)
 		next.pressed.connect(func() -> void: _shift.folding.next_step(board_id))
 		next.hide()

@@ -30,6 +30,9 @@ var _exercise_amount: float = 0.0
 var _exercise_id: StringName
 var _explanation_voice: AudioStreamPlayer
 var _modal: ColorRect
+var _lesson_caption: Label
+var _lesson_title: Label
+var _lesson_progress: ProgressBar
 var _lesson: Label
 var _continue: Button
 var _prompt: PanelContainer
@@ -63,6 +66,7 @@ func _build_guide() -> void:
 	_prompt.custom_minimum_size = Vector2(235, 150)
 	_prompt.add_theme_stylebox_override("panel", get_node("Overlay/Margin").get_theme_stylebox("panel"))
 	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
 	_prompt.add_child(box)
 	_prompt_label = Label.new()
 	_prompt_label.custom_minimum_size.x = 203
@@ -83,48 +87,72 @@ func _build_guide() -> void:
 	_prompt.offset_bottom = -35.0
 	_modal = ColorRect.new()
 	_modal.name = "TutorialExplanation"
-	_modal.color = Color(0.035, 0.045, 0.06, 1)
+	_modal.color = InterfaceStyle.BACKDROP
 	get_node("Overlay").add_child(_modal)
 	_modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var scroll := ScrollContainer.new()
-	_modal.add_child(scroll)
-	scroll.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	scroll.anchor_bottom = 1.0
-	scroll.offset_left = -380.0
-	scroll.offset_right = 380.0
-	scroll.offset_top = 60.0
-	scroll.offset_bottom = -170.0
+	var artwork := TextureRect.new()
+	artwork.texture = preload("res://assets/textures/ui/menu_rainy_kiosk.png")
+	artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	artwork.modulate = Color(0.40, 0.42, 0.45)
+	artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_modal.add_child(artwork)
+	artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := InterfaceStyle.centered_card(_modal)
 	var content := VBoxContainer.new()
-	content.custom_minimum_size = Vector2(720, 0)
-	scroll.add_child(content)
+	content.custom_minimum_size.x = 678
+	content.add_theme_constant_override("separation", 14)
+	card.add_child(content)
+	_lesson_caption = Label.new()
+	_lesson_caption.theme_type_variation = &"UiAccent"
+	_lesson_caption.add_theme_font_size_override("font_size", 16)
+	content.add_child(_lesson_caption)
+	_lesson_title = Label.new()
+	_lesson_title.theme_type_variation = &"UiHeading"
+	_lesson_title.add_theme_font_size_override("font_size", 38)
+	content.add_child(_lesson_title)
+	_lesson_progress = ProgressBar.new()
+	_lesson_progress.max_value = MAX_STEP
+	_lesson_progress.custom_minimum_size.y = 6
+	_lesson_progress.show_percentage = false
+	_lesson_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(_lesson_progress)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 160
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
 	_lesson = Label.new()
 	_lesson.name = "Lesson"
-	_lesson.custom_minimum_size.x = 720
+	_lesson.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lesson.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_lesson.add_theme_font_size_override("font_size", 25)
-	content.add_child(_lesson)
-	_continue = Button.new()
-	_continue.name = "Continue"
-	_continue.custom_minimum_size.y = 56
-	_modal.add_child(_continue)
-	_continue.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_continue.offset_left = -360.0
-	_continue.offset_right = 360.0
-	_continue.offset_top = -140.0
-	_continue.offset_bottom = -84.0
-	_continue.pressed.connect(continue_lesson)
+	_lesson.add_theme_font_size_override("font_size", 21)
+	_lesson.add_theme_constant_override("line_spacing", 6)
+	scroll.add_child(_lesson)
+	var state := Label.new()
+	state.text = "Игра приостановлена на время объяснения"
+	state.theme_type_variation = &"UiMuted"
+	state.add_theme_font_size_override("font_size", 16)
+	content.add_child(state)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	content.add_child(actions)
 	var back := Button.new()
 	back.text = "В меню"
-	back.custom_minimum_size.y = 44
-	_modal.add_child(back)
-	back.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	back.offset_left = -360.0
-	back.offset_right = 360.0
-	back.offset_top = -70.0
-	back.offset_bottom = -26.0
+	back.custom_minimum_size = Vector2(148, 49)
+	actions.add_child(back)
 	back.pressed.connect(func() -> void:
 		checkpoint = 1
 		_on_back_pressed())
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actions.add_child(spacer)
+	_continue = Button.new()
+	_continue.name = "Continue"
+	_continue.theme_type_variation = &"PrimaryAction"
+	_continue.custom_minimum_size = Vector2(238, 49)
+	actions.add_child(_continue)
+	_continue.pressed.connect(continue_lesson)
 
 func _process(delta: float) -> void:
 	super._process(delta)
@@ -172,11 +200,16 @@ func set_step(value: int) -> void:
 	session.pause()
 	_prompt.hide()
 	_modal.show()
+	_lesson_caption.text = "Владелец · Урок %d из %d" % [mini(step, MAX_STEP), MAX_STEP]
+	_lesson_progress.value = mini(step, MAX_STEP)
+	(_lesson.get_parent() as ScrollContainer).scroll_vertical = 0
 	if step > MAX_STEP:
-		_lesson.text = "Обучение завершено."
+		_lesson_title.text = "Обучение завершено"
+		_lesson.text = ""
 		_continue.text = "В меню"
 	else:
-		_lesson.text = "Владелец · %d/12 · %s\n\n%s\n\nОбъяснение: процессы приостановлены." % [step, TITLES[step], LESSONS[step]]
+		_lesson_title.text = TITLES[step]
+		_lesson.text = LESSONS[step]
 		_explanation_voice.stream = load("res://assets/audio/lesson%02d.wav" % step)
 		_explanation_voice.play()
 		_continue.text = "Подготовиться к смене" if step == 12 else "Попробовать"
@@ -242,7 +275,9 @@ func fail_lesson(message: String) -> void:
 	session.pause()
 	_prompt.hide()
 	_modal.show()
-	_lesson.text = "Владелец · повтор шага %d\n\n%s" % [step, message]
+	_lesson_caption.text = "Владелец · Повтор урока %d из %d" % [step, MAX_STEP]
+	_lesson_title.text = TITLES[step]
+	_lesson.text = message
 	_continue.text = "Восстановить шаг"
 
 func _exit_tree() -> void:

@@ -7,20 +7,17 @@ var orders: OrderService
 var session: ShiftSession
 var order_id: StringName = &"1"
 var _panel: ColorRect
+var _heading: Label
 var _text: Label
 var _summaries: Dictionary[StringName, Button] = {}
 var _message: Label
 var _cancel_button: Button
 var _papers: Array[Label3D] = []
-var _assembly_cards: HBoxContainer
-var _assembly_printouts: Array[Label] = []
-var _rig: KitchenCameraRig
 
 
-func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D, rig: KitchenCameraRig) -> void:
+func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -> void:
 	orders = model
 	session = shift_session
-	_rig = rig
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sync_summaries()
@@ -28,50 +25,54 @@ func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D, r
 		var paper: MeshInstance3D = rack.get_node("Paper%d" % index)
 		var printout := Label3D.new()
 		printout.name = "OrderPrint"
-		printout.position = Vector3(-0.47, 0.395, 0.016)
+		printout.position = Vector3(-0.47, 0.419, 0.016)
 		printout.pixel_size = 0.00185
-		printout.font_size = 32
+		printout.font_size = 38
 		printout.outline_size = 0
-		printout.line_spacing = 1.0
+		printout.line_spacing = -3.0
 		printout.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		printout.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		printout.modulate = Color(0.15, 0.09, 0.056)
 		paper.add_child(printout)
 		_papers.append(printout)
-	_build_assembly_cards()
-	rig.view_changed.connect(func(_id: StringName) -> void: _refresh_papers())
 	orders.changed.connect(_refresh_papers)
 	_refresh_papers()
 	_panel = ColorRect.new()
 	_panel.name = "Modal"
-	_panel.color = Color(0.02, 0.03, 0.04, 0.98)
+	_panel.color = InterfaceStyle.SCRIM
 	add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
+	var center := InterfaceStyle.centered_card(_panel, &"ReceiptPaper")
 	center.name = "CenterContainer"
-	_panel.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var box := VBoxContainer.new()
 	box.name = "Content"
-	box.custom_minimum_size = Vector2(700, 0)
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 8)
 	center.add_child(box)
+	_heading = Label.new()
+	_heading.theme_type_variation = &"PaperHeading"
+	_heading.add_theme_font_size_override("font_size", 29)
+	box.add_child(_heading)
 	var scroll := ScrollContainer.new()
 	scroll.name = "TextScroll"
-	scroll.custom_minimum_size = Vector2(850,340)
+	scroll.custom_minimum_size = Vector2(630, 328)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
 	_text = Label.new()
 	_text.name = "Details"
-	_text.add_theme_font_size_override("font_size", 22)
-	_text.custom_minimum_size.x = 820
+	_text.theme_type_variation = &"PaperText"
+	_text.add_theme_font_size_override("font_size", 20)
+	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scroll.add_child(_text)
 	_message = Label.new()
+	_message.theme_type_variation = &"PaperText"
 	_message.add_theme_font_size_override("font_size", 20)
 	box.add_child(_message)
 	_cancel_button = _button(box, "Cancel", "Отменить заказ")
 	_cancel_button.pressed.connect(_cancel)
-	_button(box, "Close", "Закрыть чек").pressed.connect(close_receipt)
+	var close := _button(box, "Close", "Закрыть чек")
+	close.theme_type_variation = &"PrimaryAction"
+	close.pressed.connect(close_receipt)
 	close_receipt()
 	refresh()
 
@@ -97,6 +98,7 @@ func close_receipt() -> void:
 	get_viewport().set_input_as_handled()
 	_panel.hide()
 	# Closed modal retains no stale details.
+	_heading.text = ""
 	_text.text = ""
 	_message.text = ""
 	modal_changed.emit()
@@ -104,7 +106,6 @@ func close_receipt() -> void:
 
 func refresh() -> void:
 	_sync_summaries()
-	_update_assembly_visibility()
 	var order: Dictionary = orders.snapshot(order_id)
 	for id: StringName in _summaries:
 		var order_state: Dictionary = orders.snapshot(id)
@@ -119,11 +120,11 @@ func refresh() -> void:
 	if not is_open():
 		return
 	var guest: Dictionary = QueueService.GUESTS.profiles[order.guest_type]
-	var lines: PackedStringArray = ["ЗАКАЗ №%s · %s" % [order_id, order.size_name], guest.name, guest.line]
+	_heading.text = "Заказ №%s · %s" % [order_id, order.size_name]
+	var lines: PackedStringArray = ["%s · Цена: %.0f ₽" % [guest.name, order.price], guest.line, ""]
 	for line: Dictionary in order.lines:
 		lines.append("%s — %s %s" % [line.name, str(line.amount), line.unit])
 	lines.append("Поджарка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
-	lines.append("Цена: %.0f" % order.price)
 	if order.state == "served":
 		lines.append("Выдан · оценка %d · оплата %.0f" % [order.rating, order.price])
 	else:
@@ -142,46 +143,8 @@ func _cancel() -> void:
 		refresh()
 
 
-func _build_assembly_cards() -> void:
-	_assembly_cards = HBoxContainer.new()
-	_assembly_cards.name = "AssemblyReceipts"
-	_assembly_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_assembly_cards.add_theme_constant_override("separation", 12)
-	add_child(_assembly_cards)
-	_assembly_cards.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_assembly_cards.offset_left = -318.0
-	_assembly_cards.offset_right = 198.0
-	_assembly_cards.offset_top = 123.0
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = Color(0.96, 0.89, 0.74)
-	paper.set_corner_radius_all(4)
-	paper.content_margin_left = 10.0
-	paper.content_margin_right = 10.0
-	paper.content_margin_top = 6.0
-	paper.content_margin_bottom = 6.0
-	for slot: int in range(_papers.size()):
-		var card := PanelContainer.new()
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.custom_minimum_size.x = 252
-		card.add_theme_stylebox_override("panel", paper)
-		_assembly_cards.add_child(card)
-		var printout := Label.new()
-		printout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		printout.add_theme_font_size_override("font_size", 15)
-		printout.add_theme_constant_override("line_spacing", -2)
-		printout.add_theme_color_override("font_color", Color(0.16, 0.09, 0.06))
-		card.add_child(printout)
-		_assembly_printouts.append(printout)
-
-
-func _update_assembly_visibility() -> void:
-	_assembly_cards.visible = _rig.current_view == &"preparation" and not session.clock.paused \
-		and session.phase != ShiftSession.Phase.REPORT and not is_open()
-
-
 func _refresh_papers() -> void:
 	var slot: int = 0
-	var show_paper: bool = _rig.current_view != &"preparation"
 	for order: Dictionary in orders.snapshots():
 		if order.state != "active" or slot >= _papers.size():
 			continue
@@ -200,19 +163,11 @@ func _refresh_papers() -> void:
 		lines.append(crust)
 		lines.append("Цена: " + price)
 		_papers[slot].text = "\n".join(lines)
-		_papers[slot].get_parent().visible = show_paper
-		var compact: PackedStringArray = [header + "  ·  " + status]
-		compact.append_array(items)
-		compact.append(crust + "  ·  " + price)
-		_assembly_printouts[slot].text = "\n".join(compact)
-		_assembly_printouts[slot].get_parent().show()
+		_papers[slot].get_parent().show()
 		slot += 1
 	for index: int in range(slot, _papers.size()):
 		_papers[index].text = ""
 		_papers[index].get_parent().hide()
-		_assembly_printouts[index].text = ""
-		_assembly_printouts[index].get_parent().hide()
-	_update_assembly_visibility()
 
 
 func _can_act() -> bool:
@@ -251,10 +206,7 @@ func _sync_summaries() -> void:
 			bar.size = Vector2(115, 6)
 			bar.show_percentage = false
 			bar.add_theme_font_size_override("font_size",1)
-			for kind: String in ["background","fill"]:
-				var style := StyleBoxFlat.new()
-				style.bg_color = Color(0.13,0.19,0.21) if kind == "background" else Color(0.84,0.61,0.27)
-				bar.add_theme_stylebox_override(kind,style)
+			bar.theme_type_variation = &"PatienceBar"
 			bar.size = Vector2(115,6)
 			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			summary.add_child(bar)

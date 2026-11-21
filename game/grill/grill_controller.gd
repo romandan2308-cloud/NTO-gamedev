@@ -1,7 +1,7 @@
 class_name GrillController
 extends Node
 
-const HEATING_COLOR := Color(0.38, 0.84, 0.31)
+const HEATING_COLOR := Color(0.73, 0.87, 0.53)
 const READY_DARK := Color(0.64, 0.11, 0.13)
 const READY_BRIGHT := Color(1.0, 0.40, 0.30)
 
@@ -57,7 +57,7 @@ func configure(shift: ShiftController) -> void:
 		bar.custom_minimum_size = Vector2(310, 24)
 		var fill := StyleBoxFlat.new()
 		fill.bg_color = HEATING_COLOR
-		fill.set_corner_radius_all(3)
+		fill.set_corner_radius_all(6)
 		bar.add_theme_stylebox_override("fill", fill)
 		_fills.append(fill)
 		box.add_child(bar)
@@ -76,10 +76,6 @@ func configure(shift: ShiftController) -> void:
 		status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		status.custom_minimum_size = Vector2(158, 8)
 		status.show_percentage = false
-		var background := StyleBoxFlat.new()
-		background.bg_color = Color(0.20, 0.23, 0.25)
-		background.set_corner_radius_all(3)
-		status.add_theme_stylebox_override("background", background)
 		status.add_theme_stylebox_override("fill", fill)
 		compact.add_child(status)
 		_indicator_bars.append(status)

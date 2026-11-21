@@ -26,11 +26,11 @@ content_margin_left = 16.0
 content_margin_top = 12.0
 content_margin_right = 16.0
 content_margin_bottom = 12.0
-bg_color = Color(0.035, 0.045, 0.06, 0.96)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(0.102, 0.145, 0.18, 0.96)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="Shift" type="Node3D" unique_id=1964052592]
 script = ExtResource("1_script")
@@ -69,7 +69,6 @@ offset_top = 16.0
 anchor_right = 1.0
 offset_right = -24.0
 offset_bottom = 110.0
-theme_override_styles/panel = SubResource("Style_hud")
 
 [node name="Controls" type="HFlowContainer" parent="Overlay/Margin" unique_id=1593084664]
 layout_mode = 2
@@ -78,24 +77,27 @@ theme_override_constants/v_separation = 10
 
 [node name="Title" type="Label" parent="Overlay/Margin/Controls" unique_id=108018012]
 layout_mode = 2
+theme_type_variation = &"UiHeading"
 theme_override_font_sizes/font_size = 20
 text = "Шаурма на районе"
 
 [node name="Clock" type="Label" parent="Overlay/Margin/Controls" unique_id=484181235]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_type_variation = &"UiAccent"
 theme_override_font_sizes/font_size = 22
 text = "Смена: 00:00"
 
 [node name="Status" type="Label" parent="Overlay/Margin/Controls" unique_id=184841521]
 custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
+theme_type_variation = &"UiMuted"
 theme_override_font_sizes/font_size = 20
 text = "Подготовка к смене"
 
 [node name="StartShiftButton" type="Button" parent="Overlay/Margin/Controls" unique_id=420034160]
 custom_minimum_size = Vector2(145, 42)
 layout_mode = 2
+theme_type_variation = &"PrimaryAction"
 theme_override_font_sizes/font_size = 20
 text = "Начать смену"
 
@@ -181,7 +183,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.025, 0.035, 0.05, 0.7)
+color = Color(0.047, 0.066, 0.086, 0.74)
 
 [node name="Center" type="CenterContainer" parent="Overlay/HelpScreen" unique_id=9775305]
 layout_mode = 1
@@ -193,7 +195,7 @@ grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Overlay/HelpScreen/Center" unique_id=1306270912]
 layout_mode = 2
-theme_override_styles/panel = SubResource("Style_hud")
+theme_type_variation = &"ModalCard"
 
 [node name="Buttons" type="VBoxContainer" parent="Overlay/HelpScreen/Center/Panel" unique_id=1111461944]
 custom_minimum_size = Vector2(520, 0)
@@ -202,7 +204,7 @@ theme_override_constants/separation = 20
 
 [node name="Title" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1773067940]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_type_variation = &"UiHeading"
 theme_override_font_sizes/font_size = 30
 text = "Управление"
 horizontal_alignment = 1
@@ -216,7 +218,7 @@ text = "Нажмите на рабочую зону, чтобы приблизи
 
 «Осмотр» сбрасывает выбор. Стрелка внизу возвращает к общему виду.
 
-F11 переключает полноэкранный и оконный режимы.
+F11 переключает полноэкранный и оконный режимы. Esc закрывает игру.
 
 Окно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
 autowrap_mode = 3
@@ -224,6 +226,7 @@ autowrap_mode = 3
 [node name="CloseButton" type="Button" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1646924253]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+theme_type_variation = &"PrimaryAction"
 theme_override_font_sizes/font_size = 22
 text = "Закрыть"
 
@@ -243,15 +246,22 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.05, 0.065, 0.08, 1)
+color = Color(0.063, 0.090, 0.116, 1)
 
-[node name="Center" type="CenterContainer" parent="Overlay/PauseScreen" unique_id=611565948]
+[node name="Center" type="PanelContainer" parent="Overlay/PauseScreen" unique_id=611565948]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -206.0
+offset_top = -122.0
+offset_right = 206.0
+offset_bottom = 122.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ModalCard"
 
 [node name="Buttons" type="VBoxContainer" parent="Overlay/PauseScreen/Center" unique_id=1305131547]
 custom_minimum_size = Vector2(360, 0)
@@ -260,7 +270,7 @@ theme_override_constants/separation = 20
 
 [node name="Title" type="Label" parent="Overlay/PauseScreen/Center/Buttons" unique_id=410126597]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
+theme_type_variation = &"UiHeading"
 theme_override_font_sizes/font_size = 36
 text = "Пауза"
 horizontal_alignment = 1
@@ -268,6 +278,7 @@ horizontal_alignment = 1
 [node name="ResumeButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons" unique_id=1050140606]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
+theme_type_variation = &"PrimaryAction"
 theme_override_font_sizes/font_size = 22
 text = "Продолжить"
 

@@ -93,6 +93,8 @@ run_godot_check --headless --path . --script tests/integration/startup_smoke.gd 
 grep -Fxq 'PASS: 3 цикла меню → 3D-сцена → меню через нажатия мыши' "$check_log"
 grep -Fxq 'PASS: кнопка «Выйти» завершила приложение' "$check_log"
 grep -Fxq 'PASS: начало смены, пауза, физика, границы и возврат в меню' "$check_log"
+run_godot_check --headless --path . --script tests/integration/startup_smoke.gd -- --escape-exit
+grep -Fxq 'PASS: Esc завершил приложение на паузе' "$check_log"
 run_godot_check --headless --path . --script tests/integration/kitchen_views_test.gd -- --fixture-orders
 grep -Eq '^PASS: планировка кухни и ракурсы \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/input_priority_test.gd -- --fixture-orders

@@ -19,25 +19,30 @@ func configure(shift: ShiftController) -> void:
 	add_child(open)
 	_modal = ColorRect.new()
 	_modal.name = "Modal"
-	_modal.color = Color(0.02, 0.03, 0.04, 0.98)
+	_modal.color = InterfaceStyle.SCRIM
 	add_child(_modal)
 	_modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	_modal.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := InterfaceStyle.centered_card(_modal)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 650
 	center.add_child(box)
 	var title := Label.new()
-	title.text = "Меню — изменения действуют для новых гостей"
-	title.add_theme_font_size_override("font_size", 23)
+	title.text = "Меню продуктов"
+	title.theme_type_variation = &"UiHeading"
+	title.add_theme_font_size_override("font_size", 27)
 	box.add_child(title)
+	var hint := Label.new()
+	hint.text = "Изменения действуют для новых гостей"
+	hint.theme_type_variation = &"UiMuted"
+	hint.add_theme_font_size_override("font_size", 16)
+	box.add_child(hint)
 	for ingredient: IngredientDefinition in GameDataCatalog.load_checked().catalog.ingredients:
 		var check := CheckButton.new()
 		check.name = String(ingredient.id)
 		check.text = ingredient.display_name
 		check.set_pressed_no_signal(_shift.menu.enabled(ingredient.id))
 		check.disabled = ingredient.id in [&"plain_lavash", &"mystery_filling"]
+		check.theme_type_variation = &"MenuIncludedFixed" if check.disabled else &"MenuIngredient"
 		box.add_child(check)
 		_checks[ingredient.id] = check
 		check.toggled.connect(func(value: bool) -> void: _shift.menu.set_enabled(ingredient.id, value))
@@ -54,6 +59,7 @@ func configure(shift: ShiftController) -> void:
 	var close := Button.new()
 	close.name = "Close"
 	close.text = "Закрыть"
+	close.theme_type_variation = &"PrimaryAction"
 	box.add_child(close)
 	close.pressed.connect(close_panel)
 	open.pressed.connect(func() -> void:
