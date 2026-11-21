@@ -55,7 +55,7 @@ run_godot_check --headless --path . --script tests/integration/arrival_schedule_
 grep -Eq '^PASS: расписание и закрытие приёма \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/queue_test.gd
 grep -Eq '^PASS: очередь и терпение \([1-9][0-9]* проверок\)$' "$check_log"
-run_godot_check --headless --path . --script tests/integration/menu_generation_test.gd -- --fixture-orders
+run_godot_check --headless --path . --script tests/integration/menu_generation_test.gd
 grep -Eq '^PASS: меню и генератор \([1-9][0-9]* проверок\)$' "$check_log"
 run_godot_check --headless --path . --script tests/integration/dirt_test.gd -- --fixture-orders
 grep -Eq '^PASS: остатки не блокируют сборку' "$check_log"

@@ -14,9 +14,6 @@ var audio: ShiftAudio
 var phone: PhoneController
 var guests: GuestQueueView
 var queue: QueueService
-var menu: MenuService
-var generator: OrderGenerator
-var menu_panel: MenuPanel
 var orders: OrderService
 var receipt: OrderReceipt
 var folding: FoldingController
@@ -87,8 +84,6 @@ func _ready() -> void:
 	if tutorial_mode: session.begin_tutorial()
 	else: session.prepare_shift()
 	orders = OrderService.new()
-	menu = MenuService.new(loaded.catalog)
-	generator = OrderGenerator.new(loaded.catalog, orders, menu, randi())
 	# Детерминированные заказы сохранены только для прежних сценарных фикстур.
 	if tutorial_mode:
 		orders.create_order(&"1", loaded.catalog, &"medium", [&"plain_lavash", &"chicken", &"cucumber", &"basic_sauce"])
@@ -101,7 +96,7 @@ func _ready() -> void:
 			push_error(orders.last_error)
 			return
 	else:
-		queue = QueueService.new(orders, generator)
+		queue = QueueService.new(orders, OrderGenerator.new(loaded.catalog, orders, inventory, randi()))
 	receipt = OrderReceipt.new()
 	receipt.name = "OrderReceipt"
 	$Overlay.add_child(receipt)
@@ -139,11 +134,6 @@ func _ready() -> void:
 	surface = SurfaceController.new()
 	add_child(surface)
 	surface.configure(self)
-	menu_panel = MenuPanel.new()
-	menu_panel.name = "MenuPanel"
-	$Overlay.add_child(menu_panel)
-	menu_panel.configure(self)
-	menu_panel.modal_changed.connect(_sync_interaction_state)
 	guests = GuestQueueView.new()
 	guests.name = "Guests"
 	$World.add_child(guests)
@@ -197,8 +187,6 @@ func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
 		guests.refresh()
 		receipt.refresh()
 		fulfillment_panel.refresh()
-	if menu_panel != null and _phase == ShiftSession.Phase.REPORT:
-		menu_panel.close_panel()
 	if fulfillment_panel != null:
 		if _phase == ShiftSession.Phase.REPORT:
 			fulfillment_panel.close_panel()
@@ -239,8 +227,6 @@ func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
 
 
 func _on_pause_changed(paused: bool) -> void:
-	if menu_panel != null and paused:
-		menu_panel.close_panel()
 	if fulfillment_panel != null:
 		if paused:
 			fulfillment_panel.close_panel()
@@ -280,7 +266,7 @@ func _sync_interaction_state() -> void:
 	if grill != null:
 		grill.refresh()
 	interaction.set_enabled(session != null and not session.clock.paused and session.phase != ShiftSession.Phase.REPORT)
-	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()) or (fulfillment_panel != null and fulfillment_panel.is_open()) or (menu_panel != null and menu_panel.is_open()))
+	interaction.set_ui_blocked(_help_screen.visible or (receipt != null and receipt.is_open()) or (fulfillment_panel != null and fulfillment_panel.is_open()))
 	_update_view_navigation()
 	if preparation != null:
 		preparation.refresh()
@@ -363,10 +349,9 @@ func _sync_modal_layers() -> void:
 	if session == null: return
 	var receipt_open: bool = receipt != null and receipt.is_open()
 	var dish_open: bool = fulfillment_panel != null and fulfillment_panel.is_open()
-	var menu_open: bool = menu_panel != null and menu_panel.is_open()
-	var blocked: bool = receipt_open or dish_open or menu_open or _help_screen.visible or session.clock.paused or session.phase == ShiftSession.Phase.REPORT
+	var blocked: bool = receipt_open or dish_open or _help_screen.visible or session.clock.paused or session.phase == ShiftSession.Phase.REPORT
 	_help_screen.z_index = 20
-	for modal: Control in [receipt, fulfillment_panel, menu_panel, _help_screen]:
+	for modal: Control in [receipt, fulfillment_panel, _help_screen]:
 		if modal != null and ((modal == _help_screen and _help_screen.visible) or (modal != _help_screen and modal.is_open())):
 			$Overlay.move_child(modal,-1)
 	if receipt != null:
@@ -375,9 +360,6 @@ func _sync_modal_layers() -> void:
 	if fulfillment_panel != null:
 		fulfillment_panel.z_index = 10 if dish_open else 0
 		for button: Button in fulfillment_panel._summaries.values(): button.visible = button.visible and not blocked
-	if menu_panel != null:
-		menu_panel.z_index = 10 if menu_open else 0
-		menu_panel.get_node("MenuButton").visible = not blocked
 	if falls != null:
 		falls._refresh_button()
 		falls._floor_button.visible = falls._floor_button.visible and not blocked

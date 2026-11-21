@@ -46,6 +46,10 @@ static func create(catalog: GameDataCatalog, economy: EconomyService) -> SetupRe
 	return result
 
 
+func has_stock(ingredient_id: StringName) -> bool:
+	return _sources.has(ingredient_id) and (_sources[ingredient_id].unlimited or _remaining[ingredient_id] > 0.0)
+
+
 func stock(ingredient_id: StringName) -> Dictionary:
 	if not _sources.has(ingredient_id):
 		return {}

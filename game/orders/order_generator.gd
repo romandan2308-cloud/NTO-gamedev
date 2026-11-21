@@ -9,10 +9,10 @@ var _rng := RandomNumberGenerator.new()
 var _next_id: int = 1
 
 
-func _init(catalog: GameDataCatalog, orders: OrderService, menu: MenuService, seed_value: int) -> void:
+func _init(catalog: GameDataCatalog, orders: OrderService, inventory: InventoryService, seed_value: int) -> void:
 	_catalog = catalog
 	_orders = orders
-	_menu = menu
+	_menu = MenuService.new(catalog, inventory)
 	_rng.seed = seed_value
 
 

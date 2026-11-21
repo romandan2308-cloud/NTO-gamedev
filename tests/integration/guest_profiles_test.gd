@@ -5,7 +5,8 @@ const Carrying = preload("res://tests/support/carry_steps.gd")
 func run() -> void:
 	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
 	var orders := OrderService.new()
-	var queue := QueueService.new(orders, OrderGenerator.new(catalog, orders, MenuService.new(catalog), 42))
+	var inventory: InventoryService = InventoryService.create(catalog, EconomyService.new()).inventory
+	var queue := QueueService.new(orders, OrderGenerator.new(catalog, orders, inventory, 42))
 	queue.start()
 	queue.advance(queue.rules.approach_seconds)
 	for index: int in range(1, 8):

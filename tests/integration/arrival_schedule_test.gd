@@ -3,7 +3,8 @@ extends "res://tests/integration/menu_generation_test.gd"
 func run() -> void:
 	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
 	var orders := OrderService.new()
-	var queue := QueueService.new(orders, OrderGenerator.new(catalog, orders, MenuService.new(catalog), 11))
+	var inventory: InventoryService = InventoryService.create(catalog, EconomyService.new()).inventory
+	var queue := QueueService.new(orders, OrderGenerator.new(catalog, orders, inventory, 11))
 	queue.start()
 	queue.advance(50.0 + queue.rules.approach_seconds)
 	orders.complete(&"1", 70.0)
@@ -19,7 +20,7 @@ func run() -> void:
 	queue.advance(230.0)
 	expect(queue.interval == 30.0, "Порог 5 не включил интервал 30")
 	var full_orders := OrderService.new()
-	var full := QueueService.new(full_orders, OrderGenerator.new(catalog, full_orders, MenuService.new(catalog), 22))
+	var full := QueueService.new(full_orders, OrderGenerator.new(catalog, full_orders, inventory, 22))
 	full.start()
 	full.advance(400.0)
 	expect(full.active().size() == 2, "Переполнение")
@@ -32,7 +33,7 @@ func run() -> void:
 	var config := FlowRules.new()
 	config.base_interval = 54.0
 	var boundary_orders := OrderService.new()
-	var boundary := QueueService.new(boundary_orders, OrderGenerator.new(catalog, boundary_orders, MenuService.new(catalog), 33), config)
+	var boundary := QueueService.new(boundary_orders, OrderGenerator.new(catalog, boundary_orders, inventory, 33), config)
 	boundary.start()
 	boundary.advance(config.approach_seconds)
 	for index: int in range(1, 10):
