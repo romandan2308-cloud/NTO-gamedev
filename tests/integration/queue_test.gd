@@ -4,7 +4,8 @@ const Folding = preload("res://tests/support/folding_steps.gd")
 func run() -> void:
 	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
 	var orders := OrderService.new()
-	var generator := OrderGenerator.new(catalog, orders, MenuService.new(catalog), 123)
+	var inventory: InventoryService = InventoryService.create(catalog, EconomyService.new()).inventory
+	var generator := OrderGenerator.new(catalog, orders, inventory, 123)
 	var queue := QueueService.new(orders, generator)
 	queue.start()
 	var walk: float = queue.rules.approach_seconds

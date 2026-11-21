@@ -34,16 +34,11 @@ func run() -> void:
 	for id: String in ["Cancel","Close"]:
 		expect(fits(shift.receipt.get_node("Modal/CenterContainer/Content/"+id)), "Длинный чек вытеснил действие " + id)
 	expect(shift.receipt._text.text.contains("Картофель фри") and shift.receipt._text.text.contains("Поджарка"), "Длинный чек потерял строки")
-	expect(not shift.menu_panel.get_node("MenuButton").visible and shift.interaction._ui_blocked, "Посторонняя панель перекрывает чек/пропускает ввод")
+	expect(shift.interaction._ui_blocked, "Чек пропускает ввод в кухню")
 	await capture("receipt")
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	expect(shift.receipt._text.text.is_empty() and shift.receipt.get_node("ReceiptButton").tooltip_text.is_empty(), "Состав остаётся после закрытия")
 	expect(shift.receipt.get_node("ReceiptButton/Patience").size.y <= 8.0,"Полоса терпения перекрывает кнопку блюда")
-	await click(shift.menu_panel.get_node("MenuButton"))
-	var close_products: Button = shift.menu_panel.find_child("Close", true, false)
-	expect(shift.menu_panel.is_open() and fits(close_products), "Из меню продуктов нельзя выйти")
-	await capture("products")
-	await click(close_products)
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:

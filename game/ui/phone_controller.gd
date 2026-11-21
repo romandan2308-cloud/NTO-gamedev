@@ -47,7 +47,6 @@ func configure(shift: ShiftController) -> void:
 	shift.session.pause_changed.connect(func(_paused: bool) -> void: refresh())
 	shift.receipt.modal_changed.connect(refresh)
 	shift.fulfillment_panel.modal_changed.connect(refresh)
-	shift.menu_panel.modal_changed.connect(refresh)
 	shift.get_node("Overlay/HelpScreen").visibility_changed.connect(refresh)
 	shift.interaction.world_pressed.connect(func(target: KitchenFocusArea, _position: Vector3) -> void:
 		if target.station_id == &"phone": _answer())
