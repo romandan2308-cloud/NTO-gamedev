@@ -1508,16 +1508,6 @@ mesh = SubResource("R81")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.32, 0.04)
 mesh = SubResource("R82")
 
-[node name="Label" type="Label3D" parent="Stations/Receipts" unique_id=724444638]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0.05)
-pixel_size = 0.003
-billboard = 1
-modulate = Color(1, 0.94, 0.81, 1)
-outline_modulate = Color(0.025, 0.03, 0.04, 1)
-text = "Чеки"
-font_size = 58
-outline_size = 8
-
 [node name="Phone" type="Area3D" parent="Stations" unique_id=809043885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.04, 1.77, -0.9)
 collision_layer = 2

@@ -66,6 +66,8 @@ func _test_ui() -> void:
 	shift.set_process(false)
 	shift.interaction.world_pressed.connect(func(_target: KitchenFocusArea, _point: Vector3) -> void: _world_presses += 1)
 	var receipt: OrderReceipt = shift.receipt
+	var rack: Node3D = shift.get_node("World/Kitchen/Stations/Receipts")
+	_expect(not rack.has_node("Label"), "Над рейкой осталась надпись «Чеки»")
 	var details: Label = receipt.get_node("Modal/CenterContainer/Content/TextScroll/Details")
 	_expect(not receipt.is_open() and details.text.is_empty(), "Закрытый чек раскрывает состав")
 	await _click(receipt.get_node("ReceiptButton"))
@@ -81,7 +83,7 @@ func _test_ui() -> void:
 	await _capture("closed")
 	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
 	for id: StringName in [&"3", &"4"]:
-		shift.orders.create_order(id, catalog, &"large", [&"cheese_lavash", &"mystery_filling", &"garlic_sauce", &"carrot", &"fries", &"cucumber"])
+		shift.orders.create_order(id, catalog, &"large", [&"cheese_lavash", &"mystery_filling", &"garlic_sauce", &"carrot", &"fries", &"cucumber", &"pickled_cucumber"], &"crispy")
 	_expect(receipt._papers.size() == 2 and receipt._papers[0].text.contains("Курица")
 		and receipt._papers[0].text.contains("На доске 1") and receipt._papers[1].text.contains("№2"),
 		"Рейка не показывает ровно два текущих заказа")
@@ -120,6 +122,16 @@ func _test_ui() -> void:
 	await _capture("cancelled")
 	await _click(receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect(details.text.is_empty() and _world_presses == 0, "Закрытие отменённого чека пропустило клик")
+	await _settle()
+	_expect(receipt._papers[1].text.contains("Таинственная начинка") and receipt._papers[1].text.contains("Цена:"),
+		"Длинный чек потерял название продукта или цену")
+	_expect_print_fits(rack, 0)
+	_expect_print_fits(rack, 1)
+	if "--capture-order-rack" in OS.get_cmdline_user_args():
+		shift._camera_rig.select_view(&"orders")
+		await process_frame
+		await RenderingServer.frame_post_draw
+		_expect(root.get_texture().get_image().save_png("user://order-rack-close.png") == OK, "Крупный план чеков не записан")
 	shift.session.advance(600.0)
 	_expect(shift.session.phase == ShiftSession.Phase.REPORT, "Не достигнута граница смены")
 	receipt.open_receipt()
@@ -130,6 +142,21 @@ func _test_ui() -> void:
 	shift = current_scene as ShiftController
 	_expect(shift.orders.snapshot(&"1").state == "active" and shift.orders.board_order(&"board_1") == &"1" and shift.economy.expenses == 0.0, "Смена сохранила старый заказ/расход")
 	await _capture("receipt")
+
+
+func _expect_print_fits(rack: Node3D, slot: int) -> void:
+	var paper: MeshInstance3D = rack.get_node("Paper%d" % slot)
+	var clip: MeshInstance3D = rack.get_node("Clip%d" % slot)
+	var printout: Label3D = paper.get_node("OrderPrint")
+	var sheet := paper.get_aabb()
+	var ink: AABB = printout.transform * printout.get_aabb()
+	var clip_bounds: AABB = (paper.transform.affine_inverse() * clip.transform) * clip.get_aabb()
+	var margin: float = OrderReceipt.PAPER_MARGIN - 0.005
+	_expect(ink.size.x > 0.0 and ink.size.y > 0.0, "На листке нет печати")
+	_expect(ink.position.x >= sheet.position.x + margin and ink.end.x <= sheet.end.x - margin,
+		"Текст чека №%d выходит за левый или правый край" % slot)
+	_expect(ink.position.y >= sheet.position.y + margin and ink.end.y <= clip_bounds.position.y - OrderReceipt.CLIP_GAP + 0.005,
+		"Текст чека №%d заходит под зажим или за низ листка" % slot)
 
 
 func _capture(id: String) -> void:
