@@ -3,6 +3,10 @@ extends Control
 
 signal modal_changed
 
+const PAPER_MARGIN: float = 0.055
+const CLIP_GAP: float = 0.027
+const MAX_PRINT_PIXEL_SIZE: float = 0.00185
+
 var orders: OrderService
 var session: ShiftSession
 var order_id: StringName = &"1"
@@ -25,8 +29,7 @@ func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -
 		var paper: MeshInstance3D = rack.get_node("Paper%d" % index)
 		var printout := Label3D.new()
 		printout.name = "OrderPrint"
-		printout.position = Vector3(-0.47, 0.419, 0.016)
-		printout.pixel_size = 0.00185
+		printout.font = ThemeDB.fallback_font
 		printout.font_size = 38
 		printout.outline_size = 0
 		printout.line_spacing = -3.0
@@ -162,12 +165,28 @@ func _refresh_papers() -> void:
 		lines.append_array(items)
 		lines.append(crust)
 		lines.append("Цена: " + price)
-		_papers[slot].text = "\n".join(lines)
+		_print_on_paper(slot, "\n".join(lines))
 		_papers[slot].get_parent().show()
 		slot += 1
 	for index: int in range(slot, _papers.size()):
 		_papers[index].text = ""
 		_papers[index].get_parent().hide()
+
+
+func _print_on_paper(slot: int, text: String) -> void:
+	var printout: Label3D = _papers[slot]
+	var paper := printout.get_parent() as MeshInstance3D
+	var clip: MeshInstance3D = paper.get_parent().get_node("Clip%d" % slot)
+	var sheet: AABB = paper.get_aabb()
+	var clip_bounds: AABB = (paper.transform.affine_inverse() * clip.transform) * clip.get_aabb()
+	var top: float = minf(sheet.end.y - PAPER_MARGIN, clip_bounds.position.y - CLIP_GAP)
+	var width: float = sheet.size.x - 2.0 * PAPER_MARGIN
+	var height: float = top - sheet.position.y - PAPER_MARGIN
+	var ink: Vector2 = printout.font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, printout.font_size)
+	ink.y += text.count("\n") * printout.line_spacing
+	printout.position = Vector3(sheet.position.x + PAPER_MARGIN, top, sheet.end.z + 0.0035)
+	printout.pixel_size = minf(MAX_PRINT_PIXEL_SIZE, minf(width / ink.x, height / ink.y))
+	printout.text = text
 
 
 func _can_act() -> bool:
