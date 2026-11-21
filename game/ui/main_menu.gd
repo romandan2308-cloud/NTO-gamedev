@@ -2,9 +2,11 @@ extends Control
 
 const SHIFT_SCENE: PackedScene = preload("res://game/shift/shift.tscn")
 const APPROACH_SECONDS: float = 0.8
+const MENU_CAMERA_DISTANCE: float = 2.0
 
 var _starting: bool = false
 var _overview_position: Vector3
+var _menu_position: Vector3
 @onready var _rig: KitchenCameraRig = $World/Kitchen/CameraRig
 @onready var _volume: HSlider = $Center/Menu/Volume
 
@@ -14,7 +16,10 @@ func _ready() -> void:
 		get_tree().root.call_deferred("add_child",load("res://game/qa/standalone_smoke.gd").new())
 	_rig.set_cursor_look_enabled(false)
 	_overview_position = _rig.camera.position
-	_rig.camera.position += _rig.camera.basis.z * 2.0
+	var backward: Vector3 = _rig.camera.basis.z
+	backward.y = 0.0
+	_menu_position = _overview_position + backward.normalized() * MENU_CAMERA_DISTANCE
+	_rig.camera.position = _menu_position
 	var volume: float = SoundSettings.load_volume()
 	_volume.set_value_no_signal(volume)
 	SoundSettings.apply(volume)
@@ -44,7 +49,7 @@ func _on_start_pressed() -> void:
 		_starting = false
 		$Center.show()
 		$Background.modulate.a = 1.0
-		_rig.camera.position = _overview_position + _rig.camera.basis.z * 2.0
+		_rig.camera.position = _menu_position
 		push_error("Не удалось открыть стартовую сцену: %s" % error_string(error))
 
 
