@@ -87,11 +87,10 @@ func _test_ui() -> void:
 		"Рейка не показывает ровно два текущих заказа")
 	shift._camera_rig.select_view(&"preparation")
 	await process_frame
-	_expect(receipt._assembly_printouts[0].is_visible_in_tree() and receipt._assembly_printouts[1].is_visible_in_tree()
-		and receipt._assembly_printouts[0].text.contains("Курица") and receipt._assembly_printouts[0].text.contains("192 ₽")
-		and not receipt._papers[0].is_visible_in_tree(), "Чеки в сборке пропали или дублируются")
-	_expect(root.get_visible_rect().encloses(receipt._assembly_cards.get_global_rect())
-		and receipt._assembly_cards.get_global_rect().end.y < 350.0, "Чеки перекрывают стол")
+	_expect(receipt._papers[0].is_visible_in_tree() and receipt._papers[1].is_visible_in_tree()
+		and receipt._papers[0].text.contains("Курица") and receipt._papers[0].text.contains("192 ₽"),
+		"Физические чеки пропали в ракурсе сборки")
+	_expect(not receipt.has_node("AssemblyReceipts") and not receipt.is_open(), "Чек сам открылся поверх кухни")
 	if "--capture-order-rack" in OS.get_cmdline_user_args():
 		receipt.refresh()
 		await process_frame

@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://belypijtm4tq3" path="res://game/ui/main_menu.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/materials/menu_rain.gdshader" id="2_rain"]
 [ext_resource type="Texture2D" path="res://assets/textures/ui/menu_rainy_kiosk.png" id="3_artwork"]
-[ext_resource type="Theme" path="res://assets/ui/main_menu_theme.tres" id="4_theme"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_background"]
 shader = ExtResource("2_rain")
@@ -20,7 +19,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("4_theme")
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="."]
@@ -74,7 +72,7 @@ mouse_filter = 2
 [node name="StartButton" type="Button" parent="Center/Menu"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_type_variation = &"MenuPrimary"
+theme_type_variation = &"PrimaryAction"
 text = "Сразу смена"
 alignment = 0
 
@@ -88,6 +86,7 @@ alignment = 0
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 flat = true
+tooltip_text = "Esc"
 text = "Выйти"
 alignment = 0
 
