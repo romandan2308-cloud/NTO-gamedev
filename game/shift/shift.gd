@@ -213,7 +213,7 @@ func _on_simulation_advanced(_delta: float, _elapsed: float) -> void:
 func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
 	fulfillment.advance(delta, elapsed)
 	if queue != null:
-		queue.advance(elapsed)
+		queue.advance(elapsed, guests.blocks_admission())
 		guests.refresh()
 	receipt.refresh()
 	preparation.sync_views()
@@ -355,6 +355,3 @@ func _sync_modal_layers() -> void:
 	if fulfillment_panel != null:
 		fulfillment_panel.z_index = 10 if dish_open else 0
 		for button: Button in fulfillment_panel._summaries.values(): button.visible = button.visible and not blocked
-	if falls != null:
-		falls._refresh_button()
-		falls._floor_button.visible = falls._floor_button.visible and not blocked

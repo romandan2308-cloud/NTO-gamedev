@@ -96,8 +96,7 @@ func _test_physics_and_pickup() -> void:
 	for frame: int in range(70):
 		await physics_frame
 	_expect(body.impact_notifications > contacts and _shift.fulfillment.dish(&"1").falls == 1, "Повторное столкновение удвоило штраф/не произошло")
-	await _click(_shift.get_node("Overlay/FloorButton"))
-	_expect(rig.current_view == &"floor", "Нет доступного ракурса пола")
+	_expect(not _shift.has_node("Overlay/FloorButton") and rig.current_view == &"overview", "Падение требует отдельного ракурса пола")
 	await _capture_floor("floor")
 	body.global_position = Vector3(30, -5, 30)
 	body.sleeping = false

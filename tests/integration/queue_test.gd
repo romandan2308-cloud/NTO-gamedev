@@ -34,7 +34,11 @@ func run() -> void:
 		await AudioTestCleanup.finish(self, 1)
 		return
 	var start_x: float = walker.position.x
-	shift.session.advance(walk * 0.5)
+	var door: GuestDoor = shift.guests._door
+	shift.session.advance(walk * 0.24)
+	expect(door.openness() > 0.94 and shift.orders.snapshots().is_empty(), "Входящий прошёл до открытия двери или получил чек в дверях")
+	shift.session.advance(walk * 0.26)
+	expect(is_zero_approx(door.openness()), "Дверь не закрылась после входа")
 	var mid_x: float = walker.position.x
 	expect(mid_x < start_x and not walker.get_node("Number").visible and shift.orders.snapshots().is_empty(),
 		"Гость не идёт справа налево или уже получил номер")
@@ -75,8 +79,19 @@ func run() -> void:
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Cancel"))
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	shift.session.advance(0.1)
-	expect(shift.queue.active().size() == 1 and shift.guests._approaching != null, "Закрытие чека не впустило нового гостя")
-	shift.session.advance(walk)
+	expect(shift.queue.active().size() == 1 and shift.guests._approaching == null, "Новый гость вошёл до ухода предыдущего")
+	var opened_out: bool = false
+	for tick: int in 120:
+		shift.guests._process(0.1)
+		opened_out = opened_out or door.openness() > 0.94
+		if shift.guests._departing.is_empty():
+			break
+		shift.session.advance(0.1)
+		expect(shift.guests._approaching == null, "Вход и выход получили дверь одновременно")
+	expect(opened_out and shift.guests._departing.is_empty() and is_zero_approx(door.openness()), "Выход не открыл и не закрыл дверь")
+	shift.session.advance(0.1)
+	expect(shift.guests._approaching != null and shift.queue.active().size() == 1, "После освобождения двери не начался новый подход")
+	shift.session.advance(walk + 0.01)
 	expect(shift.orders.board_order(&"board_2") == &"3" and shift.orders.snapshot(&"4").is_empty(),
 		"После подхода доску получил заказ вне очереди")
 	expect(bar.value == 0.0 and shift.orders.snapshot(&"1").state == "active", "Исчерпавший терпение исчез/не показан")

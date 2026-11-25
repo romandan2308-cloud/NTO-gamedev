@@ -10,6 +10,4 @@ extends Resource
 @export var recovery_position: Vector3 = Vector3(0, 0.08, 2.8)
 @export var floor_access_min_z: float = 1.95 # за шкафами предмет недоступен
 @export var floor_access_max_y: float = 0.5
-@export var camera_position: Vector3 = Vector3(0, 2.7, 5.8)
-@export var camera_target: Vector3 = Vector3(0, 0.1, 2.2)
-@export var camera_fov: float = 65.0
+@export var floor_access_max_x: float = 3.0

@@ -71,7 +71,7 @@ func _test_ui() -> void:
 	var details: Label = receipt.get_node("Modal/CenterContainer/Content/TextScroll/Details")
 	_expect(not receipt.is_open() and details.text.is_empty(), "Закрытый чек раскрывает состав")
 	await _click(receipt.get_node("ReceiptButton"))
-	_expect(receipt.is_open() and details.text.contains("Курица") and details.text.contains("192"), "Крупный чек не содержит состав/цену")
+	_expect(receipt.is_open() and details.text.contains("Курица") and RegEx.create_from_string("[0-9₽]").search(details.text.replace("Доска 1", "")) == null, "Крупный чек потерял состав или напечатал норму/цену")
 	_expect(shift.orders.board_order(&"board_1") == &"1" and receipt.find_child("Board1", true, false) == null,
 		"Заказ требует ручного назначения доски")
 	var label: Label3D = shift.get_node("World/Kitchen/Stations/Board1/Label")
@@ -90,7 +90,7 @@ func _test_ui() -> void:
 	shift._camera_rig.select_view(&"preparation")
 	await process_frame
 	_expect(receipt._papers[0].is_visible_in_tree() and receipt._papers[1].is_visible_in_tree()
-		and receipt._papers[0].text.contains("Курица") and receipt._papers[0].text.contains("192 ₽"),
+		and receipt._papers[0].text.contains("Курица") and RegEx.create_from_string("[0-9₽]").search(receipt._papers[0].text.replace("№1", "").replace("доске 1", "")) == null,
 		"Физические чеки пропали в ракурсе сборки")
 	_expect(not receipt.has_node("AssemblyReceipts") and not receipt.is_open(), "Чек сам открылся поверх кухни")
 	if "--capture-order-rack" in OS.get_cmdline_user_args():
@@ -123,8 +123,8 @@ func _test_ui() -> void:
 	await _click(receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect(details.text.is_empty() and _world_presses == 0, "Закрытие отменённого чека пропустило клик")
 	await _settle()
-	_expect(receipt._papers[1].text.contains("Таинственная начинка") and receipt._papers[1].text.contains("Цена:"),
-		"Длинный чек потерял название продукта или цену")
+	_expect(receipt._papers[1].text.contains("Таинственная начинка") and receipt._papers[1].text.contains("Корочка:"),
+		"Длинный чек потерял название продукта или поджарку")
 	_expect_print_fits(rack, 0)
 	_expect_print_fits(rack, 1)
 	if "--capture-order-rack" in OS.get_cmdline_user_args():

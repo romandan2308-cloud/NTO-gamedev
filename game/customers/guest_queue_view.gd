@@ -1,7 +1,14 @@
 class_name GuestQueueView
 extends Node3D
 
-const WALK_START := Vector3(3.72, 0.0, -2.8)
+const REACTION_SECONDS: float = 0.72
+const WALK_SPEED: float = 1.16
+const DOOR_SECONDS: float = 0.36
+const INTO_LANE: float = 0.40
+enum ExitStage { REACTION, BACK_LANE, DOORWAY, OPENING, OUTSIDE, CLOSING }
+var _door: GuestDoor
+var _exit_order: StringName
+var _door_motion: float = 0.0
 var _approaching: Node3D
 var _approach: Dictionary = {}
 var _shift: ShiftController
@@ -11,6 +18,7 @@ var _animation_time: float = 0.0
 
 func configure(shift: ShiftController) -> void:
 	_shift = shift
+	_door = shift.get_node("World/Kitchen/Room/GuestDoor")
 	refresh()
 
 func refresh() -> void:
@@ -42,17 +50,19 @@ func refresh() -> void:
 			var reaction: StringName = &"cancelled" if order.state == "cancelled" else &"happy" if order.get("rating",0.0) >= 70.0 else &"unhappy"
 			var guest: Node3D = _guests[id]
 			(guest.get_node("Number") as Label3D).text = "Отмена" if reaction == &"cancelled" else "Спасибо!" if reaction == &"happy" else "Эх…"
-			_departing[id] = {"node": guest, "time": 0.0, "reaction": reaction}
+			_departing[id] = {"node": guest, "time": 0.0, "reaction": reaction, "stage": ExitStage.REACTION}
+			if order.state == "served":
+				_add_takeaway(guest)
 			_guests.erase(id)
 	_sync_approach(_shift.queue.approaching())
 
 
 func _make_numbered_guest(profile: StringName) -> Node3D:
-	var guest: Node3D = _make_guest(profile)
+	var guest: Node3D = ArtShapes.guest(QueueService.GUESTS.profiles[profile].color, profile)
 	guest.set_meta(&"profile", profile)
 	var label := Label3D.new()
 	label.name = "Number"
-	label.position = Vector3(0, 2.05, 0.8)
+	label.position = Vector3(0, 2.03, 0.13)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.pixel_size = 0.004
 	label.font_size = 38
@@ -62,8 +72,17 @@ func _make_numbered_guest(profile: StringName) -> Node3D:
 	return guest
 
 
+func blocks_admission() -> bool:
+	if not _departing.is_empty():
+		return true
+	for id: StringName in _guests:
+		if _shift.orders.snapshot(id).state != "active":
+			return true
+	return false
+
+
 func _queue_spot(slot: int) -> Vector3:
-	return Vector3(-2.4 + slot * 1.2, 0, -2.8)
+	return Vector3(-2.4 + slot * 1.2, 0, _door.position.z + GuestDoor.INDOOR_DISTANCE)
 
 
 func _sync_approach(walk: Dictionary) -> void:
@@ -72,12 +91,23 @@ func _sync_approach(walk: Dictionary) -> void:
 		_approaching = null
 	_approach = walk
 	if walk.is_empty():
+		if _exit_order.is_empty():
+			_door.set_open(0.0)
 		return
 	if _approaching == null:
 		_approaching = _make_numbered_guest(walk.guest_type)
-	_approaching.position = WALK_START.lerp(_queue_spot(walk.slot), walk.progress)
-	_approaching.rotation.y = -PI / 2.0
-	_walk_pose(_approaching, walk.progress * _shift.queue.rules.approach_seconds * 9.2)
+	var inside: Vector3 = _door.position + Vector3.BACK * GuestDoor.INDOOR_DISTANCE
+	var outside: Vector3 = _door.position + Vector3.FORWARD * GuestDoor.OUTDOOR_DISTANCE
+	var progress: float = walk.progress
+	if progress < INTO_LANE:
+		var step: float = clampf(inverse_lerp(0.07, INTO_LANE, progress), 0.0, 1.0)
+		_approaching.position = outside.lerp(inside, step)
+		_approaching.rotation.y = lerpf(0.0, -PI / 2.0, smoothstep(0.82, 1.0, step))
+	else:
+		_approaching.position = inside.lerp(_queue_spot(walk.slot), inverse_lerp(INTO_LANE, 1.0, progress))
+		_approaching.rotation.y = -PI / 2.0
+	_door.set_open(minf(inverse_lerp(0.0, 0.07, progress), inverse_lerp(0.42, 0.31, progress)))
+	_walk_pose(_approaching, maxf(progress - 0.07, 0.0) * _shift.queue.rules.approach_seconds * 9.2)
 
 
 func _walk_pose(guest: Node3D, phase: float) -> void:
@@ -95,8 +125,10 @@ func _process(delta: float) -> void:
 	for guest: Node3D in _guests.values():
 		var phase: float = _animation_time * 1.8 + index
 		var target: float = guest.get_meta(&"target_x")
-		var walking: bool = not is_equal_approx(guest.position.x, target)
-		guest.position.x = move_toward(guest.position.x, target, delta * 0.95)
+		# Departing guests first vacate the queue line so a waiting guest cannot walk through them.
+		var walking: bool = _departing.is_empty() and not is_equal_approx(guest.position.x, target)
+		if walking:
+			guest.position.x = move_toward(guest.position.x, target, delta * 0.95)
 		guest.rotation.y = lerp_angle(guest.rotation.y, -PI / 2.0 if walking else 0.0, minf(1.0, delta * 7.0))
 		if walking:
 			_walk_pose(guest, _animation_time * 9.2)
@@ -108,38 +140,67 @@ func _process(delta: float) -> void:
 			guest.get_node("Arm-1").rotation.x = 0.0
 		guest.get_node("Head").rotation.z = sin(phase * 0.4) * 0.025
 		index += 1
-	for id: StringName in _departing.keys():
-		var state: Dictionary = _departing[id]
+	for state: Dictionary in _departing.values():
 		state.time += delta
 		var guest: Node3D = state.node
-		if state.time > 1.3:
-			guest.queue_free()
-			_departing.erase(id)
-			continue
-		guest.position.x += delta * (1.0 if state.reaction == &"happy" else -1.0)
-		guest.position.z -= delta * 0.4
-		guest.get_node("Leg1").rotation.x = sin(state.time*10.0)*0.3
-		guest.get_node("Leg-1").rotation.x = -sin(state.time*10.0)*0.3
-		guest.get_node("Arm1").position.y = 1.4 if state.reaction == &"happy" else 1.04
-		guest.get_node("Arm1").rotation.z = -0.85 + sin(state.time*12.0)*0.2 if state.reaction == &"happy" else 0.12
-		guest.get_node("Head").rotation.x = 0.16 if state.reaction != &"happy" else -0.06
+		if state.stage == ExitStage.REACTION:
+			guest.get_node("Arm1").rotation.z = -0.85 + sin(state.time * 12.0) * 0.16 if state.reaction == &"happy" else 0.12
+	if _approaching == null and not _departing.is_empty():
+		_advance_exit(delta)
 
-func _make_guest(profile: StringName) -> Node3D:
-	var guest: Node3D = ArtShapes.guest(QueueService.GUESTS.profiles[profile].color)
-	var dark := ArtShapes.material(Color(0.035,0.045,0.065))
-	if profile == &"courier":
-		var orange := ArtShapes.material(Color(0.8,0.28,0.07))
-		guest.get_node("Hat").material_override = orange
-		ArtShapes.box(guest,"DeliveryBag",Vector3(0.52,0.52,0.30),Vector3(0,1.10,-0.28),orange)
-		ArtShapes.box(guest,"CapBrim",Vector3(0.34,0.035,0.28),Vector3(0,1.76,0.10),dark)
-		ArtShapes.box(guest,"Strap",Vector3(0.06,0.58,0.025),Vector3(-0.15,1.1,0.16),dark)
-	elif profile == &"neighbour":
-		ArtShapes.box(guest,"ShoppingBag",Vector3(0.27,0.33,0.12),Vector3(-0.38,0.57,0.08),ArtShapes.material(Color(0.38,0.24,0.13)))
-		guest.get_node("Torso").scale.x = 1.15
-		guest.get_node("Hat").scale.x = 1.3
-		guest.get_node("Hat").material_override = ArtShapes.material(Color(0.52,0.34,0.20))
-	elif profile == &"crispy":
-		ArtShapes.box(guest,"GlassesBridge",Vector3(0.29,0.035,0.035),Vector3(0,1.65,0.19),dark)
-		for side: int in [-1,1]:
-			ArtShapes.box(guest,"Lens%d" % side,Vector3(0.11,0.09,0.035),Vector3(side*0.075,1.65,0.19),dark)
-	return guest
+
+func _advance_exit(delta: float) -> void:
+	if _exit_order.is_empty():
+		_exit_order = _departing.keys()[0]
+	var state: Dictionary = _departing[_exit_order]
+	var guest: Node3D = state.node
+	var lane: float = _door.position.z + GuestDoor.EXIT_LANE_DISTANCE
+	match int(state.stage):
+		ExitStage.REACTION:
+			if state.time >= REACTION_SECONDS:
+				guest.get_node("Number").hide()
+				guest.get_node("Arm1").rotation.z = 0.0
+				state.stage = ExitStage.BACK_LANE
+		ExitStage.BACK_LANE:
+			if _walk_to(guest, Vector3(guest.position.x, 0, lane), delta):
+				state.stage = ExitStage.DOORWAY
+		ExitStage.DOORWAY:
+			if _walk_to(guest, Vector3(_door.position.x, 0, lane), delta):
+				state.stage = ExitStage.OPENING
+				_door_motion = 0.0
+		ExitStage.OPENING:
+			_door_motion = minf(1.0, _door_motion + delta / DOOR_SECONDS)
+			_door.set_open(_door_motion)
+			if _door_motion >= 1.0:
+				state.stage = ExitStage.OUTSIDE
+		ExitStage.OUTSIDE:
+			if _walk_to(guest, _door.position + Vector3.FORWARD * GuestDoor.OUTDOOR_DISTANCE, delta):
+				state.stage = ExitStage.CLOSING
+				guest.hide()
+		ExitStage.CLOSING:
+			_door_motion = maxf(0.0, _door_motion - delta / DOOR_SECONDS)
+			_door.set_open(_door_motion)
+			if _door_motion <= 0.0:
+				guest.queue_free()
+				_departing.erase(_exit_order)
+				_exit_order = &""
+
+
+func _walk_to(guest: Node3D, target: Vector3, delta: float) -> bool:
+	var flat: Vector3 = guest.position * Vector3(1, 0, 1)
+	var direction: Vector3 = target - flat
+	guest.rotation.y = lerp_angle(guest.rotation.y, atan2(direction.x, direction.z), minf(1.0, delta * 9.0))
+	guest.position = flat.move_toward(target, WALK_SPEED * delta)
+	if guest.position.is_equal_approx(target):
+		guest.get_node("Leg1").rotation.x = 0.0
+		guest.get_node("Leg-1").rotation.x = 0.0
+		return true
+	_walk_pose(guest, _animation_time * 9.2)
+	return false
+
+
+func _add_takeaway(guest: Node3D) -> void:
+	var arm: Node3D = guest.get_node("Arm1")
+	var wrap := ArtShapes.cylinder(arm, "Takeaway", 0.049, 0.19, Vector3(0.01, -0.49, 0.08),
+		ArtShapes.material(Color("#dfab66")), 8)
+	wrap.rotation.z = PI / 3.0

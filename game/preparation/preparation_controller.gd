@@ -11,7 +11,8 @@ var _step: int = 0
 var _spatula_source := Vector2(-1, -1)
 var _remove_mode: bool = false
 var _hud: PanelContainer
-var _progress: ProgressBar
+var _portion_bars: Dictionary[StringName, ProgressBar] = {}
+var _portion_labels: Dictionary[StringName, Label] = {}
 var _readout: Label
 var _fold_buttons: Dictionary[StringName, Button] = {}
 var _message: String = "Начните смену и положите лаваш на доску с номером заказа."
@@ -38,11 +39,22 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	var tools := VBoxContainer.new()
 	tools.name = "Tools"
 	tools.add_child(_readout)
-	_progress = ProgressBar.new()
-	_progress.name = "PortionProgress"
-	_progress.custom_minimum_size.y = 18
-	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tools.add_child(_progress)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = GrillController.HEATING_COLOR
+	fill.set_corner_radius_all(6)
+	for id: StringName in _boards:
+		var caption := Label.new()
+		caption.add_theme_font_size_override("font_size", 15)
+		tools.add_child(caption)
+		_portion_labels[id] = caption
+		var progress := ProgressBar.new()
+		progress.name = "PortionProgress" + String(id).trim_prefix("board_")
+		progress.custom_minimum_size.y = 12
+		progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		progress.show_percentage = false
+		progress.add_theme_stylebox_override("fill", fill)
+		tools.add_child(progress)
+		_portion_bars[id] = progress
 	var spatula := Button.new()
 	spatula.name = "Spatula"
 	spatula.text = "Лопатка"
@@ -106,8 +118,8 @@ func refresh() -> void:
 	_hud.visible = _shift.get_node("World/Kitchen/CameraRig").current_view == &"preparation" and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
-	_progress.visible = _shift.tutorial_mode and model.can_apply(_shift.interaction.selected_ingredient_id)
-	_progress.value = 0.0
+	var selected: StringName = _shift.interaction.selected_ingredient_id
+	var source: Dictionary = model.source(selected) if model.can_apply(selected) else {}
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]
 	var folding_active: bool = false
 	var hint: String = _message
@@ -120,19 +132,15 @@ func refresh() -> void:
 			next.disabled = state.fold_remaining > 0.0
 			var step_label: String = "Сгиб выполняется…" if next.disabled else FoldingController.STEP_LABELS[state.fold_step]
 			next.text = "Доска %s · %s" % [String(id).trim_prefix("board_"), step_label]
+		var show_portion: bool = not source.is_empty() and not state.is_empty() and state.readiness == DishModel.Readiness.ASSEMBLING
+		_portion_bars[id].visible = show_portion
+		_portion_labels[id].visible = show_portion
+		if show_portion:
+			var order: Dictionary = _shift.orders.snapshot(state.order_id)
+			var target: float = source.base_amount * order.size_multiplier
+			_portion_bars[id].value = 100.0 * state.actual.get(selected, 0.0) / target
+			_portion_labels[id].text = "Доска %s · %s" % [String(id).trim_prefix("board_"), source.name]
 		if not state.is_empty():
-			var selected: StringName = _shift.interaction.selected_ingredient_id
-			if model.can_apply(selected):
-				var source: Dictionary = model.source(selected)
-				var target: float = source.base_amount * _shift.orders.snapshot(state.order_id).size_multiplier
-				_progress.value = 100.0 * state.actual.get(selected, 0.0) / target
-				lines.append("№%s · %s %.1f / %.0f ед." % [state.order_id, source.name, state.actual.get(selected, 0.0), target])
-			else:
-				lines.append("№%s · начинка %.1f ед." % [state.order_id, _solid_amount(state)])
-			if state.sauce_coverage.has(selected):
-				lines.append("Покрытие соуса: %.0f%%" % (100.0 * state.sauce_coverage[selected]))
-			else:
-				lines.append("Покрытие начинки: %.0f%%" % (100.0 * state.occupied_cells / (PreparationService.COLUMNS * PreparationService.ROWS)))
 			if state.readiness != DishModel.Readiness.ASSEMBLING:
 				lines[0] = "Блюдо №%s свёрнуто." % state.order_id
 				hint = "Нажмите на свёрнутое блюдо для переноса."
@@ -142,16 +150,13 @@ func refresh() -> void:
 			state = _shift.fulfillment.for_board(id)
 			if not state.is_empty():
 				lines[0] = "Блюдо №%s: %s" % [state.order_id, "падает" if state.location_id == &"falling" else "на полу" if state.location_id == &"floor" else "в руках" if state.location_id == &"held" else "на гриле" if state.location_id in [&"grill_1", &"grill_2"] else "на выдаче"]
-				if state.cooling_started:
-					lines.append("После снятия: %.1f с" % state.seconds_since_removed)
 				hint = "Готово: откройте «Блюдо» слева."
 				if state.readiness == DishModel.Readiness.FOLDED:
 					hint = "Дождитесь готовности." if state.location_id in [&"grill_1", &"grill_2"] else "Недоготовлено: верните на гриль."
 				if state.readiness == DishModel.Readiness.BURNT:
 					hint = "Подгорело: выбросите блюдо."
 				if state.location_id in [&"falling", &"floor"]:
-					hint = "Кнопка «Пол»: нажмите на блюдо, чтобы подобрать."
-				lines.append("Падений: %d" % state.falls)
+					hint = "В общем виде нажмите на упавшее блюдо, чтобы подобрать."
 	if folding_active:
 		lines[0] = "Сворачивание шаурмы"
 		hint = _shift.folding.hint
@@ -160,9 +165,8 @@ func refresh() -> void:
 	for order: Dictionary in _shift.orders.snapshots():
 		if not _shift.fulfillment.result(order.id).is_empty():
 			lines.append("Заказ №%s выдан · откройте отзыв слева." % order.id)
-	var selected: StringName = _shift.interaction.selected_ingredient_id
-	var stock: Dictionary = _shift.inventory.stock(selected if model.can_apply(selected) else PreparationService.MEAT_ID)
-	lines.append("Запас: %s · расходы: %.2f" % ["∞" if stock.unlimited else "%.1f ед." % stock.remaining, _shift.economy.expenses])
+	if not source.is_empty() and not _shift.inventory.has_stock(selected):
+		lines.append("Продукт закончился.")
 	_readout.text = "\n".join(lines)
 
 
@@ -303,13 +307,6 @@ func _stop_painting() -> void:
 	if _message == "Отпустите ЛКМ, чтобы остановиться.":
 		_message = "Нанесение остановлено."
 		refresh()
-
-
-func _solid_amount(state: Dictionary) -> float:
-	var total: float = 0.0
-	for amount: float in state.cells:
-		total += amount
-	return total
 
 
 func show_message(text: String) -> void:

@@ -14,6 +14,7 @@ var _interval: float
 var _closed: bool = false
 var _arrivals: int = 0
 var _approach: Dictionary = {}
+var _entry_delayed: bool = false
 var rules: FlowRules
 var next_due: float:
 	get: return _next_due
@@ -55,7 +56,7 @@ func approaching() -> Dictionary:
 		"reaches_at": _approach.reaches_at, "slot": _approach.slot, "progress": progress}
 
 
-func advance(now: float) -> void:
+func advance(now: float, doorway_busy: bool = false) -> void:
 	if not _started or not is_finite(now) or now < _time or _closed:
 		return
 	_time = now
@@ -75,8 +76,15 @@ func advance(now: float) -> void:
 		if _approach.is_empty():
 			if now < _next_due or _next_due + rules.approach_seconds >= rules.close_after:
 				break
-			_approach = {"guest_type": _next_profile(), "started_at": _next_due,
-				"reaches_at": _next_due + rules.approach_seconds, "slot": count}
+			if doorway_busy:
+				_entry_delayed = true
+				break
+			var start_at: float = now if _entry_delayed else _next_due
+			if start_at + rules.approach_seconds >= rules.close_after:
+				break
+			_entry_delayed = false
+			_approach = {"guest_type": _next_profile(), "started_at": start_at,
+				"reaches_at": start_at + rules.approach_seconds, "slot": count}
 		if now < _approach.reaches_at:
 			break
 		var profile: StringName = _approach.guest_type
