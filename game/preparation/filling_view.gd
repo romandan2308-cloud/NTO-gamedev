@@ -5,9 +5,12 @@ extends Node3D
 const CELL_COUNT: int = PreparationService.COLUMNS * PreparationService.ROWS
 const CELL_SIZE: Vector2 = PreparationService.LAVASH_SIZE / Vector2(PreparationService.COLUMNS, PreparationService.ROWS)
 const PIECE_AMOUNT: float = 4.5
-const LANDING_ORDER: Array[int] = [1, 4, 0, 5, 3, 2]
-const TIERS: int = 4
-const MAX_PIECES: int = 6 * TIERS
+const MAX_PIECES: int = 24
+const PIECE_SCALE: float = 2.5
+const SUPPORT_STEP: float = 0.034
+const SUPPORT_COLUMNS: int = 38
+const SUPPORT_ROWS: int = 23
+const LANDING_CANDIDATES: int = 8
 const SHEET_TOP: float = 0.009
 const PIECE_HEIGHT: float = 0.032
 const SAUCE_HEIGHT: float = 0.004
@@ -27,6 +30,7 @@ class Piece:
 	var start_offset: Vector2
 	var roll_offset: Vector2
 	var spin: Vector3
+	var sequence: int
 
 	func transform() -> Transform3D:
 		if elapsed < 0.0:
@@ -60,11 +64,16 @@ var _pieces: Dictionary[StringName, Dictionary] = {}
 var _airborne: Array[Piece] = []
 var _sauce_drops: Dictionary[StringName, Dictionary] = {}
 var _rng := RandomNumberGenerator.new()
+var _support := PackedFloat32Array()
+var _solid_top: float = SHEET_TOP
+var _next_sequence: int = 0
 var settled_top: float = SHEET_TOP
 var _mystery_light: OmniLight3D
 
 
 func _ready() -> void:
+	_support.resize(SUPPORT_COLUMNS * SUPPORT_ROWS)
+	_support.fill(SHEET_TOP)
 	set_physics_process(false)
 
 
@@ -87,7 +96,7 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 	var solids: Array[StringName] = []
 	var sauces: Array[StringName] = []
 	var counts: Dictionary[StringName, int] = {}
-	var next_pieces: Dictionary[StringName, Dictionary] = {}
+	var solids_changed: bool = false
 	for ingredient: StringName in _snapshot:
 		var sauce: bool = state.categories[ingredient] == &"sauce"
 		if not _layers.has(ingredient):
@@ -98,13 +107,13 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 			sauces.append(ingredient)
 		else:
 			solids.append(ingredient)
-			next_pieces[ingredient] = {}
+			solids_changed = solids_changed or _snapshot[ingredient] != previous.get(ingredient)
 		counts[ingredient] = 0
-	_airborne.clear()
-	settled_top = SHEET_TOP
-	for cell: int in range(CELL_COUNT):
-		settled_top = maxf(settled_top, _arrange_solids(cell, solids, counts, next_pieces, pouring, pour_position))
-	_pieces = next_pieces
+	if solids_changed or solids.size() != _pieces.size():
+		_arrange_solids(solids, pouring, pour_position)
+	for ingredient: StringName in solids:
+		counts[ingredient] = _pieces[ingredient].size()
+	settled_top = _solid_top
 	for sauce: StringName in sauces:
 		var positions: PackedVector2Array = state.sauce_positions[sauce]
 		var old_positions: PackedVector2Array = _sauce_positions.get(sauce, PackedVector2Array())
@@ -131,7 +140,7 @@ func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, n
 	_rng.seed = hash(Vector2i(sauce.hash(), index))
 	var width: Vector2 = (CELL_SIZE * _rng.randf_range(0.78, 1.08)).min((2.0 * edge).max(Vector2.ONE * 0.001))
 	var size := Vector3(width.x, SAUCE_HEIGHT, width.y)
-	var top: float = _sauce_support(PreparationService.cell_at(uv), center) + _rng.randf_range(0.0, 0.002)
+	var top: float = maxf(SHEET_TOP, _support[_support_index(center)]) + _rng.randf_range(0.0, 0.002)
 	var landing := Vector3(center.x, top + SAUCE_HEIGHT / 2.0, center.y)
 	settled_top = maxf(settled_top, top + SAUCE_HEIGHT)
 	var drop: SauceDrop = _sauce_drops[sauce].get(index)
@@ -154,19 +163,6 @@ func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, n
 		if drop.replaces_patch:
 			resting.basis = Basis.from_scale(Vector3.ZERO)
 	batch.set_instance_transform(index, resting)
-
-
-func _sauce_support(cell: int, center: Vector2) -> float:
-	var top: float = SHEET_TOP
-	for pieces: Dictionary in _pieces.values():
-		for portion: int in range(MAX_PIECES):
-			var piece: Piece = pieces.get(Vector2i(cell, portion))
-			if piece == null:
-				break
-			var offset: Vector2 = (center - Vector2(piece.center.x, piece.center.z)).rotated(piece.rotation.y)
-			if (offset / Vector2(piece.size.x, piece.size.z)).length_squared() <= 0.25:
-				top = maxf(top, piece.center.y + piece.size.y * 0.5)
-	return top
 
 
 func _settle_sauce(sauce: StringName, index: int) -> void:
@@ -195,59 +191,118 @@ func _sync_mystery_light() -> void:
 	_mystery_light.show()
 
 
-func _arrange_solids(cell: int, solids: Array[StringName], counts: Dictionary[StringName, int],
-		next_pieces: Dictionary[StringName, Dictionary], pouring: bool, pour_position: Vector2) -> float:
-	var center: Vector2 = _cell_center(cell)
-	var heights: Array[float] = [SHEET_TOP, SHEET_TOP, SHEET_TOP, SHEET_TOP, SHEET_TOP, SHEET_TOP]
-	var slot: int = 0
-	# Give each ingredient a spot before representing more of the same ingredient.
-	for portion: int in range(MAX_PIECES):
-		var placed: bool = false
-		for ingredient: StringName in solids:
-			var amount: float = _snapshot[ingredient][cell] - portion * PIECE_AMOUNT
-			if amount <= 0.0 or slot == MAX_PIECES:
-				continue
-			var key := Vector2i(cell, portion)
-			var existing: Dictionary = _pieces.get(ingredient, {})
-			var piece: Piece = existing.get(key)
-			_rng.seed = hash(Vector3i(cell, portion, ingredient.hash()))
-			var lane: int = LANDING_ORDER[(slot + cell) % LANDING_ORDER.size()]
-			@warning_ignore("integer_division")
-			var tier: int = slot / LANDING_ORDER.size()
-			var spread := Vector2(
-				(float(lane % 3) - 1.0) * CELL_SIZE.x * 0.29 + _rng.randf_range(-0.009, 0.009),
-				(-0.22 if lane < 3 else 0.22) * CELL_SIZE.y + _rng.randf_range(-0.009, 0.009))
-			var size: Vector3 = _piece_size(ingredient) * clampf(sqrt(amount / PIECE_AMOUNT), 0.45, 1.0)
-			var half_diagonal: float = Vector2(size.x, size.z).length() * 0.5
-			var boundary: Vector2 = CELL_SIZE * 0.5 - Vector2.ONE * half_diagonal
-			spread = spread.clamp(-boundary, boundary)
-			var landing: Vector2 = center + spread
-			var angle: float = _rng.randf_range(-PI, PI)
-			if piece == null:
-				piece = Piece.new()
-				var drop: float = _rng.randf_range(0.23, 0.40)
-				piece.fall_time = sqrt(2.0 * drop / GRAVITY)
-				piece.bounce_time = 2.0 * piece.fall_time * RESTITUTION
-				piece.elapsed = -0.014 * float(portion % 6) if pouring else piece.fall_time + piece.bounce_time
-				piece.start_offset = (pour_position - landing).limit_length(0.09) if pouring else Vector2.ZERO
-				piece.roll_offset = -spread * 0.38
-				piece.spin = Vector3(_rng.randf_range(-5.0, 5.0), _rng.randf_range(-6.0, 6.0), _rng.randf_range(-5.0, 5.0))
-				piece.batch = _layers[ingredient]
-			piece.index = counts[ingredient]
-			piece.center = Vector3(landing.x, heights[lane] + size.y * 0.5, landing.y)
-			piece.size = size
-			piece.rotation = Vector3(0.0, angle + 0.7 * tier, 0.0)
-			heights[lane] += size.y
-			next_pieces[ingredient][key] = piece
-			piece.batch.set_instance_transform(piece.index, piece.transform())
-			if piece.elapsed < piece.fall_time + piece.bounce_time:
-				_airborne.append(piece)
-			counts[ingredient] += 1
-			slot += 1
-			placed = true
-		if not placed or slot == MAX_PIECES:
-			break
-	return heights.max()
+func _arrange_solids(solids: Array[StringName], pouring: bool, pour_position: Vector2) -> void:
+	var targets: Array[Dictionary] = []
+	var next_pieces: Dictionary[StringName, Dictionary] = {}
+	for ingredient: StringName in solids:
+		next_pieces[ingredient] = {}
+	for cell: int in CELL_COUNT:
+		var remaining: int = MAX_PIECES
+		# Mix ingredients in each footprint before adding the next layer.
+		for portion: int in MAX_PIECES:
+			var before: int = remaining
+			for ingredient: StringName in solids:
+				var amount: float = _snapshot[ingredient][cell] - portion * PIECE_AMOUNT
+				if amount <= 0.0 or remaining == 0:
+					continue
+				var key := Vector2i(cell, portion)
+				var piece: Piece = _pieces.get(ingredient, {}).get(key)
+				var fresh: bool = piece == null
+				_rng.seed = hash(Vector3i(cell, portion, ingredient.hash()))
+				if fresh:
+					piece = _new_piece(pouring, portion)
+					piece.batch = _layers[ingredient]
+				_rng.seed = hash(Vector3i(cell, portion, ingredient.hash()))
+				var size: Vector3 = _piece_size(ingredient) * clampf(sqrt(amount / PIECE_AMOUNT), 0.45, 1.0)
+				targets.append({"piece": piece, "size": size, "seed": _rng.randi(), "cell": cell, "fresh": fresh})
+				piece.index = next_pieces[ingredient].size()
+				next_pieces[ingredient][key] = piece
+				remaining -= 1
+			if remaining == before or remaining == 0:
+				break
+	# Earlier pieces support newer ones even when the pointer returns to a previous cell.
+	targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.piece.sequence < b.piece.sequence)
+	_pieces = next_pieces
+	_airborne.clear()
+	_support.fill(SHEET_TOP)
+	_solid_top = SHEET_TOP
+	for target: Dictionary in targets:
+		var piece: Piece = target.piece
+		_rng.seed = target.seed
+		piece.rotation.y = _rng.randf_range(-PI, PI)
+		piece.size = target.size
+		var radius: Vector2 = _footprint_radius(piece)
+		var origin: Vector2 = _cell_center(target.cell)
+		var rest: Vector3 = _landing(origin, radius)
+		piece.center = rest + Vector3.UP * piece.size.y * 0.5
+		if target.fresh:
+			piece.start_offset = (pour_position - Vector2(rest.x, rest.z)).limit_length(0.24) if pouring else Vector2.ZERO
+		var top: float = rest.y + piece.size.y
+		_stamp_support(Vector2(rest.x, rest.z), radius, top)
+		_solid_top = maxf(_solid_top, top)
+		piece.batch.set_instance_transform(piece.index, piece.transform())
+		if piece.elapsed < piece.fall_time + piece.bounce_time:
+			_airborne.append(piece)
+
+
+func _new_piece(pouring: bool, portion: int) -> Piece:
+	var piece := Piece.new()
+	piece.sequence = _next_sequence
+	_next_sequence += 1
+	var drop: float = _rng.randf_range(0.25, 0.42)
+	piece.fall_time = sqrt(2.0 * drop / GRAVITY)
+	piece.bounce_time = 2.0 * piece.fall_time * RESTITUTION
+	piece.elapsed = -0.014 * float(portion % 6) if pouring else piece.fall_time + piece.bounce_time
+	piece.roll_offset = Vector2.from_angle(_rng.randf_range(-PI, PI)) * _rng.randf_range(0.009, 0.025)
+	piece.spin = Vector3(_rng.randf_range(-5.0, 5.0), _rng.randf_range(-6.0, 6.0), _rng.randf_range(-5.0, 5.0))
+	return piece
+
+
+func _footprint_radius(piece: Piece) -> Vector2:
+	var c: float = absf(cos(piece.rotation.y))
+	var s: float = absf(sin(piece.rotation.y))
+	var half_size := Vector2(piece.size.x, piece.size.z) * 0.5
+	return Vector2(c * half_size.x + s * half_size.y, s * half_size.x + c * half_size.y)
+
+
+func _landing(origin: Vector2, radius: Vector2) -> Vector3:
+	var limit: Vector2 = PreparationService.LAVASH_SIZE * 0.5 - radius
+	var best_cost: float = INF
+	var best := Vector3.ZERO
+	var angle: float = _rng.randf_range(-PI, PI)
+	for i: int in LANDING_CANDIDATES:
+		var scatter: float = (0.035 + 0.022 * i) * _rng.randf_range(0.75, 1.3)
+		var point: Vector2 = (origin + Vector2.from_angle(angle + i * 2.399963) * scatter).clamp(-limit, limit)
+		var top: float = _stamp_support(point, radius)
+		# Seeking lower nearby spots lets later pieces tumble off the crest as the heap grows.
+		var cost: float = top + point.distance_to(origin) * 0.52
+		if cost < best_cost:
+			best_cost = cost
+			best = Vector3(point.x, top, point.y)
+	return best
+
+
+func _support_cell(point: Vector2) -> Vector2i:
+	var cell := Vector2i((point + PreparationService.LAVASH_SIZE * 0.5) / SUPPORT_STEP)
+	return cell.clamp(Vector2i.ZERO, Vector2i(SUPPORT_COLUMNS - 1, SUPPORT_ROWS - 1))
+
+
+func _support_index(point: Vector2) -> int:
+	var cell: Vector2i = _support_cell(point)
+	return cell.y * SUPPORT_COLUMNS + cell.x
+
+
+func _stamp_support(point: Vector2, radius: Vector2, top: float = -1.0) -> float:
+	var from: Vector2i = _support_cell(point - radius * 0.75)
+	var to: Vector2i = _support_cell(point + radius * 0.75)
+	var support: float = SHEET_TOP
+	for row: int in range(from.y, to.y + 1):
+		for column: int in range(from.x, to.x + 1):
+			var index: int = row * SUPPORT_COLUMNS + column
+			if top >= 0.0:
+				_support[index] = maxf(_support[index], top)
+			support = maxf(support, _support[index])
+	return support
 
 
 func _physics_process(delta: float) -> void:
@@ -282,7 +337,7 @@ func _piece_size(ingredient: StringName) -> Vector3:
 			size = Vector3(0.056, 0.011, 0.053)
 		&"carrot", &"fries":
 			size = Vector3(0.068, 0.015, 0.018)
-	return size * Vector3(_rng.randf_range(0.73, 1.0), _rng.randf_range(0.72, 1.0), _rng.randf_range(0.78, 1.0))
+	return size * PIECE_SCALE * Vector3(_rng.randf_range(0.73, 1.0), _rng.randf_range(0.72, 1.0), _rng.randf_range(0.78, 1.0))
 
 
 func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:

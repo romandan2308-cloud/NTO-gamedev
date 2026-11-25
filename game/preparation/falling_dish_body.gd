@@ -41,8 +41,9 @@ func _contact(_body: Node) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var behind_cabinets: bool = global_position.y < RULES.floor_access_max_y and global_position.z < RULES.floor_access_min_z
-	if not RULES.reachable.has_point(global_position) or behind_cabinets:
+	var below_counter: bool = global_position.y < RULES.floor_access_max_y
+	var outside_floor_view: bool = global_position.z < RULES.floor_access_min_z or absf(global_position.x) > RULES.floor_access_max_x
+	if not RULES.reachable.has_point(global_position) or (below_counter and outside_floor_view):
 		# Возвращаем тот же предмет; событие использует тот же номер падения.
 		_flow.register_fall(order_id, sequence)
 		global_transform = Transform3D(Basis.IDENTITY, RULES.recovery_position)

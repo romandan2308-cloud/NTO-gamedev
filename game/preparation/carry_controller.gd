@@ -70,7 +70,7 @@ func _release(at_point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	_process(0.0)
 	var position: Vector3 = at_point + Vector3(0, 0.04, 0) if at_point.is_finite() else _shift.get_node("World/CarriedDish").global_position
 	if _shift.fulfillment.release_held(position):
-		_shift.preparation.show_message("Блюдо падает. Подобрать можно через «Пол».")
+		_shift.preparation.show_message("Блюдо падает. Нажмите на него в общем виде, чтобы подобрать.")
 	_shift.preparation.sync_views()
 	_shift._refresh_order_boards()
 	_shift._refresh_view_caption()

@@ -28,7 +28,19 @@ func run() -> void:
 	expect(shift.guests._departing[&"1"].reaction == &"cancelled" and shift.guests._departing[&"2"].reaction == &"happy" and shift.guests._departing[&"3"].reaction == &"unhappy", "Реакции отмены и оценок перепутаны")
 	shift.guests._process(0.5)
 	expect(shift.guests._departing[&"2"].node.get_node("Arm1").rotation.z < -0.5, "Нет положительной реакции")
-	shift.guests._process(1.0)
+	expect(shift.guests._departing[&"2"].node.has_node("Arm1/Takeaway") and not shift.guests._departing[&"1"].node.has_node("Arm1/Takeaway"), "Заказ не появляется в руках после выдачи")
+	var exited_count: int = 0
+	var previous_count: int = 3
+	for tick: int in 300:
+		shift.guests._process(0.1)
+		var n: int = shift.guests._departing.size()
+		if n < previous_count:
+			exited_count += 1
+			previous_count = n
+			expect(is_zero_approx(shift.guests._door.openness()), "Дверь осталась открытой после ухода")
+		if n == 0:
+			break
+	expect(exited_count == 3, "Гости должны выходить строго по одному")
 	await process_frame
 	expect(shift.guests._departing.is_empty() and shift.guests.get_child_count() == 1, "Ушедшие персонажи накапливаются")
 	if failures == 0: print("PASS: персонажи и визуальные состояния (%d проверок)" % checks)

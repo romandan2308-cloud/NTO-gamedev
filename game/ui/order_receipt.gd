@@ -124,14 +124,14 @@ func refresh() -> void:
 		return
 	var guest: Dictionary = QueueService.GUESTS.profiles[order.guest_type]
 	_heading.text = "Заказ №%s · %s" % [order_id, order.size_name]
-	var lines: PackedStringArray = ["%s · Цена: %.0f ₽" % [guest.name, order.price], guest.line, ""]
+	var lines: PackedStringArray = [guest.name, guest.line, ""]
 	for line: Dictionary in order.lines:
-		lines.append("%s — %s %s" % [line.name, str(line.amount), line.unit])
+		lines.append(line.name)
 	lines.append("Поджарка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
 	if order.state == "served":
-		lines.append("Выдан · оценка %d · оплата %.0f" % [order.rating, order.price])
+		lines.append("Выдан")
 	else:
-		lines.append("Отменён · оценка 0 · без оплаты" if order.state == "cancelled" else "Активный заказ")
+		lines.append("Отменён · без оплаты" if order.state == "cancelled" else "Активный заказ")
 	if not StringName(order.board_id).is_empty():
 		lines.append("Доска %s" % String(order.board_id).trim_prefix("board_"))
 	elif order.state == "active":
@@ -158,13 +158,11 @@ func _refresh_papers() -> void:
 		var header: String = "№%s  ·  %s" % [order.id, order.size_name]
 		var items: PackedStringArray = []
 		for line: Dictionary in order.lines:
-			items.append("%s  %s" % [line.name, String.num(line.amount, 2)])
+			items.append(line.name)
 		var crust: String = "Корочка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая")
-		var price: String = "%.0f ₽" % order.price
 		var lines: PackedStringArray = [header, status]
 		lines.append_array(items)
 		lines.append(crust)
-		lines.append("Цена: " + price)
 		_print_on_paper(slot, "\n".join(lines))
 		_papers[slot].get_parent().show()
 		slot += 1

@@ -77,20 +77,20 @@ func _test_drop() -> void:
 	var start: Vector3 = piece.transform().origin
 	var target: Vector3 = piece.center
 	_expect(start.y > target.y + 0.20 and filling.is_physics_processing(), "Кусочки появились на лаваше без падения")
-	_expect(target.y < 0.14 and piece.size.y <= FillingView.PIECE_HEIGHT, "Кучка вытянула кусок по высоте")
+	_expect(piece.size.y <= FillingView.PIECE_HEIGHT * 2.5, "Кучка растянула сам кусочек")
 	var destinations: Array[Vector2] = []
 	var widest: float = 0.0
 	for crumb: FillingView.Piece in pieces.values():
 		widest = maxf(widest, crumb.size.x)
 		var landing := Vector2(crumb.center.x, crumb.center.z)
 		destinations.append(landing)
-		var half_diagonal: float = Vector2(crumb.size.x, crumb.size.z).length() * 0.5
-		_expect(absf(landing.x) + half_diagonal <= FillingView.CELL_SIZE.x * 0.5 + 0.0001
-			and absf(landing.y) + half_diagonal <= FillingView.CELL_SIZE.y * 0.5 + 0.0001,
-			"Кусочек осел за пределами области работы лопатки")
+		var radius: Vector2 = filling._footprint_radius(crumb)
+		_expect(absf(landing.x) + radius.x <= PreparationService.LAVASH_SIZE.x * 0.5 + 0.0001
+			and absf(landing.y) + radius.y <= PreparationService.LAVASH_SIZE.y * 0.5 + 0.0001,
+			"Кусочек осел за пределами листа")
 	_expect(destinations[0].distance_to(destinations[1]) > 0.02, "Кусочки приземляются в одну точку")
-	_expect(widest > 0.049, "Кусочки мяса остались прежнего размера")
-	_expect(filling.settled_top < 0.14, "Вся кучка всё ещё вытягивается вверх")
+	_expect(widest > 0.112, "Кусочки мяса остались прежнего размера")
+	_expect(filling.settled_top > 0.12 and destinations.any(func(point: Vector2) -> bool: return absf(point.x) > FillingView.CELL_SIZE.x * 0.5), "Горка не растёт в высоту или не распространяется по лавашу")
 	_shift.preparation.sync_views()
 	_expect(piece.transform().origin.is_equal_approx(start), "Обновление сцены заново запустило падение")
 	var paused_at: float = piece.elapsed
@@ -140,7 +140,7 @@ func _test_overfilled_dish(center: Vector2) -> void:
 	_near(_mass(), 685.0, "Ограничение размера кучки изменило расход")
 	var view: DraftView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView")
 	var filling: FillingView = view.get_node("Filling")
-	_expect(filling.settled_top < 0.14 and _shift.preparation.model.draft(&"board_1").geometry.untidy,
+	_expect(filling.settled_top < 0.48 and _shift.preparation.model.draft(&"board_1").geometry.untidy,
 		"Переполненная точка вытянула столб или потеряла оценку геометрии")
 	var model: PreparationService = _shift.preparation.model
 	model.apply_ingredient(&"test:mixed", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0)

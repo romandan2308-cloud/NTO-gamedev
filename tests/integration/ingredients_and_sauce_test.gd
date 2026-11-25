@@ -105,8 +105,8 @@ func _test_sauce_ui() -> void:
 			var filling: FillingView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView/Filling")
 			_expect(not filling._sauce_drops.get(id, {}).is_empty(), "Вариант соуса появился без капли: %s" % id)
 	await _capture_sauce("ingredients")
-	var text: String = (_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text
-	_expect(text.contains("Чесночный") and not text.contains("Неверный состав") and not text.contains("не заказан"), "Прогресс раскрывает правильность состава")
+	var text: String = _shift.preparation._portion_labels[&"board_1"].text
+	_expect(text.contains("Чесночный") and not text.contains("%"), "Прогресс раскрывает правильность состава")
 
 
 func _test_sauce_animation() -> void:
@@ -119,6 +119,7 @@ func _test_sauce_animation() -> void:
 	var solid_top: float = filling.settled_top
 	var piece: FillingView.Piece = filling._pieces[&"chicken"].values()[0]
 	var first_center := Vector2(piece.center.x, piece.center.z)
+	var local_top: float = piece.center.y + piece.size.y * 0.5
 	var first_uv: Vector2 = first_center / PreparationService.LAVASH_SIZE + Vector2(0.5, 0.5)
 	var point: Vector2 = _board_point(first_uv)
 	var cost: float = _shift.economy.expenses
@@ -134,7 +135,7 @@ func _test_sauce_animation() -> void:
 	var initial_width: float = drop.mark.scale.x
 	_expect(drop.replaces_patch and drop.mark.position.y > solid_top + 0.15,
 		"Капля сразу появилась на начинке")
-	_expect(absf(drop.resting.origin.y - FillingView.SAUCE_HEIGHT * 0.5 - solid_top) <= 0.0021, "Соус осел внутри начинки")
+	_expect(drop.resting.origin.y - FillingView.SAUCE_HEIGHT * 0.5 >= local_top - 0.0001, "Соус осел внутри начинки")
 	_expect(Vector2(drop.mark.position.x, drop.mark.position.z).distance_to(first_center) < 0.0001, "Капля падает в стороне от курсора")
 	_expect(Vector2(drop.resting.origin.x, drop.resting.origin.z).distance_to(first_center) < 0.0001, "Капля сместилась при приземлении")
 	_expect(drop.mark._rebound == 0.0 and drop.mark._spread > 0.0, "Соус не использует анимацию жидкости")
