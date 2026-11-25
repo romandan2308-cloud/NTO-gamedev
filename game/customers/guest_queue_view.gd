@@ -5,7 +5,7 @@ const REACTION_SECONDS: float = 0.72
 const WALK_SPEED: float = 1.16
 const DOOR_SECONDS: float = 0.36
 const INTO_LANE: float = 0.40
-enum ExitStage { REACTION, BACK_LANE, DOORWAY, OPENING, OUTSIDE, CLOSING }
+enum ExitStage { REACTION, BACK_LANE, DOORWAY, TURN, OPENING, OUTSIDE, CLOSING }
 var _door: GuestDoor
 var _exit_order: StringName
 var _door_motion: float = 0.0
@@ -36,7 +36,7 @@ func refresh() -> void:
 				_approaching = null
 				_approach.clear()
 			else:
-				guest = _make_numbered_guest(order.guest_type)
+				guest = _make_numbered_guest(order.guest_type, int(order.id) - 1)
 				guest.position = _queue_spot(index)
 			_guests[order.id] = guest
 		var guest: Node3D = _guests[order.id]
@@ -57,8 +57,8 @@ func refresh() -> void:
 	_sync_approach(_shift.queue.approaching())
 
 
-func _make_numbered_guest(profile: StringName) -> Node3D:
-	var guest: Node3D = ArtShapes.guest(QueueService.GUESTS.profiles[profile].color, profile)
+func _make_numbered_guest(profile: StringName, sequence: int) -> Node3D:
+	var guest: Node3D = GuestModel.create(profile, sequence)
 	guest.set_meta(&"profile", profile)
 	var label := Label3D.new()
 	label.name = "Number"
@@ -82,7 +82,7 @@ func blocks_admission() -> bool:
 
 
 func _queue_spot(slot: int) -> Vector3:
-	return Vector3(-2.4 + slot * 1.2, 0, _door.position.z + GuestDoor.INDOOR_DISTANCE)
+	return Vector3(-2.4 + slot * 1.2, 0, _door.inside().z)
 
 
 func _sync_approach(walk: Dictionary) -> void:
@@ -95,17 +95,16 @@ func _sync_approach(walk: Dictionary) -> void:
 			_door.set_open(0.0)
 		return
 	if _approaching == null:
-		_approaching = _make_numbered_guest(walk.guest_type)
-	var inside: Vector3 = _door.position + Vector3.BACK * GuestDoor.INDOOR_DISTANCE
-	var outside: Vector3 = _door.position + Vector3.FORWARD * GuestDoor.OUTDOOR_DISTANCE
+		_approaching = _make_numbered_guest(walk.guest_type, walk.appearance_index)
+	var inside: Vector3 = _door.inside()
+	var outside: Vector3 = _door.outside()
 	var progress: float = walk.progress
 	if progress < INTO_LANE:
 		var step: float = clampf(inverse_lerp(0.07, INTO_LANE, progress), 0.0, 1.0)
 		_approaching.position = outside.lerp(inside, step)
-		_approaching.rotation.y = lerpf(0.0, -PI / 2.0, smoothstep(0.82, 1.0, step))
 	else:
 		_approaching.position = inside.lerp(_queue_spot(walk.slot), inverse_lerp(INTO_LANE, 1.0, progress))
-		_approaching.rotation.y = -PI / 2.0
+	_approaching.rotation.y = -PI / 2.0
 	_door.set_open(minf(inverse_lerp(0.0, 0.07, progress), inverse_lerp(0.42, 0.31, progress)))
 	_walk_pose(_approaching, maxf(progress - 0.07, 0.0) * _shift.queue.rules.approach_seconds * 9.2)
 
@@ -154,7 +153,8 @@ func _advance_exit(delta: float) -> void:
 		_exit_order = _departing.keys()[0]
 	var state: Dictionary = _departing[_exit_order]
 	var guest: Node3D = state.node
-	var lane: float = _door.position.z + GuestDoor.EXIT_LANE_DISTANCE
+	var inside: Vector3 = _door.inside()
+	var lane: float = inside.z - GuestDoor.EXIT_LANE_OFFSET
 	match int(state.stage):
 		ExitStage.REACTION:
 			if state.time >= REACTION_SECONDS:
@@ -165,7 +165,10 @@ func _advance_exit(delta: float) -> void:
 			if _walk_to(guest, Vector3(guest.position.x, 0, lane), delta):
 				state.stage = ExitStage.DOORWAY
 		ExitStage.DOORWAY:
-			if _walk_to(guest, Vector3(_door.position.x, 0, lane), delta):
+			if _walk_to(guest, Vector3(inside.x, 0, lane), delta):
+				state.stage = ExitStage.TURN
+		ExitStage.TURN:
+			if _walk_to(guest, inside, delta):
 				state.stage = ExitStage.OPENING
 				_door_motion = 0.0
 		ExitStage.OPENING:
@@ -174,7 +177,7 @@ func _advance_exit(delta: float) -> void:
 			if _door_motion >= 1.0:
 				state.stage = ExitStage.OUTSIDE
 		ExitStage.OUTSIDE:
-			if _walk_to(guest, _door.position + Vector3.FORWARD * GuestDoor.OUTDOOR_DISTANCE, delta):
+			if _walk_to(guest, _door.outside(), delta):
 				state.stage = ExitStage.CLOSING
 				guest.hide()
 		ExitStage.CLOSING:

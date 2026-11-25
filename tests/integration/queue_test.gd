@@ -35,8 +35,20 @@ func run() -> void:
 		return
 	var start_x: float = walker.position.x
 	var door: GuestDoor = shift.guests._door
+	var landing: Vector3 = door.inside()
+	var street: Vector3 = door.outside()
+	var room: Node3D = shift.get_node("World/Kitchen/Room")
+	expect(door.position.x == room.get_node("RightWall").position.x and landing.x < door.position.x and street.x > door.position.x,
+		"Вход не перенесён в правую боковую стену")
+	await physics_frame
+	var query := PhysicsRayQueryParameters3D.create(landing + Vector3.UP, street + Vector3.UP, 1)
+	expect(door.get_world_3d().direct_space_state.intersect_ray(query).is_empty(), "Дверной проём перекрывает стена")
+	query.from += Vector3.BACK
+	query.to += Vector3.BACK
+	expect(not door.get_world_3d().direct_space_state.intersect_ray(query).is_empty(), "У правой стены открылась лишняя щель")
 	shift.session.advance(walk * 0.24)
 	expect(door.openness() > 0.94 and shift.orders.snapshots().is_empty(), "Входящий прошёл до открытия двери или получил чек в дверях")
+	expect(absf(walker.position.z - door.position.z) < 0.02 and absf(walker.position.x - door.position.x) < 0.18, "Входящий миновал проём в боковой стене")
 	shift.session.advance(walk * 0.26)
 	expect(is_zero_approx(door.openness()), "Дверь не закрылась после входа")
 	var mid_x: float = walker.position.x
@@ -81,14 +93,20 @@ func run() -> void:
 	shift.session.advance(0.1)
 	expect(shift.queue.active().size() == 1 and shift.guests._approaching == null, "Новый гость вошёл до ухода предыдущего")
 	var opened_out: bool = false
+	var reached_street: bool = false
 	for tick: int in 120:
 		shift.guests._process(0.1)
 		opened_out = opened_out or door.openness() > 0.94
+		var exit: Dictionary = shift.guests._departing.get(&"2", {})
+		if not exit.is_empty():
+			var guest: Node3D = exit.node
+			if guest.position.x > door.position.x:
+				reached_street = reached_street or absf(guest.position.z - door.position.z) < 0.01
 		if shift.guests._departing.is_empty():
 			break
 		shift.session.advance(0.1)
 		expect(shift.guests._approaching == null, "Вход и выход получили дверь одновременно")
-	expect(opened_out and shift.guests._departing.is_empty() and is_zero_approx(door.openness()), "Выход не открыл и не закрыл дверь")
+	expect(opened_out and reached_street and shift.guests._departing.is_empty() and is_zero_approx(door.openness()), "Выход не открыл и не закрыл дверь")
 	shift.session.advance(0.1)
 	expect(shift.guests._approaching != null and shift.queue.active().size() == 1, "После освобождения двери не начался новый подход")
 	shift.session.advance(walk + 0.01)

@@ -53,7 +53,7 @@ func approaching() -> Dictionary:
 		return {}
 	var progress: float = clampf((_time - _approach.started_at) / rules.approach_seconds, 0.0, 1.0)
 	return {"guest_type": _approach.guest_type, "started_at": _approach.started_at,
-		"reaches_at": _approach.reaches_at, "slot": _approach.slot, "progress": progress}
+		"reaches_at": _approach.reaches_at, "slot": _approach.slot, "appearance_index": _arrivals, "progress": progress}
 
 
 func advance(now: float, doorway_busy: bool = false) -> void:

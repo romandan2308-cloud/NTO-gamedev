@@ -13,6 +13,19 @@ func run() -> void:
 		shift.orders.configure_guest(id,0.0,120.0,profiles[index])
 	shift.guests.refresh()
 	expect(shift.guests._guests.size() == 4, "Максимальная очередь не показана")
+	var courier: Node3D = shift.guests._guests[&"2"]
+	var neighbour: Node3D = shift.guests._guests[&"3"]
+	var crispy: Node3D = shift.guests._guests[&"4"]
+	expect(courier.has_node("Head/Helmet") and courier.has_node("DeliveryPack"), "У курьера отсутствует шлем или рюкзак")
+	expect(neighbour.has_node("Head/Spectacles1") and neighbour.has_node("Scarf"), "Образ соседки потерял очки или шарф")
+	expect(crispy.has_node("Head/Hood") and not crispy.has_node("Head/Beard"), "Любитель хруста потерял силуэт из артбука")
+	var ordinary_shapes: Array[int] = []
+	for sequence: int in 4:
+		var ordinary: Node3D = GuestModel.create(&"normal", sequence)
+		ordinary_shapes.append(ordinary.get_meta(&"look"))
+		ordinary.free()
+	expect(ordinary_shapes == [GuestModel.Look.HOODIE, GuestModel.Look.COMMUTER, GuestModel.Look.BEANIE, GuestModel.Look.WORKER],
+		"У обычных гостей повторяется модель")
 	var camera: Camera3D = shift.get_node("World/Kitchen/CameraRig").camera
 	for guest: Node3D in shift.guests._guests.values():
 		expect(root.get_visible_rect().has_point(camera.unproject_position(guest.global_position + Vector3.UP*1.6)), "Голова гостя за кадром")

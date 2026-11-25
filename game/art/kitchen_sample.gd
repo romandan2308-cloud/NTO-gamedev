@@ -40,7 +40,7 @@ func configure(kitchen: Node3D) -> void:
 	pieces.multimesh = multimesh
 	container.add_child(pieces)
 	_add_pendant_lights()
-	var guest: Node3D = ArtShapes.guest(Color(0.14,0.28,0.32))
+	var guest: Node3D = GuestModel.create(&"normal", 0)
 	guest.name = "SampleGuest"
 	guest.position = Vector3(-2.4,0,-2.8)
 	add_child(guest)
