@@ -30,9 +30,8 @@ process_mode = 3
 [node name="Margin" type="PanelContainer" parent="Overlay" unique_id=786169428]
 offset_left = 24.0
 offset_top = 16.0
-anchor_right = 1.0
-offset_right = -24.0
-offset_bottom = 110.0
+offset_right = 210.0
+offset_bottom = 76.0
 
 [node name="Controls" type="HFlowContainer" parent="Overlay/Margin" unique_id=1593084664]
 layout_mode = 2
@@ -40,6 +39,7 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
 
 [node name="Status" type="Label" parent="Overlay/Margin/Controls" unique_id=184841521]
+visible = false
 custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
 theme_type_variation = &"UiMuted"
@@ -55,18 +55,22 @@ text = "Начать смену"
 
 [node name="PauseButton" type="Button" parent="Overlay/Margin/Controls" unique_id=738253046]
 visible = false
-custom_minimum_size = Vector2(100, 42)
+custom_minimum_size = Vector2(145, 42)
 layout_mode = 2
+theme_type_variation = &"PrimaryAction"
 theme_override_font_sizes/font_size = 20
 text = "Пауза"
+tooltip_text = "Пауза и меню. M раскрывает рабочие кнопки во время игры."
 
 [node name="BackButton" type="Button" parent="Overlay/Margin/Controls" unique_id=166447345]
+visible = false
 custom_minimum_size = Vector2(100, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "В меню"
 
 [node name="HelpButton" type="Button" parent="Overlay/Margin/Controls" unique_id=2034586736]
+visible = false
 custom_minimum_size = Vector2(105, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
@@ -162,11 +166,11 @@ text = "Нажмите на рабочую зону, чтобы приблизи
 
 Контейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.
 
-«Общий вид» возвращает камеру к стойке и сбрасывает выбранный инструмент.
+«Общий вид» возвращает камеру к стойке. Чеки открываются нажатием на бумагу. Положите блюдо на свободный поднос, чтобы выдать заказ.
 
-F11 переключает полноэкранный и оконный режимы. Esc закрывает игру.
+M раскрывает рабочие кнопки. F11 переключает полноэкранный режим. Esc закрывает игру.
 
-Окно помощи не останавливает смену. Чтобы остановить время, закройте помощь и нажмите «Пауза»."
+Кнопка «Пауза» останавливает смену и открывает меню."
 autowrap_mode = 3
 
 [node name="CloseButton" type="Button" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1646924253]
@@ -234,6 +238,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "В меню"
 
+[node name="HelpButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Помощь"
+
 [connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
@@ -242,3 +252,4 @@ text = "В меню"
 [connection signal="pressed" from="Overlay/HelpScreen/Center/Panel/Buttons/CloseButton" to="." method="_on_help_closed"]
 [connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/ResumeButton" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/MenuButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/HelpButton" to="." method="_on_help_pressed"]

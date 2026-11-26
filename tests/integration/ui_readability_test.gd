@@ -22,6 +22,11 @@ func run() -> void:
 	await scene_changed
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
+	expect(shift.get_node("Overlay/Margin/Controls/StartShiftButton").visible
+		and not shift.get_node("Overlay/Margin/Controls/PauseButton").visible
+		and not shift.get_node("Overlay/Margin/Controls/HelpButton").visible
+		and not shift.get_node("Overlay/Margin/Controls/BackButton").visible, "При входе раскрыты лишние кнопки")
+	shift.set_shortcuts_visible(true)
 	if resize_to != Vector2i.ZERO:
 		root.mode = Window.MODE_WINDOWED
 		root.size = resize_to
@@ -39,8 +44,9 @@ func run() -> void:
 	await capture("receipt")
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	expect(shift.receipt._text.text.is_empty() and shift.receipt.get_node("ReceiptButton").tooltip_text.is_empty(), "Состав остаётся после закрытия")
-	expect(shift.receipt.get_node("ReceiptButton/Patience").size.y <= 8.0,"Полоса терпения перекрывает кнопку блюда")
+	expect(not shift.receipt.has_node("ReceiptButton/Patience"), "Полоса терпения осталась на кнопке чека")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
+	expect(shift.get_node("Overlay/Margin/Controls/PauseButton").visible and not shift.get_node("Overlay/Margin/Controls/StartShiftButton").visible, "После начала смены «Пауза» не заменила кнопку запуска")
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		shift.fulfillment.fold_edge(&"1",edge)
@@ -109,7 +115,7 @@ func _check_resized_shift(shift: ShiftController, requested_size: Vector2i) -> v
 	expect((visible.size * uniform_scale).distance_to(Vector2(requested_size)) < 2.0,
 		"Игровая область не заполнила окно с сохранением пропорций")
 	var hud: Control = shift.get_node("Overlay/Margin")
-	expect(absf(hud.get_global_rect().end.x - (visible.size.x - 24.0)) < 1.0, "Панель смены не следует за правым краем окна")
+	expect(fits(hud) and hud.size.x < 460.0, "Панель смены не помещается в угол окна")
 	var rig: KitchenCameraRig = shift._camera_rig
 	for name: String in ["Trash", "Board1", "Board2", "Grill2", "Receipts"]:
 		var station: KitchenFocusArea = shift.get_node("World/Kitchen/Stations/" + name)

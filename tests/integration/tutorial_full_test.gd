@@ -12,13 +12,12 @@ func run() -> void:
 		for index: int in range(20):
 			var point: Vector2 = board_point(Vector2(0.25 + 0.1 * (index % 5), 0.25 + 0.15 * floorf(index / 5.0)))
 			send(point, true)
-			kitchen.session.advance(0.15 if source == &"cucumber" else 0.1)
+			kitchen.session.advance(0.15 if source == &"cucumber" else 0.2)
 			send(point, false)
 	kitchen.observe()
 	expect(kitchen.step == 8 and kitchen.explaining, "Овощи и соус мышью не завершили урок")
 	await lesson()
-	await click(kitchen.fulfillment_panel.get_node("DishButton"))
-	await click(kitchen.fulfillment_panel._buttons[&"Fold"])
+	await click(kitchen.get_node("Overlay/PreparationStatus/Tools/FoldTool"))
 	var board: Node3D = kitchen.get_node("World/Kitchen/Stations/Board1")
 	var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
 	# Неверный край должен оставить шаг/блюдо прежними и дать объяснение.
@@ -64,21 +63,9 @@ func run() -> void:
 	expect(kitchen.step == 11 and kitchen.fulfillment.held_order == &"1", "Снятие готового блюда не завершает урок")
 	await lesson()
 	await ingredient(&"delivery_1", false)
-	kitchen._camera_rig.select_view(&"delivery")
-	await process_frame
-	await process_frame
-	await ingredient(&"cash_register", false)
-	expect(kitchen.fulfillment_panel.is_open(), "Касса недоступна мышью")
-	await click(kitchen.fulfillment_panel._numbers.get_node("Number1"))
-	await click(kitchen.fulfillment_panel._buttons[&"Serve"])
 	kitchen.observe()
-	expect(kitchen.step == 11 and kitchen.fulfillment_panel.is_open() and kitchen.fulfillment_panel._feedback.text.contains("Довольство"), "Отзыв скрыт до прочтения")
-	var raw_decimal := RegEx.create_from_string("[.,][0-9]{3,}")
-	expect(raw_decimal.search(kitchen.fulfillment_panel._feedback.text) == null, "В отзыве виден хвост дробного числа")
 	expect(kitchen.fulfillment.result(&"1").penalties.get(&"waiting", 0.0) == 0.0, "Учебный заказ штрафуется ожиданием")
-	await click(kitchen.fulfillment_panel._modal.find_child("Close", true, false))
-	kitchen.observe()
-	expect(kitchen.step == 12 and kitchen.explaining and paused, "Закрытие отзыва не открывает старт смены")
+	expect(kitchen.step == 12 and kitchen.explaining and paused and not kitchen.fulfillment_panel.is_open(), "Выдача с подноса не завершила урок")
 	if "--capture" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t32"))
 		await RenderingServer.frame_post_draw

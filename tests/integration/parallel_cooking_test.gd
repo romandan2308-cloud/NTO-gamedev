@@ -75,26 +75,20 @@ func _test_two_orders() -> void:
 	await process_frame
 	await process_frame
 	await _capture_parallel("grills")
-	await _move(&"grill_1", &"delivery_1")
-	_shift.session.advance(10.0)
-	_near(_shift.fulfillment.dish(&"1").heat, 20.0, "Снятый поднос продолжил нагреваться")
-	_near(_shift.fulfillment.dish(&"2").heat, 40.0, "Второй гриль не продолжил нагрев")
-	await _move(&"grill_2", &"delivery_2")
-	_expect(_shift.fulfillment.at_slot(&"delivery_1").id == one.id and _shift.fulfillment.at_slot(&"delivery_2").id == two.id, "Подносы потеряли идентичность")
 	var expense: float = _shift.economy.expenses
-	for id: StringName in [&"2", &"1"]:
-		await _click(_shift.fulfillment_panel.get_node("DishButton2" if id == &"2" else "DishButton"))
-		_expect(_shift.fulfillment_panel.order_id == id, "Выбран чужой заказ для выдачи")
-		await _click(_shift.fulfillment_panel.find_child("Serve", true, false))
+	await _move(&"grill_1", &"delivery_2")
+	_expect(_shift.orders.snapshot(&"1").state == "served" and _shift.orders.snapshot(&"2").state == "active", "Поднос выдал чужой заказ")
+	_shift.session.advance(10.0)
+	_near(_shift.fulfillment.dish(&"2").heat, 40.0, "Второй гриль не продолжил нагрев")
+	await _move(&"grill_2", &"delivery_1")
+	for id: StringName in [&"1", &"2"]:
 		var feedback: Dictionary = _shift.fulfillment.result(id)
 		_expect(_shift.orders.snapshot(id).state == "served" and feedback.success, "Полный заказ №%s: %s" % [id, str(feedback)])
 		for category: StringName in feedback.penalties:
 			if category != &"waiting":
 				_near(feedback.penalties[category], 0.0, "Штраф приготовления №%s/%s" % [id, category])
 		_expect(feedback.penalties.waiting > 0.0, "Два заказа не учли фактическое ожидание")
-		if id == &"2":
-			_expect(_shift.orders.snapshot(&"1").state == "active" and _shift.fulfillment.result(&"1").is_empty(), "Обратная выдача завершила первый заказ")
-		await _click(_shift.fulfillment_panel.find_child("Close", true, false))
+	_expect(not _shift.fulfillment_panel.is_open() and _shift.receipt._paper_ids.is_empty(), "После выдачи остался отзыв или чек")
 	_near(_shift.economy.revenue, _shift.orders.snapshot(&"1").price + _shift.orders.snapshot(&"2").price, "Оплата двух заказов")
 	_near(_shift.economy.expenses, expense, "Выдача повторно списала продукты")
 	_expect(not _shift.fulfillment.serve(&"2") and not _shift.fulfillment.serve(&"1") and _shift.fulfillment.all_dishes().is_empty(), "Повтор выдачи/призрачные блюда")

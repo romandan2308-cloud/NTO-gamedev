@@ -2,6 +2,8 @@
 
 ## Кухня, шрифт и звуки, 26 ноября 2026
 
+Шейдер `assets/materials/guest_patience.gdshader` создан для проекта. Форма и цвета шкалы ожидания рассчитываются процедурно в Godot.
+
 | Ресурс | Источник и условия |
 | --- | --- |
 | `assets/fonts/fredoka-one-cyrillic.ttf` | Файл `ofont.ru_Fredoka One.ttf` предоставлен владельцем. Метаданные содержат © 2011 Milena B Brandao, зарезервированное имя Fredoka и SIL Open Font License 1.1. Файл использован без правки. [Лицензия](fonts/OFL-Fredoka.txt). |

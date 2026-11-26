@@ -14,9 +14,10 @@ var _panel: ColorRect
 var _heading: Label
 var _text: Label
 var _summaries: Dictionary[StringName, Button] = {}
-var _message: Label
 var _cancel_button: Button
 var _papers: Array[Label3D] = []
+var _paper_ids: Array[StringName] = []
+var shortcuts_visible: bool = false
 
 
 func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -> void:
@@ -24,7 +25,6 @@ func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -
 	session = shift_session
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_sync_summaries()
 	for index: int in range(QueueService.RULES.capacity):
 		var paper: MeshInstance3D = rack.get_node("Paper%d" % index)
 		var printout := Label3D.new()
@@ -38,7 +38,7 @@ func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -
 		printout.modulate = Color(0.15, 0.09, 0.056)
 		paper.add_child(printout)
 		_papers.append(printout)
-	orders.changed.connect(_refresh_papers)
+	orders.changed.connect(_on_orders_changed)
 	_refresh_papers()
 	_panel = ColorRect.new()
 	_panel.name = "Modal"
@@ -67,10 +67,6 @@ func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scroll.add_child(_text)
-	_message = Label.new()
-	_message.theme_type_variation = &"PaperText"
-	_message.add_theme_font_size_override("font_size", 20)
-	box.add_child(_message)
 	_cancel_button = _button(box, "Cancel", "Отменить заказ")
 	_cancel_button.pressed.connect(_cancel)
 	var close := _button(box, "Close", "Закрыть чек")
@@ -88,10 +84,9 @@ func open_receipt(id: StringName = &"1") -> void:
 	if not _can_act():
 		return
 	get_viewport().set_input_as_handled()
-	if orders.snapshot(id).is_empty():
+	if orders.snapshot(id).get("state") != "active":
 		return
 	order_id = id
-	_message.text = ""
 	_panel.show()
 	refresh()
 	modal_changed.emit()
@@ -103,24 +98,16 @@ func close_receipt() -> void:
 	# Closed modal retains no stale details.
 	_heading.text = ""
 	_text.text = ""
-	_message.text = ""
 	modal_changed.emit()
 
 
 func refresh() -> void:
 	_sync_summaries()
 	var order: Dictionary = orders.snapshot(order_id)
-	for id: StringName in _summaries:
-		var order_state: Dictionary = orders.snapshot(id)
-		var state: String = order_state.state
-		_summaries[id].text = "Чек №%s%s" % [id, " ×" if state == "cancelled" else " ✓" if state == "served" else ""]
-		_summaries[id].disabled = not _can_act()
-		var patience: ProgressBar = _summaries[id].get_node("Patience")
-		patience.size = Vector2(115,6)
-		patience.visible = state == "active"
-		var waited: float = session.shift_elapsed_seconds - order_state.arrived_at
-		patience.value = 100.0 * (1.0 - SatisfactionModel.waiting_fraction(waited, order_state.patience_seconds))
 	if not is_open():
+		return
+	if order.get("state") != "active":
+		close_receipt()
 		return
 	var guest: Dictionary = QueueService.GUESTS.profiles[order.guest_type]
 	_heading.text = "Заказ №%s · %s" % [order_id, order.size_name]
@@ -128,10 +115,6 @@ func refresh() -> void:
 	for line: Dictionary in order.lines:
 		lines.append(line.name)
 	lines.append("Поджарка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
-	if order.state == "served":
-		lines.append("Выдан")
-	else:
-		lines.append("Отменён · без оплаты" if order.state == "cancelled" else "Активный заказ")
 	if not StringName(order.board_id).is_empty():
 		lines.append("Доска %s" % String(order.board_id).trim_prefix("board_"))
 	elif order.state == "active":
@@ -141,12 +124,30 @@ func refresh() -> void:
 
 
 func _cancel() -> void:
-	if _can_act() and orders.cancel(order_id):
-		_message.text = "Заказ отменён. Заготовку можно выбросить." if orders.has_dish(order_id) else "Заказ отменён."
-		refresh()
+	if _can_act():
+		orders.cancel(order_id)
+
+
+func open_at(global_point: Vector3) -> void:
+	var nearest: StringName = &""
+	var distance: float = INF
+	for slot: int in _paper_ids.size():
+		var paper := _papers[slot].get_parent() as Node3D
+		var horizontal: float = absf(global_point.x - paper.global_position.x)
+		if horizontal < distance:
+			distance = horizontal
+			nearest = _paper_ids[slot]
+	if not nearest.is_empty():
+		open_receipt(nearest)
+
+
+func _on_orders_changed() -> void:
+	_refresh_papers()
+	refresh()
 
 
 func _refresh_papers() -> void:
+	_paper_ids.clear()
 	var slot: int = 0
 	for order: Dictionary in orders.snapshots():
 		if order.state != "active" or slot >= _papers.size():
@@ -163,6 +164,7 @@ func _refresh_papers() -> void:
 		var lines: PackedStringArray = [header, status]
 		lines.append_array(items)
 		lines.append(crust)
+		_paper_ids.append(order.id)
 		_print_on_paper(slot, "\n".join(lines))
 		_papers[slot].get_parent().show()
 		slot += 1
@@ -202,36 +204,25 @@ func _button(parent: Node, id: String, title: String) -> Button:
 
 
 func _sync_summaries() -> void:
-	var snapshots: Array[Dictionary] = orders.snapshots()
-	var shown: Array[StringName] = []
-	for order: Dictionary in snapshots:
-		if order.state == "active" and shown.size() < QueueService.RULES.capacity: shown.append(order.id)
-	for index: int in range(snapshots.size() - 1, -1, -1):
-		if shown.size() >= QueueService.RULES.capacity: break
-		if snapshots[index].id not in shown: shown.append(snapshots[index].id)
-	for index: int in range(snapshots.size()):
-		var order: Dictionary = snapshots[index]
-		if not _summaries.has(order.id):
+	for id: StringName in _summaries.keys():
+		if id not in _paper_ids:
+			var old_button: Button = _summaries[id]
+			remove_child(old_button)
+			old_button.queue_free()
+			_summaries.erase(id)
+	for slot: int in _paper_ids.size():
+		var id: StringName = _paper_ids[slot]
+		if not _summaries.has(id):
 			var summary := Button.new()
-			summary.name = "ReceiptButton" if index == 0 else "ReceiptButton" + String(order.id)
+			summary.name = "ReceiptButton" if id == &"1" else "ReceiptButton" + String(id)
+			summary.text = "Чек №%s" % id
 			summary.size = Vector2(115, 44)
 			summary.add_theme_font_size_override("font_size", 18)
-			var bar := ProgressBar.new()
-			bar.name = "Patience"
-			bar.step = 0.0
-			bar.position = Vector2(0, 38)
-			bar.size = Vector2(115, 6)
-			bar.show_percentage = false
-			bar.add_theme_font_size_override("font_size",1)
-			bar.theme_type_variation = &"PatienceBar"
-			bar.size = Vector2(115,6)
-			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			summary.add_child(bar)
 			add_child(summary)
 			move_child(summary, 0)
-			bar.size = Vector2(115,6)
-			summary.pressed.connect(open_receipt.bind(order.id))
-			_summaries[order.id] = summary
-		var button: Button = _summaries[order.id]
-		button.visible = order.id in shown
-		button.position = Vector2(24 + shown.find(order.id) * 120, 130)
+			summary.pressed.connect(open_receipt.bind(id))
+			_summaries[id] = summary
+		var button: Button = _summaries[id]
+		button.visible = shortcuts_visible
+		button.disabled = not _can_act()
+		button.position = Vector2(24 + slot * 120, 86)

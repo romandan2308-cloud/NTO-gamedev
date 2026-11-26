@@ -10,9 +10,7 @@ var _minute: Node3D
 
 func _ready() -> void:
 	var rim := ArtShapes.material(Color("#635043"), 0.65, 0.43)
-	var wall_basis: Basis = basis.inverse()
-	var mount := ArtShapes.box(self, "WallMount", Vector3(0.39, 0.15, 0.17), wall_basis * Vector3(0.22, 0, -0.047), rim)
-	mount.basis = wall_basis
+	ArtShapes.box(self, "WallMount", Vector3(0.22, 0.33, 0.038), Vector3(0, 0, -0.077), rim)
 	_disc("Rim", 0.48, 0.14, 0.0, rim)
 	var dial := ArtShapes.material(Color("#f4e5c8"))
 	dial.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -5,6 +5,9 @@ func run() -> void:
 	await process_frame
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
+	shift.set_shortcuts_visible(true)
+	await process_frame
+	await process_frame
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	var button_audio: AudioStreamPlayer = root.get_node("ButtonAudio")
 	expect(button_audio.stream == preload("res://assets/audio/ui-click.mp3") and button_audio.playing, "Кнопка не воспроизвела приложенный звук")

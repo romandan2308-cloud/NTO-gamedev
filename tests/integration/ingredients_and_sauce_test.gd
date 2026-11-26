@@ -16,7 +16,11 @@ func _test_ingredients() -> void:
 	var f := _ready_fixture()
 	for id: StringName in [&"cucumber", &"pickled_cucumber", &"carrot", &"fries", &"basic_sauce", &"cheese_sauce", &"garlic_sauce"]:
 		var definition: IngredientDefinition = _catalog.find_ingredient(id)
-		var seconds: float = 2.0 if definition.category == "sauce" else 3.0
+		var seconds: float = 4.0 if definition.category == "sauce" else 3.0
+		if definition.category == "sauce":
+			var remaining: float = f.inventory.stock(id).remaining
+			_near(f.model.spill(StringName("half:%s" % id), id, Vector3(0.4, 1.03, 0), 2.0), definition.base_amount.value / 2.0, "Расход соуса мимо лаваша за две секунды")
+			_near(f.inventory.stock(id).remaining, remaining - definition.base_amount.value / 2.0, "Запас соуса не уменьшился на половину порции")
 		_near(f.model.apply_ingredient(StringName("norm:%s" % id), &"board_1", id, Vector2(0.5, 0.5), seconds), definition.base_amount.value, "Норма продукта %s" % id)
 		_near(f.model.draft(&"board_1").actual[id], definition.base_amount.value, "Фактический ID %s" % id)
 		var before: Dictionary = f.model.draft(&"board_1")
@@ -31,7 +35,7 @@ func _test_ingredients() -> void:
 	var mixed := _ready_fixture()
 	mixed.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 3.0)
 	mixed.model.apply_ingredient(&"cucumber", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0)
-	mixed.model.apply_ingredient(&"sauce", &"board_1", &"basic_sauce", Vector2(0.5, 0.5), 2.0)
+	mixed.model.apply_ingredient(&"sauce", &"board_1", &"basic_sauce", Vector2(0.5, 0.5), 4.0)
 	var expense: float = mixed.economy.expenses
 	_near(mixed.model.move_filling(&"board_1", Vector2(0.5, 0.5), Vector2(0.3, 0.5), 130.0), 130.0, "Перенос смешанной начинки")
 	mixed.model.remove_filling(&"board_1", Vector2(0.3, 0.5), 65.0)
@@ -47,12 +51,12 @@ func _test_ingredients() -> void:
 func _test_sauce_and_full_order() -> void:
 	var still := _ready_fixture()
 	var moving := _ready_fixture()
-	still.model.apply_ingredient(&"still", &"board_1", &"basic_sauce", Vector2(0.5, 0.5), 2.0)
+	still.model.apply_ingredient(&"still", &"board_1", &"basic_sauce", Vector2(0.5, 0.5), 4.0)
 	var step: int = 0
 	for row: int in range(1, PreparationService.ROWS - 1):
 		for column: int in range(1, PreparationService.COLUMNS - 1):
 			var uv := Vector2((column + 0.5) / PreparationService.COLUMNS, (row + 0.5) / PreparationService.ROWS)
-			moving.model.apply_ingredient(StringName("sauce:%d" % step), &"board_1", &"basic_sauce", uv, 2.0 / 35.0)
+			moving.model.apply_ingredient(StringName("sauce:%d" % step), &"board_1", &"basic_sauce", uv, 4.0 / 35.0)
 			step += 1
 	_near(still.model.draft(&"board_1").actual[&"basic_sauce"], moving.model.draft(&"board_1").actual[&"basic_sauce"], "Траектория изменила количество соуса")
 	_near(still.economy.expenses, moving.economy.expenses, "Траектория изменила расход")
@@ -87,7 +91,7 @@ func _test_sauce_ui() -> void:
 	for row: int in range(1, 6):
 		for column: int in range(1, 8):
 			_motion(_board_point(Vector2((column + 0.5) / 9.0, (row + 0.5) / 7.0)))
-			_shift.session.advance(2.0 / 35.0)
+			_shift.session.advance(4.0 / 35.0)
 	_send_button(point, false)
 	_near(_shift.preparation.model.draft(&"board_1").actual[&"basic_sauce"], 20.0, "Движение мыши изменило объём соуса")
 	_expect(_shift.preparation.model._dish(&"board_1").sauce_coverage(&"basic_sauce") > coverage, "Движение мыши не изменяет покрытие")
@@ -127,7 +131,7 @@ func _test_sauce_animation() -> void:
 	var rest: Transform3D = bottle.transform
 	var level: float = bottle._reservoir.scale.y
 	_send_button(point, true)
-	_shift.session.advance(1.0)
+	_shift.session.advance(2.0)
 	_expect(bottle._jet.visible and bottle.transform != rest and bottle._reservoir.scale.y < level,
 		"Струя не появилась из бутылки или уровень не изменился")
 	_send_button(point, false)
@@ -171,10 +175,10 @@ func _test_sauce_animation() -> void:
 	await _capture_sauce("landed")
 
 	_send_button(point, true)
-	_shift.session.advance(0.5)
+	_shift.session.advance(1.0)
 	var repeat: FillingView.SauceDrop = drops.get(0)
 	_expect(repeat != null and not repeat.replaces_patch, "Повторная капля не появилась поверх нанесённого слоя")
-	_shift.session.advance(0.25)
+	_shift.session.advance(0.5)
 	_send_button(point, false)
 	_expect(drops.size() == 1 and drops.get(0) == repeat, "Долгое удержание перезапускает текущую каплю")
 	var second_uv := Vector2(0.54, 0.55) if first_uv.x <= 0.5 else Vector2(0.46, 0.45)
@@ -182,7 +186,7 @@ func _test_sauce_animation() -> void:
 	var second_point: Vector2 = _board_point(second_uv)
 	_send_button(second_point, true)
 	_motion(_board_point(Vector2(0.60, 0.60)))
-	_shift.session.advance(0.25)
+	_shift.session.advance(0.5)
 	_send_button(second_point, false)
 	var second: FillingView.SauceDrop = drops.get(1)
 	_expect(second != null and Vector2(second.resting.origin.x, second.resting.origin.z).distance_to(second_center) < 0.0001,

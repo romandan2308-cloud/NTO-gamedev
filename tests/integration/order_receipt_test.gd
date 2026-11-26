@@ -64,6 +64,7 @@ func _test_ui() -> void:
 	await _settle()
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
+	shift.set_shortcuts_visible(true)
 	shift.interaction.world_pressed.connect(func(_target: KitchenFocusArea, _point: Vector3) -> void: _world_presses += 1)
 	var receipt: OrderReceipt = shift.receipt
 	var rack: Node3D = shift.get_node("World/Kitchen/Stations/Receipts")
@@ -120,8 +121,7 @@ func _test_ui() -> void:
 	_expect(shift.fulfillment.discard(&"1") and shift.orders.board_order(&"board_1") == &"3",
 		"Выбрасывание заготовки не передало доску следующему заказу")
 	await _capture("cancelled")
-	await _click(receipt.get_node("Modal/CenterContainer/Content/Close"))
-	_expect(details.text.is_empty() and _world_presses == 0, "Закрытие отменённого чека пропустило клик")
+	_expect(not receipt.is_open() and details.text.is_empty() and _world_presses == 0, "Отменённый чек остался открыт или пропустил клик")
 	await _settle()
 	_expect(receipt._papers[1].text.contains("Таинственная начинка") and receipt._papers[1].text.contains("Корочка:"),
 		"Длинный чек потерял название продукта или поджарку")

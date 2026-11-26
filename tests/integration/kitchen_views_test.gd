@@ -69,7 +69,7 @@ func _run() -> void:
 	await physics_frame
 	_expect(outline.visible and outline._target == board and not outline._proxies.is_empty(), "Доска не подсвечена в общем виде")
 	_expect(rig.current_view == &"overview", "Наведение само переключило ракурс")
-	var help: Button = shift.get_node("Overlay/Margin/Controls/HelpButton")
+	var help: Button = shift.get_node("Overlay/Margin/Controls/StartShiftButton")
 	_send_motion(help.get_global_rect().get_center())
 	await physics_frame
 	await physics_frame
@@ -89,6 +89,9 @@ func _run() -> void:
 			await physics_frame
 			await physics_frame
 			_expect(not outline.visible and shift.interaction.camera_hover_target(rig.camera.unproject_position(board.global_position), rig) == null, "Контур остался на доске в её ракурсе")
+		if id == &"receipts":
+			_expect(shift.receipt.is_open(), "Бумажный чек не открывается нажатием")
+			await _click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 		if id == &"cash_register":
 			_expect(shift.fulfillment_panel.is_open(), "Касса не открывает выбор номера")
 			_expect(not return_button.visible, "Стрелка видна поверх кассы")
@@ -118,7 +121,15 @@ func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
 	var neon: Sprite3D = kitchen.get_node("Room/LeftWall/WallNeon")
 	_expect(neon.texture != null and neon.global_basis.z.dot(Vector3.RIGHT) > 0.99, "Вывеска должна смотреть с левой стены в кухню")
 	var trash: KitchenFocusArea = kitchen.get_node("Stations/Trash")
-	_expect(trash.position.x > 3.0 and trash.position.z > 1.6, "Мусорка должна стоять в правом переднем углу")
+	var bin: AABB = _mesh_bounds(trash.get_node("Bin"))
+	var cabinet: AABB = _mesh_bounds(kitchen.get_node("MainCounter/Cabinet"))
+	_expect(bin.position.x >= cabinet.end.x, "Мусорка закрывает правый шкафчик")
+	var hood: AABB = _mesh_bounds(kitchen.get_node("Hood"))
+	var duct: AABB = _mesh_bounds(kitchen.get_node("HoodDuct"))
+	var flange: AABB = _mesh_bounds(kitchen.get_node("HoodDuct/CeilingPlate"))
+	_expect(hood.intersects(duct) and duct.intersects(flange) and flange.intersects(_mesh_bounds(kitchen.get_node("Room/Ceiling"))), "Вытяжка не соединена с потолком")
+	var clock: ShiftWallClock = shift.wall_clock
+	_expect(clock.global_basis.z.normalized().is_equal_approx(Vector3.LEFT) and _mesh_bounds(clock.get_node("WallMount")).intersects(_mesh_bounds(kitchen.get_node("Room/RightWall"))), "Часы не закреплены параллельно правой стене")
 	var rack: Node3D = kitchen.get_node("Stations/Receipts")
 	var wall: AABB = _mesh_bounds(kitchen.get_node("Room/BackWallTop"))
 	var rail: AABB = _mesh_bounds(rack.get_node("Rail"))
