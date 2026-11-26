@@ -14,6 +14,8 @@ build_commit="$(git rev-parse HEAD)"
 build_root="${1:-$PWD/builds/playtest}"
 mkdir -p "$build_root/windows" "$build_root/linux"
 build_root="$(cd "$build_root" && pwd)"
+# Godot can reuse a packed scene after an inherited scene changes.
+rm -rf -- "$PWD/.godot/exported"
 "$godot_bin" --headless --path . --editor --quit
 "$godot_bin" --headless --path . --export-release 'Windows Playtest' "$build_root/windows/Shaurma.exe"
 "$godot_bin" --headless --path . --export-release 'Linux Playtest' "$build_root/linux/Shaurma.x86_64"

@@ -20,6 +20,8 @@ if [[ "$candidate_root" != /* || -e "$candidate_root" ]]; then
   exit 1
 fi
 mkdir -p "$candidate_root/windows" "$candidate_root/linux"
+# Godot can reuse a packed scene after an inherited scene changes.
+rm -rf -- "$PWD/.godot/exported"
 "$godot_bin" --headless --path . --editor --quit
 "$godot_bin" --headless --path . --export-release 'Windows Candidate' "$candidate_root/windows/Shaurma.exe"
 "$godot_bin" --headless --path . --export-release 'Linux Candidate Check' "$candidate_root/linux/Shaurma.x86_64"
