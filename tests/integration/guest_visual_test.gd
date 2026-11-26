@@ -5,6 +5,18 @@ func run() -> void:
 	await process_frame
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
+	shift.guests.set_process(false)
+	var arrival := {"started_at": 0.0, "progress": 0.04, "guest_type": &"normal", "appearance_index": 0, "slot": 0}
+	shift.guests._sync_approach(arrival)
+	var arriving_audio: AudioStreamPlayer3D = shift.guests._approaching.get_node("Footsteps")
+	expect(not arriving_audio.playing, "Слышен шаг, пока гость стоит снаружи")
+	arrival.progress = 0.24
+	shift.guests._sync_approach(arrival)
+	expect(arriving_audio.playing and arriving_audio.stream.streams_count == 3, "Движение через дверь не запускает звук шага")
+	arriving_audio.stop()
+	shift.guests._sync_approach(arrival)
+	expect(not arriving_audio.playing, "Повторный кадр без движения воспроизводит шаг")
+	shift.guests._sync_approach({})
 	var catalog: GameDataCatalog = GameDataCatalog.load_checked().catalog
 	var profiles: Array[StringName] = [&"normal",&"courier",&"neighbour",&"crispy"]
 	for index: int in range(4):
@@ -42,10 +54,14 @@ func run() -> void:
 	shift.guests._process(0.5)
 	expect(shift.guests._departing[&"2"].node.get_node("Arm1").rotation.z < -0.5, "Нет положительной реакции")
 	expect(shift.guests._departing[&"2"].node.has_node("Arm1/Takeaway") and not shift.guests._departing[&"1"].node.has_node("Arm1/Takeaway"), "Заказ не появляется в руках после выдачи")
+	var departing_audio: AudioStreamPlayer3D = courier.get_node("Footsteps")
+	expect(not departing_audio.playing, "Гость звучит, пока стоит с заказом")
 	var exited_count: int = 0
 	var previous_count: int = 3
+	var heard_departure: bool = false
 	for tick: int in 300:
 		shift.guests._process(0.1)
+		heard_departure = heard_departure or departing_audio.playing
 		var n: int = shift.guests._departing.size()
 		if n < previous_count:
 			exited_count += 1
@@ -54,6 +70,7 @@ func run() -> void:
 		if n == 0:
 			break
 	expect(exited_count == 3, "Гости должны выходить строго по одному")
+	expect(heard_departure, "После выдачи гость уходит без звука шагов")
 	await process_frame
 	expect(shift.guests._departing.is_empty() and shift.guests.get_child_count() == 1, "Ушедшие персонажи накапливаются")
 	if failures == 0: print("PASS: персонажи и визуальные состояния (%d проверок)" % checks)

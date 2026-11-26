@@ -16,11 +16,16 @@ func run() -> void:
 			break
 	await click(get_tree().current_scene.get_node("Center/Menu/StartButton"))
 	await get_tree().scene_changed
+	await settle()
 	var shift: Node = get_tree().current_scene
 	shift.set_process(false)
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
-	check(shift.orders.snapshot(&"1").state == "active","Нет гостя в автономной сборке")
+	shift.session.advance(shift.queue.rules.approach_seconds)
 	var order: Dictionary = shift.orders.snapshot(&"1")
+	if order.get("state") != "active":
+		check(false, "Гость не дошёл до стойки в автономной сборке")
+		get_tree().quit(1)
+		return
 	for line: Dictionary in order.lines:
 		if String(line.id).ends_with("lavash"): shift.preparation.model.place_lavash(&"board_1",line.id)
 	for line: Dictionary in order.lines:

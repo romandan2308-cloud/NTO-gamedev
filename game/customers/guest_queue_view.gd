@@ -5,6 +5,12 @@ const REACTION_SECONDS: float = 0.72
 const WALK_SPEED: float = 1.16
 const DOOR_SECONDS: float = 0.36
 const INTO_LANE: float = 0.40
+const STEP_LENGTH: float = 0.39
+const STEP_SAMPLES: Array[AudioStream] = [
+	preload("res://assets/audio/guest-step-1.wav"),
+	preload("res://assets/audio/guest-step-2.wav"),
+	preload("res://assets/audio/guest-step-3.wav"),
+]
 enum ExitStage { REACTION, BACK_LANE, DOORWAY, TURN, OPENING, OUTSIDE, CLOSING }
 var _door: GuestDoor
 var _exit_order: StringName
@@ -15,10 +21,15 @@ var _shift: ShiftController
 var _guests: Dictionary[StringName, Node3D] = {}
 var _departing: Dictionary[StringName, Dictionary] = {}
 var _animation_time: float = 0.0
+var _footsteps := AudioStreamRandomizer.new()
 
 func configure(shift: ShiftController) -> void:
 	_shift = shift
 	_door = shift.get_node("World/Kitchen/Room/GuestDoor")
+	_footsteps.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	_footsteps.random_pitch = 1.06
+	for sample: AudioStream in STEP_SAMPLES:
+		_footsteps.add_stream(-1, sample)
 	refresh()
 
 func refresh() -> void:
@@ -69,6 +80,14 @@ func _make_numbered_guest(profile: StringName, sequence: int) -> Node3D:
 	label.font_size = 38
 	label.hide()
 	guest.add_child(label)
+	var footsteps := AudioStreamPlayer3D.new()
+	footsteps.name = "Footsteps"
+	footsteps.position.y = 0.04
+	footsteps.stream = _footsteps
+	footsteps.unit_size = 6.0
+	footsteps.max_distance = 14.0
+	footsteps.volume_db = -9.0
+	guest.add_child(footsteps)
 	add_child(guest)
 	return guest
 
@@ -95,22 +114,35 @@ func _sync_approach(walk: Dictionary) -> void:
 		if _exit_order.is_empty():
 			_door.set_open(0.0)
 		return
-	if _approaching == null:
-		_approaching = _make_numbered_guest(walk.guest_type, walk.appearance_index)
 	var inside: Vector3 = _door.inside()
 	var outside: Vector3 = _door.outside()
+	if _approaching == null:
+		_approaching = _make_numbered_guest(walk.guest_type, walk.appearance_index)
+		_approaching.position = outside
+	var previous: Vector3 = _approaching.position
 	var progress: float = walk.progress
 	if progress < INTO_LANE:
 		var step: float = clampf(inverse_lerp(0.07, INTO_LANE, progress), 0.0, 1.0)
-		_approaching.position = outside.lerp(inside, step)
+		_approaching.position = outside.lerp(inside, step) + Vector3.UP * previous.y
 	else:
-		_approaching.position = inside.lerp(_queue_spot(walk.slot), inverse_lerp(INTO_LANE, 1.0, progress))
+		_approaching.position = inside.lerp(_queue_spot(walk.slot), inverse_lerp(INTO_LANE, 1.0, progress)) + Vector3.UP * previous.y
 	_approaching.rotation.y = -PI / 2.0
 	_door.set_open(minf(inverse_lerp(0.0, 0.07, progress), inverse_lerp(0.42, 0.31, progress)))
-	_walk_pose(_approaching, maxf(progress - 0.07, 0.0) * _shift.queue.rules.approach_seconds * 9.2)
+	_animate_walk(_approaching, previous)
 
 
-func _walk_pose(guest: Node3D, phase: float) -> void:
+func _animate_walk(guest: Node3D, previous: Vector3) -> void:
+	var distance := Vector2(guest.position.x - previous.x, guest.position.z - previous.z).length()
+	if is_zero_approx(distance):
+		return
+	var old_phase: float = guest.get_meta(&"walk_phase", 0.0)
+	var phase: float = old_phase + distance * PI / STEP_LENGTH
+	var step: int = floori(phase / PI)
+	if step != floori(old_phase / PI):
+		var sound: AudioStreamPlayer3D = guest.get_node("Footsteps")
+		sound.position.x = 0.14 if step % 2 == 0 else -0.14
+		sound.play()
+	guest.set_meta(&"walk_phase", phase)
 	var stride: float = sin(phase)
 	guest.position.y = absf(stride) * 0.045
 	guest.get_node("Leg1").rotation.x = stride * 0.38
@@ -128,11 +160,11 @@ func _process(delta: float) -> void:
 		# Departing guests first vacate the queue line so a waiting guest cannot walk through them.
 		var walking: bool = _departing.is_empty() and not is_equal_approx(guest.position.x, target)
 		if walking:
+			var previous: Vector3 = guest.position
 			guest.position.x = move_toward(guest.position.x, target, delta * 0.95)
+			_animate_walk(guest, previous)
 		guest.rotation.y = lerp_angle(guest.rotation.y, -PI / 2.0 if walking else 0.0, minf(1.0, delta * 7.0))
-		if walking:
-			_walk_pose(guest, _animation_time * 9.2)
-		else:
+		if not walking:
 			guest.position.y = sin(phase) * 0.008
 			guest.get_node("Leg1").rotation.x = 0.0
 			guest.get_node("Leg-1").rotation.x = 0.0
@@ -195,12 +227,13 @@ func _walk_to(guest: Node3D, target: Vector3, delta: float) -> bool:
 	var direction: Vector3 = target - flat
 	guest.rotation.y = lerp_angle(guest.rotation.y, atan2(direction.x, direction.z), minf(1.0, delta * 9.0))
 	guest.position = flat.move_toward(target, WALK_SPEED * delta)
-	if guest.position.is_equal_approx(target):
+	var arrived: bool = guest.position.is_equal_approx(target)
+	_animate_walk(guest, flat)
+	if arrived:
+		guest.position.y = target.y
 		guest.get_node("Leg1").rotation.x = 0.0
 		guest.get_node("Leg-1").rotation.x = 0.0
-		return true
-	_walk_pose(guest, _animation_time * 9.2)
-	return false
+	return arrived
 
 
 func _add_takeaway(guest: Node3D) -> void:
