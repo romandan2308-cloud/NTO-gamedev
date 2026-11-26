@@ -1,6 +1,7 @@
 class_name InterfaceStyle
 extends RefCounted
 
+const FONT: FontFile = preload("res://assets/fonts/fredoka-one-cyrillic.ttf")
 const SCRIM := Color(0.047, 0.066, 0.086, 0.74)
 const BACKDROP := Color(0.063, 0.090, 0.116, 1.0)
 

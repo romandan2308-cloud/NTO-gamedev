@@ -29,7 +29,7 @@ func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -
 		var paper: MeshInstance3D = rack.get_node("Paper%d" % index)
 		var printout := Label3D.new()
 		printout.name = "OrderPrint"
-		printout.font = ThemeDB.fallback_font
+		printout.font = InterfaceStyle.FONT
 		printout.font_size = 38
 		printout.outline_size = 0
 		printout.line_spacing = -3.0

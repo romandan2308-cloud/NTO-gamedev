@@ -39,12 +39,6 @@ layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10
 
-[node name="Clock" type="Label" parent="Overlay/Margin/Controls" unique_id=484181235]
-layout_mode = 2
-theme_type_variation = &"UiAccent"
-theme_override_font_sizes/font_size = 22
-text = "Смена: 00:00"
-
 [node name="Status" type="Label" parent="Overlay/Margin/Controls" unique_id=184841521]
 custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
@@ -71,12 +65,6 @@ custom_minimum_size = Vector2(100, 42)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "В меню"
-
-[node name="InspectButton" type="Button" parent="Overlay/Margin/Controls" unique_id=1931356533]
-custom_minimum_size = Vector2(105, 42)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Осмотр"
 
 [node name="HelpButton" type="Button" parent="Overlay/Margin/Controls" unique_id=2034586736]
 custom_minimum_size = Vector2(105, 42)
@@ -174,7 +162,7 @@ text = "Нажмите на рабочую зону, чтобы приблизи
 
 Контейнер выбирает продукт и инструмент. Выбранный продукт показан внизу.
 
-«Осмотр» сбрасывает выбор. Стрелка внизу возвращает к общему виду.
+«Общий вид» возвращает камеру к стойке и сбрасывает выбранный инструмент.
 
 F11 переключает полноэкранный и оконный режимы. Esc закрывает игру.
 
@@ -249,7 +237,6 @@ text = "В меню"
 [connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
-[connection signal="pressed" from="Overlay/Margin/Controls/InspectButton" to="." method="_on_inspect_pressed"]
 [connection signal="pressed" from="Overlay/Margin/Controls/HelpButton" to="." method="_on_help_pressed"]
 [connection signal="visibility_changed" from="Overlay/HelpScreen" to="." method="_sync_interaction_state"]
 [connection signal="pressed" from="Overlay/HelpScreen/Center/Panel/Buttons/CloseButton" to="." method="_on_help_closed"]

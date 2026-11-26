@@ -123,9 +123,15 @@ func _test_sauce_animation() -> void:
 	var first_uv: Vector2 = first_center / PreparationService.LAVASH_SIZE + Vector2(0.5, 0.5)
 	var point: Vector2 = _board_point(first_uv)
 	var cost: float = _shift.economy.expenses
+	var bottle: SauceBottle = _shift.preparation._sauce_bottles[&"basic_sauce"]
+	var rest: Transform3D = bottle.transform
+	var level: float = bottle._reservoir.scale.y
 	_send_button(point, true)
 	_shift.session.advance(1.0)
+	_expect(bottle._jet.visible and bottle.transform != rest and bottle._reservoir.scale.y < level,
+		"Струя не появилась из бутылки или уровень не изменился")
 	_send_button(point, false)
+	_expect(not bottle._jet.visible and bottle.transform.is_equal_approx(rest), "Бутылка не вернулась на стол после отпускания")
 	var drops: Dictionary = filling._sauce_drops.get(&"basic_sauce", {})
 	_expect(drops.size() == 1, "Нанесение на лаваш не запустило каплю")
 	if drops.is_empty():
@@ -156,6 +162,12 @@ func _test_sauce_animation() -> void:
 	for frame: int in range(35):
 		await physics_frame
 	_expect(drops.is_empty(), "Капля осталась после окончания анимации")
+	var runoff: MeshInstance3D = filling._runoff_marks[&"basic_sauce"].get(0)
+	_expect(runoff != null, "Капля не потекла с приподнятой начинки")
+	if runoff != null:
+		await create_timer(FillingView.RUNOFF_SECONDS + 0.1).timeout
+		_expect(runoff.position.y < local_top and Vector2(runoff.position.x, runoff.position.z).distance_to(first_center) > 0.03,
+			"Соус не спустился с начинки и не растёкся по лавашу")
 	await _capture_sauce("landed")
 
 	_send_button(point, true)

@@ -116,6 +116,7 @@ func _test_ui() -> void:
 	var point: Vector2 = _board_point(Vector2(0.5, 0.5))
 	_send_button(point, true)
 	_shift.session.advance(3.0)
+	_expect(_shift.audio.players[&"filling"].playing, "Добавление начинки осталось без щелчка")
 	_send_button(point, false)
 	_near(_mass(), 100.0, "Удержание мыши в сцене не добавило мясо")
 	var bar: ProgressBar = _shift.preparation._portion_bars[&"board_1"]

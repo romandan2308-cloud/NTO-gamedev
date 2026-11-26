@@ -8,13 +8,20 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 	wood.shader = preload("res://assets/materials/wood.gdshader")
 	var steel := ShaderMaterial.new()
 	steel.shader = preload("res://assets/materials/steel.gdshader")
-	var dark := ArtShapes.material(Color(0.065,0.10,0.12),0.35,0.5)
+	var dark := ArtShapes.material(Color("#212529"), 0.56, 0.69)
 	var cabinet := ArtShapes.material(Color(0.075,0.15,0.16),0.1,0.65)
 	for path: String in ["MainCounter/Cabinet", "ServiceCounter/Cabinet"]: kitchen.get_node(path).material_override = cabinet
 	for path: String in ["ServiceCounter/Surface", "Hood", "HoodDuct", "GrillBase"]: kitchen.get_node(path).material_override = steel
-	var board: MeshInstance3D = kitchen.get_node("Stations/Board2/Board")
-	board.mesh = ArtShapes.bevel_board(Vector3(1.45,0.08,1.0))
-	board.material_override = wood
+	var counter: MeshInstance3D = kitchen.get_node("MainCounter/Surface")
+	var steel_edge := ArtShapes.material(Color("#556067"), 0.68, 0.4)
+	ArtShapes.box(counter, "RolledFrontEdge", Vector3(7.92, 0.031, 0.042), Vector3(0, 0.056, 1.294), steel_edge)
+	ArtShapes.box(counter, "FrontSeam", Vector3(7.91, 0.012, 0.016), Vector3(0, -0.057, 1.301), steel_edge)
+	for index: int in [1, 2]:
+		var board: MeshInstance3D = kitchen.get_node("Stations/Board%d/Board" % index)
+		board.mesh = ArtShapes.bevel_board(Vector3(1.45, 0.08, 1.0))
+		board.material_override = wood
+		for side: float in [-1.0, 1.0]:
+			ArtShapes.box(board, "Rivet", Vector3(0.020, 0.006, 0.024), Vector3(0.669 * side, 0.042, 0.36), dark)
 	for side: int in range(4):
 		var x: float = -3.0 + 2.0*side
 		ArtShapes.box(art,"CabinetPanel%d" % side,Vector3(1.92,0.69,0.035),Vector3(x,0.48,1.57),cabinet)
@@ -24,7 +31,7 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 		var id: StringName = station.station_id
 		if String(id).begins_with("grill_"):
 			for child: Node in station.get_children():
-				if child is MeshInstance3D: child.material_override = dark if child.name == "Plate" else steel
+				if child is MeshInstance3D: child.material_override = dark
 		elif String(id).begins_with("delivery_"):
 			for child: Node in station.get_children():
 				if child is MeshInstance3D: child.material_override = steel
@@ -32,10 +39,6 @@ static func apply(kitchen: Node3D, art: Node3D) -> void:
 			for child: Node in station.get_children():
 				if child is MeshInstance3D and child.name in [&"Bottom",&"Front",&"Back",&"Left",&"Right"]: child.material_override = steel
 			if id != &"chicken": _food(station, id)
-		elif id in [&"basic_sauce", &"cheese_sauce", &"garlic_sauce"]:
-			var material := ArtShapes.material(Color.WHITE, 0.0, 0.35)
-			PALETTE.tint(material, id)
-			station.get_node("Bottle").material_override = material
 
 static func _food(station: Node3D, id: StringName) -> void:
 	for child: Node in station.get_children():

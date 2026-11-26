@@ -149,6 +149,26 @@ func edit_solid(from: int, to: int, amount: float, remove: bool) -> float:
 	return moved
 
 
+func shake_solids(fraction: float, direction: Vector2) -> Dictionary:
+	var before: Dictionary = waste_by_ingredient.duplicate()
+	for index: int in cells.size():
+		var uv := Vector2(float(index % PreparationService.COLUMNS) / (PreparationService.COLUMNS - 1),
+			floorf(float(index) / PreparationService.COLUMNS) / (PreparationService.ROWS - 1))
+		# Loose filling at the trailing edge falls first.
+		var exposure: float = clampf(0.62 + (uv - Vector2(0.5, 0.5)).dot(direction) * 0.8, 0.2, 1.0)
+		var lost: float = cells[index] * fraction * exposure
+		if cells[index] < 0.21 and lost > 0.0:
+			lost = cells[index]
+		if lost > 0.0:
+			edit_solid(index, index, lost, true)
+	var scattered: Dictionary = {}
+	for ingredient: StringName in waste_by_ingredient:
+		var amount: float = waste_by_ingredient[ingredient] - before.get(ingredient, 0.0)
+		if amount > 0.0:
+			scattered[ingredient] = amount
+	return scattered
+
+
 func sauce_coverage(ingredient: StringName) -> float:
 	if not layers.has(ingredient) or categories[ingredient] != &"sauce":
 		return 0.0

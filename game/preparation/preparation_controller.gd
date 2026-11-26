@@ -7,6 +7,9 @@ var _boards: Dictionary[StringName, KitchenFocusArea] = {}
 var _views: Dictionary[StringName, DraftView] = {}
 var _painting_board: StringName = &""
 var _sauce_press := Vector2.INF
+var _sauce_bottles: Dictionary[StringName, SauceBottle] = {}
+var _pouring: SauceBottle
+var _played_fill_sound: bool = false
 var _step: int = 0
 var _spatula_source := Vector2(-1, -1)
 var _remove_mode: bool = false
@@ -24,6 +27,13 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	for number: int in [1, 2]:
 		var id: StringName = StringName("board_%d" % number)
 		_boards[id] = shift.get_node("World/Kitchen/Stations/Board%d" % number)
+	for name_in_scene: String in ["Sauce0", "Sauce1", "Sauce2"]:
+		var station: KitchenFocusArea = shift.get_node("World/Kitchen/Stations/" + name_in_scene)
+		var bottle := SauceBottle.new()
+		bottle.name = "PourBottle"
+		station.add_child(bottle)
+		bottle.configure(station, shift.inventory.stock(station.station_id))
+		_sauce_bottles[station.station_id] = bottle
 	var held_host := Node3D.new()
 	held_host.name = "CarriedDish"
 	shift.get_node("World").add_child(held_host)
@@ -115,6 +125,8 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 func refresh() -> void:
 	if _hud == null:
 		return
+	for id: StringName in _sauce_bottles:
+		_sauce_bottles[id].update_amount(float(_shift.inventory.stock(id).remaining))
 	_hud.visible = _shift.get_node("World/Kitchen/CameraRig").current_view == &"preparation" and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
 		_hud.hide()
@@ -185,6 +197,7 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.LAVASH:
 		if model.place_lavash(target.station_id, _shift.interaction.selected_ingredient_id):
 			sync_views()
+			_snap_filling()
 			_message = "Лист оплачен. Выберите продукт."
 		else:
 			_message = model.last_error
@@ -206,6 +219,7 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 
 
 func _advance(delta: float, _elapsed: float) -> void:
+	var pouring: bool = false
 	if _can_work() and not _painting_board.is_empty():
 		var hit: Dictionary = _shift.interaction.gesture_hit()
 		var area := hit.get("collider") as KitchenFocusArea
@@ -228,10 +242,16 @@ func _advance(delta: float, _elapsed: float) -> void:
 						_shift.interaction.selected_ingredient_id, uv, delta, start_stroke)
 				if amount > 0.0:
 					_sauce_press = Vector2.INF
+					var ingredient: StringName = _shift.interaction.selected_ingredient_id
 					if _shift.interaction.tool_mode in [InteractionController.ToolMode.SCOOP, InteractionController.ToolMode.SAUCE]:
 						sync_views(_painting_board, uv)
+						_snap_filling()
 					else:
 						sync_views()
+					if _shift.interaction.tool_mode == InteractionController.ToolMode.SAUCE and _sauce_bottles.has(ingredient):
+						var id: StringName = model.draft(_painting_board).id
+						_dispense(ingredient, _views[id].sauce_landing(uv))
+						pouring = true
 					_message = "Отпустите ЛКМ, чтобы остановиться."
 				elif not model.last_error.is_empty():
 					_message = model.last_error
@@ -242,8 +262,35 @@ func _advance(delta: float, _elapsed: float) -> void:
 					_step += 1
 					var amount: float = model.spill(StringName("prep:spill:%d" % _step), _shift.interaction.selected_ingredient_id, placement.position, delta, placement.surface_id)
 					_message = "Продукт пролился мимо лаваша." if amount > 0.0 else model.last_error
-					_stop_painting()
+					var ingredient: StringName = _shift.interaction.selected_ingredient_id
+					if amount > 0.0 and _sauce_bottles.has(ingredient):
+						_dispense(ingredient, placement.position)
+						pouring = true
+					else:
+						_stop_painting()
+	if not pouring and _pouring != null:
+		_end_pour()
 	refresh()
+
+
+func _snap_filling() -> void:
+	if not _played_fill_sound and _shift.audio != null:
+		_shift.audio.players[&"filling"].play()
+		_played_fill_sound = true
+
+
+func _dispense(ingredient: StringName, landing: Vector3) -> void:
+	var bottle: SauceBottle = _sauce_bottles[ingredient]
+	if _pouring != bottle:
+		_end_pour()
+		_pouring = bottle
+	bottle.dispense(landing)
+
+
+func _end_pour() -> void:
+	if _pouring != null:
+		_pouring.reset()
+		_pouring = null
 
 
 func _surface_uv(board: KitchenFocusArea) -> Vector2:
@@ -302,6 +349,8 @@ func sync_views(pouring_board: StringName = &"", pour_from: Vector2 = Vector2.IN
 
 
 func _stop_painting() -> void:
+	_played_fill_sound = false
+	_end_pour()
 	_painting_board = &""
 	_sauce_press = Vector2.INF
 	if _message == "Отпустите ЛКМ, чтобы остановиться.":

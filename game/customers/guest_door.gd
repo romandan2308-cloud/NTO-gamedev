@@ -31,6 +31,7 @@ func _ready() -> void:
 	ArtShapes.box(_hinge, "Pane", Vector3(0.93, 1.47, 0.035), Vector3(-0.55, 1.61, 0), glass)
 	ArtShapes.box(_hinge, "Handle", Vector3(0.21, 0.045, 0.14), Vector3(-0.94, 1.04, 0.02), brass)
 	var label := Label3D.new()
+	label.font = InterfaceStyle.FONT
 	label.name = "EntranceSign"
 	label.text = "ВХОД"
 	label.font_size = 43

@@ -10,6 +10,11 @@
 
 [ext_resource type="Script" path="res://game/customers/guest_door.gd" id="7_door"]
 
+[ext_resource type="FontFile" path="res://assets/fonts/fredoka-one-cyrillic.ttf" id="8_font"]
+[ext_resource type="Script" path="res://game/shift/wall_clock.gd" id="9_clock"]
+
+[ext_resource type="Script" path="res://game/art/grill_art.gd" id="10_grill"]
+
 [sub_resource type="BoxMesh" id="RightWallFrontMesh"]
 material = ExtResource("5_brick")
 size = Vector3(0.16, 4, 7.02)
@@ -419,17 +424,6 @@ size = Vector3(0.63, 0.31, 0.47)
 material = SubResource("R1")
 size = Vector3(1.85, 0.35, 1.2)
 
-[sub_resource type="BoxMesh" id="R37"]
-material = SubResource("R2")
-size = Vector3(1.88, 0.17, 0.08)
-
-[sub_resource type="CylinderMesh" id="R38"]
-material = SubResource("R9")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.07
-radial_segments = 12
-
 [sub_resource type="BoxMesh" id="R39"]
 material = SubResource("R1")
 size = Vector3(2.15, 0.32, 1.4)
@@ -477,6 +471,12 @@ mesh = SubResource("RightWallRearMesh")
 [node name="RightWallLintel" type="MeshInstance3D" parent="Room"]
 position = Vector3(4.65, 3.285, -2.48)
 mesh = SubResource("RightWallLintelMesh")
+
+[node name="WallClock" type="Node3D" parent="Room"]
+position = Vector3(4.17, 3.18, 0.40)
+rotation = Vector3(0, -0.73, 0)
+scale = Vector3(0.91, 0.91, 0.91)
+script = ExtResource("9_clock")
 
 [node name="GuestDoor" type="Node3D" parent="Room"]
 position = Vector3(4.65, 0, -2.48)
@@ -572,6 +572,7 @@ shape = SubResource("R31")
 mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board1" unique_id=181484115]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
 pixel_size = 0.003
 billboard = 1
@@ -598,6 +599,7 @@ shape = SubResource("R31")
 mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board2" unique_id=2042291019]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
 pixel_size = 0.003
 billboard = 1
@@ -668,6 +670,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill1" unique_id=295966625]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
 pixel_size = 0.003
 billboard = 1
@@ -738,6 +741,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill2" unique_id=1804771470]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
 pixel_size = 0.003
 billboard = 1
@@ -781,6 +785,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery1" unique_id=306837650]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
 pixel_size = 0.003
 billboard = 1
@@ -824,6 +829,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery2" unique_id=1268334310]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
 pixel_size = 0.003
 billboard = 1
@@ -895,6 +901,7 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R50")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_chicken" unique_id=458595005]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -966,6 +973,7 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R52")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_beef" unique_id=1208162539]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1037,6 +1045,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R54")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_cucumber" unique_id=446738022]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1108,6 +1117,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R56")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=844554981]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1179,6 +1189,7 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R58")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_carrot" unique_id=72662926]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1250,6 +1261,7 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R60")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_fries" unique_id=827958184]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1260,7 +1272,7 @@ font_size = 40
 outline_size = 8
 
 [node name="Sauce0" type="Area3D" parent="Stations" unique_id=1529218932]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 1.38, 1.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 1.345, 1.06)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1285,6 +1297,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce0" unique_id=539531350]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
@@ -1295,7 +1308,7 @@ font_size = 30
 outline_size = 8
 
 [node name="Sauce1" type="Area3D" parent="Stations" unique_id=317876882]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.38, 1.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.345, 1.06)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1320,6 +1333,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce1" unique_id=1343223966]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
@@ -1330,7 +1344,7 @@ font_size = 30
 outline_size = 8
 
 [node name="Sauce2" type="Area3D" parent="Stations" unique_id=1910737723]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.38, 1.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.345, 1.06)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1355,6 +1369,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce2" unique_id=894761139]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
@@ -1394,6 +1409,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R71")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash0" unique_id=1856235831]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
 pixel_size = 0.003
 billboard = 1
@@ -1433,6 +1449,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R72")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash1" unique_id=1987860857]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
 pixel_size = 0.003
 billboard = 1
@@ -1472,6 +1489,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.075)
 mesh = SubResource("R78")
 
 [node name="Label" type="Label3D" parent="Stations/CashRegister" unique_id=12065647]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.12)
 pixel_size = 0.003
 billboard = 1
@@ -1602,6 +1620,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.22, 0.13)
 mesh = SubResource("R87")
 
 [node name="Label" type="Label3D" parent="Stations/Phone" unique_id=1461445210]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0.15)
 pixel_size = 0.003
 billboard = 1
@@ -1636,6 +1655,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.615, 0)
 mesh = SubResource("R91")
 
 [node name="Label" type="Label3D" parent="Stations/Trash" unique_id=393285970]
+font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.46)
 pixel_size = 0.003
 billboard = 1
@@ -1684,6 +1704,7 @@ scale = Vector3(1, 1, 0.84)
 mesh = SubResource("R48")
 
 [node name="Label" type="Label3D" parent="Stations/Mystery" unique_id=1797166562]
+font = ExtResource("8_font")
 position = Vector3(0, 0.09, 0.282)
 pixel_size = 0.0025
 billboard = 1
@@ -1698,17 +1719,8 @@ outline_size = 8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.2, 0.05)
 mesh = SubResource("R36")
 
-[node name="GrillFront" type="MeshInstance3D" parent="." unique_id=1169224849]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.16, 0.69)
-mesh = SubResource("R37")
-
-[node name="GrillDial2.38" type="MeshInstance3D" parent="." unique_id=1053102536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.38, 1.28, 0.75)
-mesh = SubResource("R38")
-
-[node name="GrillDial3.3" type="MeshInstance3D" parent="." unique_id=1241788316]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.28, 0.75)
-mesh = SubResource("R38")
+[node name="Details" type="Node3D" parent="GrillBase"]
+script = ExtResource("10_grill")
 
 [node name="Rotisserie" type="Node3D" parent="."]
 position = Vector3(4.17, 1.025, -0.015)

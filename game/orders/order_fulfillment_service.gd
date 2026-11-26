@@ -141,6 +141,15 @@ func pickup(order_id: StringName) -> bool:
 	return true
 
 
+func shake_held(fraction: float, direction: Vector2) -> Dictionary:
+	if _closed or _held_order.is_empty() or not is_finite(fraction) or fraction <= 0.0:
+		return {}
+	var model: DishModel = _dishes[_held_order]
+	if model.readiness != DishModel.Readiness.ASSEMBLING or model.occupied_cells == 0:
+		return {}
+	return model.shake_solids(clampf(fraction, 0.0, 1.0), direction)
+
+
 func release_held(position: Vector3) -> bool:
 	if _closed: return false
 	if _held_order.is_empty() or not position.is_finite():

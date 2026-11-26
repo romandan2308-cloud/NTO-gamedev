@@ -6,6 +6,7 @@ func _run() -> void:
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_slots()
 	await _test_mouse_carry()
+	await _test_open_dish_shake()
 	if _failures == 0:
 		print("PASS: захват, перенос и занятость мест (%d проверок)" % _checks)
 	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
@@ -101,6 +102,34 @@ func _test_mouse_carry() -> void:
 	await _capture_carry("delivery")
 	if "--capture" in OS.get_cmdline_user_args():
 		_expect(view.get_instance_id() == instance, "Снимки пересоздали визуальное блюдо")
+
+
+func _test_open_dish_shake() -> void:
+	await _open_working_scene()
+	var model: PreparationService = _shift.preparation.model
+	model.apply_meat(&"test:shake", &"board_1", Vector2(0.5, 0.5), 3.0)
+	var expenses: float = _shift.economy.expenses
+	_expect(_shift.fulfillment.pickup(&"1"), "Не удалось взять открытую заготовку")
+	_shift.preparation.sync_views()
+	_shift._camera_rig.select_view(&"overview")
+	_shift._camera_rig.set_cursor_look_enabled(false)
+	_shift.carry.set_process(false)
+	var camera: Camera3D = _shift._camera_rig.camera
+	_motion(camera.unproject_position(Vector3(0.0, 1.7, 1.16)))
+	_shift.carry._process(0.0)
+	_motion(camera.unproject_position(Vector3(0.18, 1.7, 1.16)))
+	_shift.carry._process(0.20)
+	_near(_shift.fulfillment.dish(&"1").meat_amount, 100.0, "Плавный перенос высыпал начинку")
+	_motion(camera.unproject_position(Vector3(1.20, 1.7, 1.16)))
+	_shift.carry._process(0.05)
+	var shaken: Dictionary = _shift.fulfillment.dish(&"1")
+	_expect(shaken.meat_amount < 90.0 and shaken.waste_amount > 10.0 and model.dirt.has_residue,
+		"Резкий перенос не разбросал начинку")
+	_near(shaken.meat_amount + shaken.waste_amount, 100.0, "При встряхивании потерян учёт начинки")
+	_near(_shift.economy.expenses, expenses, "Встряхивание повторно списало продукты")
+	_expect(_shift.fulfillment.drop(&"board_1"), "Не удалось вернуть заготовку на доску")
+	_expect(Folding.complete(_shift.fulfillment, &"1") and _shift.fulfillment.pickup(&"1"), "Не удалось свернуть заготовку")
+	_expect(_shift.fulfillment.shake_held(0.5, Vector2.RIGHT).is_empty(), "Из свёрнутой шаурмы выпала начинка")
 
 
 func _click_dish_at(slot: StringName) -> void:

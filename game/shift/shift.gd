@@ -28,7 +28,7 @@ var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
 
 @onready var _world: Node3D = $World
-@onready var _clock_label: Label = $Overlay/Margin/Controls/Clock
+@onready var wall_clock: ShiftWallClock = $World/Kitchen/Room/WallClock
 @onready var _status_label: Label = $Overlay/Margin/Controls/Status
 @onready var _start_button: Button = $Overlay/Margin/Controls/StartShiftButton
 @onready var _pause_button: Button = $Overlay/Margin/Controls/PauseButton
@@ -48,7 +48,9 @@ func _ready() -> void:
 	# обработчика object picking на каждой Area3D.
 	get_viewport().physics_object_picking = false
 	_camera_rig.view_changed.connect(_on_view_changed)
-	_return_to_overview.pressed.connect(_on_view_requested.bind(&"overview"))
+	_return_to_overview.pressed.connect(func() -> void:
+		interaction.clear_selection()
+		_on_view_requested(&"overview"))
 	interaction.view_requested.connect(_on_view_requested)
 	interaction.selection_changed.connect(_refresh_view_caption)
 	_on_view_changed()
@@ -236,11 +238,6 @@ func _on_pause_changed(paused: bool) -> void:
 	_sync_interaction_state()
 
 
-func _on_inspect_pressed() -> void:
-	interaction.clear_selection()
-	get_viewport().set_input_as_handled()
-
-
 func _on_help_pressed() -> void:
 	get_viewport().set_input_as_handled()
 	_help_screen.show()
@@ -325,12 +322,7 @@ func _sync_tree_pause() -> void:
 
 
 func _update_clock() -> void:
-	_clock_label.text = "Смена: %s / %s" % [_format_time(session.shift_elapsed_seconds), _format_time(session.duration_seconds)]
-
-
-func _format_time(seconds: float) -> String:
-	var whole_seconds: int = floori(seconds)
-	return "%02d:%02d" % [floori(whole_seconds / 60.0), whole_seconds % 60]
+	wall_clock.set_progress(session.shift_elapsed_seconds / session.duration_seconds)
 
 
 func _on_back_pressed() -> void:

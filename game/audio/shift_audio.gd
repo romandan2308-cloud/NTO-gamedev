@@ -23,6 +23,12 @@ func configure(shift: ShiftController) -> void:
 		add_child(player)
 		players[entry[0]] = player
 		if entry[2]: player.play()
+	var snap := AudioStreamPlayer.new()
+	snap.name = "FillingSnap"
+	snap.stream = preload("res://assets/audio/filling-snap.mp3")
+	snap.volume_db = -12.0
+	add_child(snap)
+	players[&"filling"] = snap
 	shift.fulfillment.dish_served.connect(func(_id: StringName) -> void: players[&"serve"].play())
 	shift.fulfillment.dish_fell.connect(func(_id: StringName) -> void: players[&"fall"].play())
 	shift.session.pause_changed.connect(_pause)

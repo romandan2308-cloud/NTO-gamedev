@@ -126,8 +126,8 @@ func _verify_shift_and_pause(shift: ShiftController) -> bool:
 	# Дальше время подаётся моделью, без ожидания десяти реальных минут.
 	shift.set_process(false)
 	shift.session.advance(3.0 - shift.session.shift_elapsed_seconds)
-	var clock_label := shift.get_node("Overlay/Margin/Controls/Clock") as Label
-	if not _check(clock_label.text.contains("00:03"), "UI не показывает время модели"):
+	var clock: ShiftWallClock = shift.wall_clock
+	if not _check(not shift.has_node("Overlay/Margin/Controls/Clock") and is_equal_approx(clock.progress, 3.0 / 600.0), "UI не показывает время модели"):
 		return false
 	var probe := RigidBody3D.new()
 	probe.position = Vector3(0, 2, 0)
@@ -146,12 +146,13 @@ func _verify_shift_and_pause(shift: ShiftController) -> bool:
 	if not _check(paused and shift.session.clock.paused and not shift.get_node("World").visible and shift.get_node("Overlay/PauseScreen").visible, "Пауза не скрывает кухню и не останавливает дерево"):
 		return false
 	var frozen_position: Vector3 = probe.position
+	var frozen_clock: float = clock._minute.rotation.z
 	for frame: int in range(3):
 		await physics_frame
 	await process_frame
 	if not _check(probe.position.is_equal_approx(frozen_position), "Физический объект двигается во время паузы"):
 		return false
-	if not _check(shift.session.advance(100.0) == 0.0 and shift.session.shift_elapsed_seconds == 3.0, "Модель времени изменилась на паузе"):
+	if not _check(shift.session.advance(100.0) == 0.0 and shift.session.shift_elapsed_seconds == 3.0 and clock._minute.rotation.z == frozen_clock, "Модель времени изменилась на паузе"):
 		return false
 	if not await _click(shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton") as Button):
 		return false
@@ -163,10 +164,10 @@ func _verify_shift_and_pause(shift: ShiftController) -> bool:
 	if not _check(probe.position.y < frozen_position.y, "Физика не возобновилась после паузы"):
 		return false
 	shift.session.advance(537.0)
-	if not _check(shift.session.phase == ShiftSession.Phase.CLOSING and clock_label.text.contains("09:00"), "Нет состояния закрытия на 9 минутах"):
+	if not _check(shift.session.phase == ShiftSession.Phase.CLOSING and is_equal_approx(clock.progress, 0.9), "Нет состояния закрытия на 9 минутах"):
 		return false
 	shift.session.advance(1000.0)
-	if not _check(shift.session.phase == ShiftSession.Phase.REPORT and clock_label.text.contains("10:00"), "Конец смены не зафиксирован на 10 минутах"):
+	if not _check(shift.session.phase == ShiftSession.Phase.REPORT and is_equal_approx(clock.progress, 1.0), "Конец смены не зафиксирован на 10 минутах"):
 		return false
 	if not _check(not (shift.get_node("Overlay/Margin/Controls/PauseButton") as Button).visible and shift.session.advance(20.0) == 0.0, "После завершения смена продолжает работать"):
 		return false
