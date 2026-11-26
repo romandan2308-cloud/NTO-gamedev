@@ -1,7 +1,13 @@
 class_name CarryController
 extends Node
 
+const SHAKE_SPEED: float = 4.1
+const SHAKE_DISTANCE: float = 0.24
 var _shift: ShiftController
+var _tracked: StringName
+var _shake_distance: float = 0.0
+var _last_point: Vector3 = Vector3.ZERO
+var _cooldown: float = 0.0
 
 
 func configure(shift: ShiftController) -> void:
@@ -10,15 +16,44 @@ func configure(shift: ShiftController) -> void:
 	shift.interaction.empty_world_pressed.connect(_empty_pressed)
 
 
-func _process(_delta: float) -> void:
-	if _shift == null or _shift.fulfillment.held_order.is_empty():
+func _process(delta: float) -> void:
+	if _shift == null:
 		return
-	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
+	var order: StringName = _shift.fulfillment.held_order
+	if order.is_empty() or not _shift.preparation._can_work():
+		_tracked = &""
+		return
+	var camera: Camera3D = _shift._camera_rig.camera
 	var cursor: Vector2 = _shift.interaction.pointer_position
 	var plane := Plane(Vector3.UP, 1.7)
 	var point: Variant = plane.intersects_ray(camera.project_ray_origin(cursor), camera.project_ray_normal(cursor))
-	if point != null:
-		_shift.get_node("World/CarriedDish").global_position = point
+	if point == null:
+		return
+	var host: Node3D = _shift.get_node("World/CarriedDish")
+	host.global_position = point
+	if _tracked != order or delta <= 0.0:
+		_tracked = order
+		_last_point = point
+		_shake_distance = 0.0
+		_cooldown = 0.10
+		return
+	var motion: Vector3 = point - _last_point
+	_last_point = point
+	_cooldown = maxf(0.0, _cooldown - delta)
+	var speed: float = motion.length() / maxf(delta, 0.001)
+	if speed < SHAKE_SPEED:
+		_shake_distance = maxf(0.0, _shake_distance - delta * 1.4)
+		return
+	_shake_distance += motion.length()
+	if _shake_distance < SHAKE_DISTANCE or _cooldown > 0.0:
+		return
+	_shake_distance = 0.0
+	_cooldown = 0.14
+	var direction: Vector3 = -motion.normalized()
+	var lost: Dictionary = _shift.fulfillment.shake_held(clampf(speed * 0.026, 0.16, 0.59), Vector2(direction.x, direction.z))
+	if not lost.is_empty():
+		_shift.surface.scatter(lost, point, direction)
+		_shift.preparation.sync_views()
 
 
 func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:

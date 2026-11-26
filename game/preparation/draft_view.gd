@@ -51,6 +51,7 @@ func _init() -> void:
 	_rolled.position.y = 0.145
 	add_child(_rolled)
 	_number = Label3D.new()
+	_number.font = InterfaceStyle.FONT
 	_number.name = "OrderNumber"
 	_number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_number.font_size = 32
@@ -140,3 +141,7 @@ func set_carry_mode(enabled: bool) -> void:
 
 func filling_top() -> float:
 	return _filling.settled_top
+
+
+func sauce_landing(uv: Vector2) -> Vector3:
+	return _filling.to_global(_filling.sauce_landing(uv))

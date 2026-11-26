@@ -18,7 +18,7 @@ func configure(shift: ShiftController) -> void:
 	_marks.name = "SurfaceDirt"
 	shift.get_node("World").add_child(_marks)
 	var kitchen: Node = shift.get_node("World/Kitchen")
-	_supports = [kitchen.get_node("MainCounter/Surface"), kitchen.get_node("Stations/Board1/Board"), kitchen.get_node("Stations/Board2/Board")]
+	_supports = [kitchen.get_node("MainCounter/Surface"), kitchen.get_node("Stations/Board1/Board"), kitchen.get_node("Stations/Board2/Board"), shift.get_node("World/Floor/Mesh")]
 	for support: MeshInstance3D in _supports:
 		_outlines.append(_top_outline(support.mesh))
 	var area := KitchenFocusArea.new()
@@ -63,7 +63,30 @@ func _project_to_top(surface_id: SurfaceDirt.Surface) -> Variant:
 	return support.to_global(hit)
 
 
-func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer: int) -> void:
+func scatter(lost: Dictionary, source: Vector3, direction: Vector3) -> void:
+	var random := RandomNumberGenerator.new()
+	for ingredient: StringName in lost:
+		# Limit particle counts per shake while representing every lost ingredient.
+		var count: int = clampi(ceili(lost[ingredient] / 4.0), 1, 6)
+		for index: int in count:
+			var horizontal: Vector3 = source + direction * random.randf_range(0.12, 0.53)
+			horizontal += Vector3(random.randf_range(-0.17, 0.17), 0, random.randf_range(-0.17, 0.17))
+			var hit: Dictionary = _landing_under(horizontal)
+			_shift.preparation.model.dirt.deposit(ingredient, lost[ingredient] / count, hit.position, hit.surface, source)
+
+
+func _landing_under(at: Vector3) -> Dictionary:
+	for index: int in [SurfaceDirt.Surface.BOARD_1, SurfaceDirt.Surface.BOARD_2, SurfaceDirt.Surface.COUNTER]:
+		var support: MeshInstance3D = _supports[index]
+		var local: Vector3 = support.to_local(at)
+		if Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _outlines[index]):
+			local.y = support.mesh.get_aabb().end.y
+			return {"position": support.to_global(local), "surface": index}
+	var point := Vector3(clampf(at.x, -4.92, 4.92), 0, clampf(at.z, -4.92, 4.92))
+	return {"position": point, "surface": SurfaceDirt.Surface.FLOOR}
+
+
+func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer: int, launch_from: Vector3) -> void:
 	var support: MeshInstance3D = _supports[key.y]
 	var local: Vector3 = support.to_local(position)
 	var center := Vector2(local.x, local.z)
@@ -88,8 +111,14 @@ func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer
 	group.global_transform = support.global_transform
 	var height: float = support.mesh.get_aabb().end.y + TOP_GAP + 0.0003 * layer
 	var radius := Vector2(0.065, 0.042) if liquid else Vector2(0.030, 0.024)
-	_draw_mark(group, center, Vector2.ZERO, radius * rng.randf_range(0.82, 1.17), angle, key.y, height,
-		_materials[ingredient], liquid, rng)
+	var launched: bool = launch_from.is_finite()
+	var launch: Vector3 = group.to_local(launch_from) if launched else Vector3.ZERO
+	var drift: Vector2 = Vector2(launch.x, launch.z) - center if launched else Vector2.ZERO
+	var drop: float = maxf(0.12, launch.y - height) if launched else 0.0
+	_draw_mark(group, center, drift, radius * rng.randf_range(0.82, 1.17), angle, key.y, height,
+		_materials[ingredient], liquid, rng, drop)
+	if launched:
+		return
 	# Droplets and crumbs land at their own points, with slightly different flight times.
 	for index: int in range(2 if liquid else 4):
 		var spacing: float = rng.randf_range(0.030, 0.074) if liquid else rng.randf_range(0.019, 0.063)
@@ -101,7 +130,7 @@ func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer
 
 
 func _draw_mark(group: Node3D, center: Vector2, launch_offset: Vector2, radius: Vector2, angle: float, surface: int, height: float,
-		material: StandardMaterial3D, liquid: bool, rng: RandomNumberGenerator) -> void:
+		material: StandardMaterial3D, liquid: bool, rng: RandomNumberGenerator, drop: float = 0.0) -> void:
 	var contour := PackedVector2Array()
 	if liquid:
 		contour = SpillMark.liquid_contour(center, radius, angle, rng)
@@ -145,7 +174,7 @@ func _draw_mark(group: Node3D, center: Vector2, launch_offset: Vector2, radius: 
 	if liquid:
 		mark.launch_liquid(landing, offset, rng)
 	else:
-		mark.launch(landing, offset, rng.randf_range(0.16, 0.26), rng.randf_range(0.17, 0.32), 0.0)
+		mark.launch(landing, offset, drop if drop > 0.0 else rng.randf_range(0.16, 0.26), rng.randf_range(0.17, 0.32), 0.0)
 
 
 func _top_outline(mesh: Mesh) -> PackedVector2Array:

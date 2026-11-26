@@ -2,20 +2,9 @@ class_name KitchenArtSample
 extends Node3D
 
 func configure(kitchen: Node3D) -> void:
-	var wood := ShaderMaterial.new()
-	wood.shader = preload("res://assets/materials/wood.gdshader")
 	var steel := ShaderMaterial.new()
 	steel.shader = preload("res://assets/materials/steel.gdshader")
 	kitchen.get_node("MainCounter/Surface").material_override = steel
-	var board: MeshInstance3D = kitchen.get_node("Stations/Board1/Board")
-	board.mesh = ArtShapes.bevel_board(Vector3(1.45,0.08,1.0))
-	board.material_override = wood
-	# Один фрагмент перед производством остальных моделей: не меняем picking.
-	var details := Node3D.new()
-	details.name = "Board1Details"
-	kitchen.get_node("Stations/Board1").add_child(details)
-	for side: int in [-1,1]:
-		ArtShapes.box(details, "Rivet%d" % side, Vector3(0.018,0.005,0.025), Vector3(side*0.67,0.042,0.36), ArtShapes.material(Color(0.12,0.07,0.03)))
 	# Законченный образец продукта в первой гастроёмкости.
 	var container: Node3D = kitchen.get_node("Stations/Ingredient_chicken")
 	for child: Node in container.get_children():

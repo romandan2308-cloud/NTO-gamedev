@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+ButtonAudio="*res://game/audio/button_audio.gd"
 WindowMode="*res://game/ui/window_mode.gd"
 
 [display]

@@ -1,5 +1,15 @@
 # Источники и лицензии ресурсов
 
+## Кухня, шрифт и звуки, 26 ноября 2026
+
+| Ресурс | Источник и условия |
+| --- | --- |
+| `assets/fonts/fredoka-one-cyrillic.ttf` | Файл `ofont.ru_Fredoka One.ttf` предоставлен владельцем. Метаданные содержат © 2011 Milena B Brandao, зарезервированное имя Fredoka и SIL Open Font License 1.1. Файл использован без правки. [Лицензия](fonts/OFL-Fredoka.txt). |
+| `assets/audio/ui-click.mp3` | Приложенный владельцем `gtag-click.mp3`. Запись сохранена без правки. Автор и условия лицензии не указаны во вложении. |
+| `assets/audio/filling-snap.mp3` | Приложенный владельцем `finger-snap-1-time.mp3`. Запись сохранена без правки. Автор и условия лицензии не указаны во вложении. |
+| `assets/audio/grill-sizzle.mp3` | Приложенный владельцем `the-sound-of-roasting-meat-on-an-open-flame.mp3`. Запись сохранена без правки. Повтор настроен в Godot. Автор и условия лицензии не указаны во вложении. |
+| Часы, гриль и материалы столешницы и досок | Собственная процедурная геометрия и шейдеры проекта. Исходники в `game/shift/wall_clock.gd`, `game/art/grill_art.gd`, `game/art/kitchen_finish.gd` и `assets/materials/`. |
+
 ## Главное меню, 18 ноября 2026
 
 `assets/textures/ui/menu_rainy_kiosk.png` создан OpenAI ImageGen по поручению владельца на основе двух предоставленных им визуальных референсов. В проект включён сгенерированный рендер для игры. `assets/materials/menu_rain.gdshader` и `assets/ui/main_menu_theme.tres` созданы для проекта. Интерфейс использует встроенный шрифт Godot. Статус иллюстрации — сгенерированный ассет проекта.

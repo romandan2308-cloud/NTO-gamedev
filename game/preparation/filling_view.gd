@@ -13,7 +13,8 @@ const SUPPORT_ROWS: int = 23
 const LANDING_CANDIDATES: int = 8
 const SHEET_TOP: float = 0.009
 const PIECE_HEIGHT: float = 0.032
-const SAUCE_HEIGHT: float = 0.004
+const SAUCE_HEIGHT: float = 0.0026
+const RUNOFF_SECONDS: float = 0.72
 const GRAVITY: float = 9.81
 const RESTITUTION: float = 0.20
 const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
@@ -63,6 +64,7 @@ var _sauce_positions: Dictionary = {}
 var _pieces: Dictionary[StringName, Dictionary] = {}
 var _airborne: Array[Piece] = []
 var _sauce_drops: Dictionary[StringName, Dictionary] = {}
+var _runoff_marks: Dictionary[StringName, Dictionary] = {}
 var _rng := RandomNumberGenerator.new()
 var _support := PackedFloat32Array()
 var _solid_top: float = SHEET_TOP
@@ -103,6 +105,7 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 			_layers[ingredient] = _make_layer(ingredient, sauce)
 			if sauce:
 				_sauce_drops[ingredient] = {}
+				_runoff_marks[ingredient] = {}
 		if sauce:
 			sauces.append(ingredient)
 		else:
@@ -133,6 +136,15 @@ func sync(state: Dictionary, exposed: bool, pour_from: Vector2) -> void:
 	set_physics_process(not _airborne.is_empty())
 
 
+func sauce_landing(uv: Vector2) -> Vector3:
+	var flat: Vector2 = (uv - Vector2(0.5, 0.5)) * PreparationService.LAVASH_SIZE
+	return Vector3(flat.x, _height_at(flat) + SAUCE_HEIGHT, flat.y)
+
+
+func _height_at(point: Vector2) -> float:
+	return maxf(SHEET_TOP, _support[_support_index(point)])
+
+
 func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, new_patch: bool) -> void:
 	var batch: MultiMesh = _layers[sauce]
 	var center: Vector2 = (uv - Vector2(0.5, 0.5)) * PreparationService.LAVASH_SIZE
@@ -140,7 +152,7 @@ func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, n
 	_rng.seed = hash(Vector2i(sauce.hash(), index))
 	var width: Vector2 = (CELL_SIZE * _rng.randf_range(0.78, 1.08)).min((2.0 * edge).max(Vector2.ONE * 0.001))
 	var size := Vector3(width.x, SAUCE_HEIGHT, width.y)
-	var top: float = maxf(SHEET_TOP, _support[_support_index(center)]) + _rng.randf_range(0.0, 0.002)
+	var top: float = _height_at(center) + _rng.randf_range(0.0, 0.002)
 	var landing := Vector3(center.x, top + SAUCE_HEIGHT / 2.0, center.y)
 	settled_top = maxf(settled_top, top + SAUCE_HEIGHT)
 	var drop: SauceDrop = _sauce_drops[sauce].get(index)
@@ -155,7 +167,8 @@ func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, n
 		mark.launch_liquid(landing, Vector3.ZERO, _rng, size)
 		drop.mark = mark
 		_sauce_drops[sauce][index] = drop
-	var resting := Transform3D(Basis.from_scale(size), landing)
+	var stain: float = 0.64 if top > SHEET_TOP + 0.014 else 1.0
+	var resting := Transform3D(Basis.from_scale(size * Vector3(stain, 1.0, stain)), landing)
 	if drop != null:
 		drop.resting = resting
 		# A fresh patch lands with the drop. Further drops spread over the existing sauce.
@@ -168,10 +181,49 @@ func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, n
 func _settle_sauce(sauce: StringName, index: int) -> void:
 	var drop: SauceDrop = _sauce_drops[sauce][index]
 	_layers[sauce].set_instance_transform(index, drop.resting)
+	if visible and drop.mark.is_inside_tree():
+		_run_downhill(sauce, index, drop.resting.origin)
 	drop.mark.hide()
 	drop.mark.set_physics_process(false)
 	drop.mark.queue_free()
 	_sauce_drops[sauce].erase(index)
+
+
+func _run_downhill(sauce: StringName, index: int, landing: Vector3) -> void:
+	var from := Vector2(landing.x, landing.z)
+	var start_height: float = _height_at(from)
+	if start_height <= SHEET_TOP + 0.016:
+		return
+	var edge: Vector2 = PreparationService.LAVASH_SIZE * 0.5 - Vector2.ONE * 0.031
+	var target: Vector2 = from
+	var score: float = start_height - 0.012
+	for distance: float in [0.048, 0.083, 0.121, 0.168]:
+		for direction: int in 10:
+			var point: Vector2 = (from + Vector2.from_angle(TAU * direction / 10.0) * distance).clamp(-edge, edge)
+			var cost: float = _height_at(point) + distance * 0.28
+			if cost < score:
+				target = point
+				score = cost
+	if target == from:
+		return
+	var old: MeshInstance3D = _runoff_marks[sauce].get(index)
+	if is_instance_valid(old):
+		old.queue_free()
+	var flow := MeshInstance3D.new()
+	flow.name = "SauceRunoff"
+	flow.mesh = _layers[sauce].mesh
+	flow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flow.rotation.y = -(target - from).angle()
+	add_child(flow)
+	_runoff_marks[sauce][index] = flow
+	var animate := func(t: float) -> void:
+		var point: Vector2 = from.lerp(target, t)
+		var height: float = _height_at(point)
+		var above: float = _height_at(from.lerp(target, maxf(0.0, t - 0.15)))
+		flow.position = Vector3(point.x, lerpf(height, maxf(height, above), 0.38 * (1.0 - t)) + 0.003, point.y)
+		flow.scale = Vector3(lerpf(0.049, 0.091, t), SAUCE_HEIGHT, lerpf(0.027, 0.073, t * t))
+	animate.call(0.0)
+	flow.create_tween().tween_method(animate, 0.0, 1.0, RUNOFF_SECONDS)
 
 
 func _sync_mystery_light() -> void:

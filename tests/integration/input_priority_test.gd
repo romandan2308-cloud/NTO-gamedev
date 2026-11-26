@@ -33,8 +33,10 @@ func _run() -> void:
 	_router.world_released.connect(_on_world_released)
 	_expect(not root.physics_object_picking, "Остался второй обработчик object picking")
 	await _check_product_selection()
-	await _click_button("Overlay/Margin/Controls/InspectButton")
-	_expect(_router.selected_ingredient_id.is_empty() and _router.selected_station_id.is_empty() and _router.tool_mode == InteractionController.ToolMode.INSPECT, "Осмотр не сбрасывает выбор")
+	_expect(not _shift.has_node("Overlay/Margin/Controls/InspectButton"), "Кнопка осмотра осталась на панели")
+	await _click_button("Overlay/Navigation/ReturnToOverview")
+	_expect(_rig.current_view == &"overview" and _router.selected_ingredient_id.is_empty()
+		and _router.selected_station_id.is_empty(), "Общий вид не сбросил выбор")
 
 	# Измеряем реальную кнопку окна, затем ставим объект точно под неё.
 	await _click_button("Overlay/Margin/Controls/HelpButton")
@@ -73,11 +75,13 @@ func _run() -> void:
 	_expect(_counts() == before + Vector2i(1, 1), "Без панели контрольная зона не кликается")
 
 	# Тело немодальной верхней панели и обычная кнопка также блокируют мир.
-	for ui_point: Vector2 in [Vector2(30, 24), (_shift.get_node("Overlay/Margin/Controls/InspectButton") as Button).get_global_rect().get_center()]:
+	for ui_point: Vector2 in [Vector2(30, 24), (_shift.get_node("Overlay/Margin/Controls/HelpButton") as Button).get_global_rect().get_center()]:
 		await _place_probe(ui_point)
 		before = _counts()
 		await _click_at(ui_point)
 		_expect(_counts() == before, "Верхняя панель или её кнопка пропустила клик")
+	if help.visible:
+		await _click_button("Overlay/HelpScreen/Center/Panel/Buttons/CloseButton")
 	point = Vector2(600, 450)
 	await _place_probe(point)
 

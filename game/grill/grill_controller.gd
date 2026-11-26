@@ -16,6 +16,8 @@ var _choices: Array[OptionButton] = []
 var _labels: Array[Label] = []
 var _steam: Array[CPUParticles3D] = []
 var _sound: AudioStreamPlayer
+var _sizzle: AudioStreamPlayer
+var _grill_art: GrillArt
 
 func configure(shift: ShiftController) -> void:
 	_shift = shift
@@ -105,6 +107,13 @@ func configure(shift: ShiftController) -> void:
 		steam.position = shift.get_node("World/Kitchen/Stations/Grill%d" % (index+1)).global_position + Vector3.UP*0.2
 		shift.get_node("World").add_child(steam)
 		_steam.append(steam)
+	_grill_art = shift.get_node("World/Kitchen/GrillBase/Details")
+	_sizzle = AudioStreamPlayer.new()
+	var roasting: AudioStreamMP3 = preload("res://assets/audio/grill-sizzle.mp3").duplicate()
+	roasting.loop = true
+	_sizzle.stream = roasting
+	_sizzle.volume_db = -19.0
+	add_child(_sizzle)
 	_sound = AudioStreamPlayer.new()
 	_sound.stream = preload("res://assets/audio/grill.wav")
 	_sound.volume_db = -5.0
@@ -127,6 +136,9 @@ func _exit_tree() -> void:
 	if is_instance_valid(_sound):
 		_sound.stop()
 		_sound.stream = null
+	if is_instance_valid(_sizzle):
+		_sizzle.stop()
+		_sizzle.stream = null
 
 func refresh() -> void:
 	var kitchen_visible: bool = not _shift.session.clock.paused and _shift.session.phase != ShiftSession.Phase.REPORT \
@@ -134,10 +146,14 @@ func refresh() -> void:
 		and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
 	_indicators.visible = kitchen_visible
 	_panel.visible = kitchen_visible and _shift._camera_rig.current_view == &"grill" and _shift.fulfillment.held_order.is_empty()
+	var sizzling: bool = false
 	for index: int in range(2):
 		var slot: StringName = StringName("grill_%d" % (index + 1))
 		var dish: Dictionary = _shift.fulfillment.at_slot(slot)
-		_steam[index].emitting = not dish.is_empty()
+		var on_grill: bool = not dish.is_empty() and _shift.session.phase != ShiftSession.Phase.REPORT
+		sizzling = sizzling or on_grill
+		_grill_art.update_channel(index, _shift.fulfillment.grill_mode(slot) == &"crispy", on_grill)
+		_steam[index].emitting = on_grill
 		_choices[index].select(0 if _shift.fulfillment.grill_mode(slot) == &"normal" else 1)
 		_choices[index].disabled = not dish.is_empty()
 		_labels[index].text = "Гриль %d · %s" % [index + 1, "свободно" if dish.is_empty() else "№%s · поджарка %.0f%%" % [dish.order_id,minf(100.0,100.0*dish.heat/dish.heat_target)]]
@@ -155,3 +171,8 @@ func refresh() -> void:
 		_fills[index].bg_color = color
 		_bars[index].value = 0.0 if dish.is_empty() else minf(100.0, 100.0 * dish.heat / dish.heat_target)
 		_indicator_bars[index].value = _bars[index].value
+	if sizzling and not _sizzle.playing:
+		_sizzle.play()
+	elif not sizzling and _sizzle.playing:
+		_sizzle.stop()
+	_sizzle.stream_paused = _shift.session.clock.paused
