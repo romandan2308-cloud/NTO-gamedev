@@ -192,7 +192,6 @@ func _test_ui() -> void:
 	_near(_mass(), before, "Продолжение добавило время паузы или старого жеста")
 	await _click(_shift.receipt.get_node("ReceiptButton"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Cancel"))
-	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	var expenses: float = _shift.economy.expenses
 	_send_button(point, true)
 	_shift.session.advance(1.0)
@@ -210,6 +209,7 @@ func _open_working_scene() -> void:
 	await _settle()
 	_shift = current_scene as ShiftController
 	_shift.set_process(false)
+	_shift.set_shortcuts_visible(true)
 	_shift._camera_rig.select_view(&"preparation")
 	await process_frame
 	await process_frame

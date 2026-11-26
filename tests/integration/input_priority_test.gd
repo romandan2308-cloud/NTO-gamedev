@@ -27,6 +27,9 @@ func _run() -> void:
 	await _settle()
 	_shift = current_scene as ShiftController
 	_shift.set_process(false)
+	_shift.set_shortcuts_visible(true)
+	await process_frame
+	await process_frame
 	_rig = _shift.get_node("World/Kitchen/CameraRig")
 	_router = _shift.interaction
 	_router.world_pressed.connect(_on_world_pressed)

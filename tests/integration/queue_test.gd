@@ -26,6 +26,9 @@ func run() -> void:
 	await process_frame
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
+	shift.set_shortcuts_visible(true)
+	await process_frame
+	await process_frame
 	expect(shift.orders.snapshots().is_empty(), "До начала смены появились заказы")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	var walker: Node3D = shift.guests._approaching
@@ -65,31 +68,30 @@ func run() -> void:
 	await _capture_walk("ordered")
 	expect(shift.orders.board_order(&"board_1") == &"1" and shift.orders.board_order(&"board_2").is_empty(),
 		"Первый гость не получил первую свободную доску")
-	var bar: ProgressBar = shift.receipt.get_node("ReceiptButton/Patience")
+	var bar: ShaderMaterial = walker.get_node("Patience").material_override
 	shift.session.advance(29.9)
-	expect(bar.value == 100.0, "До 30 секунд полоска не полная")
+	expect(float(bar.get_shader_parameter(&"remaining")) == 1.0, "До 30 секунд полоска не полная")
 	shift.session.advance(0.1)
-	expect(bar.value == 100.0, "На отметке 30 секунд уже убыло терпение")
+	expect(float(bar.get_shader_parameter(&"remaining")) == 1.0, "На отметке 30 секунд уже убыло терпение")
 	shift.session.advance(1.0)
-	expect(bar.value < 100.0 and bar.value > 0.0, "После 30 секунд полоска не убывает")
+	expect(float(bar.get_shader_parameter(&"remaining")) < 1.0 and float(bar.get_shader_parameter(&"remaining")) > 0.0, "После 30 секунд полоска не убывает")
 	shift.session.advance(19.0)
-	var second: ProgressBar = shift.receipt.get_node("ReceiptButton2/Patience")
+	var second: ShaderMaterial = shift.guests._guests[&"2"].get_node("Patience").material_override
 	expect(shift.orders.board_order(&"board_2") == &"2", "Второй гость не получил свободную доску")
-	expect(second.value == 100.0 and bar.value < 100.0, "Новый гость получил таймер другого гостя")
+	expect(float(second.get_shader_parameter(&"remaining")) == 1.0 and float(bar.get_shader_parameter(&"remaining")) < 1.0, "Новый гость получил таймер другого гостя")
 	shift.session.advance(30.0)
-	expect(second.value == 100.0, "Льготное время позднего гостя не считается от его появления")
+	expect(float(second.get_shader_parameter(&"remaining")) == 1.0, "Льготное время позднего гостя не считается от его появления")
 	shift.session.advance(0.25)
-	expect(second.value < 100.0, "После 30 секунд позднего гостя полоска не убывает")
-	var remaining: float = second.value
+	expect(float(second.get_shader_parameter(&"remaining")) < 1.0, "После 30 секунд позднего гостя полоска не убывает")
+	var remaining: float = float(second.get_shader_parameter(&"remaining"))
 	shift.session.pause()
 	shift.session.advance(5.0)
-	expect(second.value == remaining, "Терпение ушло во время паузы")
+	expect(float(second.get_shader_parameter(&"remaining")) == remaining, "Терпение ушло во время паузы")
 	shift.session.resume()
 	shift.session.advance(69.75)
 	expect(shift.queue.active().size() == 2 and shift.orders.snapshot(&"3").is_empty(), "Два чека не ограничивают очередь")
 	await click(shift.receipt.get_node("ReceiptButton2"))
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Cancel"))
-	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	shift.session.advance(0.1)
 	expect(shift.queue.active().size() == 1 and shift.guests._approaching == null, "Новый гость вошёл до ухода предыдущего")
 	var opened_out: bool = false
@@ -112,7 +114,7 @@ func run() -> void:
 	shift.session.advance(walk + 0.01)
 	expect(shift.orders.board_order(&"board_2") == &"3" and shift.orders.snapshot(&"4").is_empty(),
 		"После подхода доску получил заказ вне очереди")
-	expect(bar.value == 0.0 and shift.orders.snapshot(&"1").state == "active", "Исчерпавший терпение исчез/не показан")
+	expect(float(bar.get_shader_parameter(&"remaining")) == 0.0 and shift.orders.snapshot(&"1").state == "active", "Исчерпавший терпение исчез/не показан")
 	var sample := SatisfactionModel.Sample.new()
 	sample.expected = {&"plain_lavash": 1.0}
 	sample.actual = sample.expected.duplicate()

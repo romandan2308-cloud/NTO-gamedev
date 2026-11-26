@@ -96,12 +96,12 @@ func _test_mouse_carry() -> void:
 	await _capture_carry("grill")
 	_shift.session.advance(20.0)
 	await _click_dish_at(&"grill_1")
-	await _click_slot(&"delivery_1")
-	_expect(_shift.fulfillment.dish(&"1").location_id == &"delivery_1" and _shift.economy.expenses == 51.0, "Перенос на поднос изменил деньги/состояние")
 	_expect((view.get_node("OrderNumber") as Label3D).text == "№1", "При переносе потерян номер")
+	await _click_slot(&"delivery_1")
+	_expect(_shift.fulfillment.dish(&"1").is_empty() and _shift.orders.snapshot(&"1").state == "served" and _shift.economy.expenses == 51.0, "Перенос на поднос изменил деньги/состояние")
+	_expect(not is_instance_valid(view), "Выданное блюдо осталось в сцене")
 	await _capture_carry("delivery")
-	if "--capture" in OS.get_cmdline_user_args():
-		_expect(view.get_instance_id() == instance, "Снимки пересоздали визуальное блюдо")
+
 
 
 func _test_open_dish_shake() -> void:

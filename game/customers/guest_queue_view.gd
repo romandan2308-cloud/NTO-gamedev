@@ -6,6 +6,7 @@ const WALK_SPEED: float = 1.16
 const DOOR_SECONDS: float = 0.36
 const INTO_LANE: float = 0.40
 const STEP_LENGTH: float = 0.39
+const PATIENCE_SHADER: Shader = preload("res://assets/materials/guest_patience.gdshader")
 const STEP_SAMPLES: Array[AudioStream] = [
 	preload("res://assets/audio/guest-step-1.wav"),
 	preload("res://assets/audio/guest-step-2.wav"),
@@ -33,8 +34,7 @@ func configure(shift: ShiftController) -> void:
 	refresh()
 
 func refresh() -> void:
-	if _shift.queue == null: return
-	var active: Array[Dictionary] = _shift.queue.active()
+	var active: Array[Dictionary] = _shift.orders.snapshots().filter(func(order: Dictionary) -> bool: return order.state == "active")
 	var ids: Array[StringName] = []
 	for index: int in range(active.size()):
 		var order: Dictionary = active[index]
@@ -55,17 +55,23 @@ func refresh() -> void:
 		var label: Label3D = guest.get_node("Number")
 		label.text = "№%s" % order.id
 		label.show()
+		var patience: MeshInstance3D = guest.get_node("Patience")
+		var material: ShaderMaterial = patience.material_override
+		var waited: float = _shift.session.shift_elapsed_seconds - order.arrived_at
+		material.set_shader_parameter(&"remaining", 1.0 - SatisfactionModel.waiting_fraction(waited, order.patience_seconds))
+		patience.show()
 	for id: StringName in _guests.keys():
 		if id not in ids:
 			var order: Dictionary = _shift.orders.snapshot(id)
 			var reaction: StringName = &"cancelled" if order.state == "cancelled" else &"happy" if order.get("rating",0.0) >= 70.0 else &"unhappy"
 			var guest: Node3D = _guests[id]
-			(guest.get_node("Number") as Label3D).text = "Отмена" if reaction == &"cancelled" else "Спасибо!" if reaction == &"happy" else "Эх…"
+			guest.get_node("Number").hide()
+			guest.get_node("Patience").hide()
 			_departing[id] = {"node": guest, "time": 0.0, "reaction": reaction, "stage": ExitStage.REACTION}
 			if order.state == "served":
 				_add_takeaway(guest)
 			_guests.erase(id)
-	_sync_approach(_shift.queue.approaching())
+	_sync_approach(_shift.queue.approaching() if _shift.queue != null else {})
 
 
 func _make_numbered_guest(profile: StringName, sequence: int) -> Node3D:
@@ -80,6 +86,18 @@ func _make_numbered_guest(profile: StringName, sequence: int) -> Node3D:
 	label.font_size = 38
 	label.hide()
 	guest.add_child(label)
+	var bar := MeshInstance3D.new()
+	bar.name = "Patience"
+	bar.position = Vector3(0, 2.17, 0.13)
+	bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var plate := QuadMesh.new()
+	plate.size = Vector2(0.48, 0.069)
+	bar.mesh = plate
+	var material := ShaderMaterial.new()
+	material.shader = PATIENCE_SHADER
+	bar.material_override = material
+	bar.hide()
+	guest.add_child(bar)
 	var footsteps := AudioStreamPlayer3D.new()
 	footsteps.name = "Footsteps"
 	footsteps.position.y = 0.04

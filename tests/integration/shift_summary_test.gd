@@ -29,6 +29,7 @@ func run() -> void:
 	await process_frame
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
+	shift.set_shortcuts_visible(true)
 	shift.session.start_shift()
 	for index: int in [1, 2]:
 		var id := StringName(str(index))

@@ -19,7 +19,7 @@ source = "docs/game_design.md#14-предлагаемый-баланс"
 
 [sub_resource type="Resource" id="sauce_application_seconds"]
 script = ExtResource("2_value")
-value = 2.0
+value = 4.0
 unit = &"seconds"
 status = "provisional"
 source = "docs/game_design.md#14-предлагаемый-баланс"

@@ -21,6 +21,9 @@ func run() -> void:
 	await process_frame
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
+	shift.set_shortcuts_visible(true)
+	await process_frame
+	await process_frame
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	shift.session.advance(300.0)
 	expect(shift.phone.model.state == &"ringing", "В игре нет звонка по времени")

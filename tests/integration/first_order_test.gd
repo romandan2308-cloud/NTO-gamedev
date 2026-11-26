@@ -76,6 +76,9 @@ func _test_model_cycle() -> void:
 	_expect(not Folding.complete(f.flow, &"1") and not f.flow.serve(&"1") and f.economy.entries().is_empty(), "Пустой заказ получил блюдо или оплату")
 	f.prepare()
 	var id: StringName = f.flow.dish(&"1").id
+	_expect(f.flow.pickup(&"1") and not f.flow.deliver_held(&"delivery_1") and f.flow.held_order == &"1" and f.economy.revenue == 0.0,
+		"Автовыдача забрала или оплатила открытый лаваш")
+	_expect(f.flow.drop(&"board_1"), "Лаваш не вернулся на доску после отказа в выдаче")
 	_expect(Folding.complete(f.flow, &"1") and not Folding.complete(f.flow, &"1"), "Сгиб не защищён от повтора")
 	_expect(f.preparation.apply_meat(&"after-fold", &"board_1", Vector2(0.5, 0.5), 3.0) == 0.0, "Свёрнутое блюдо принимает продукты")
 	_expect(not f.flow.drop(&"delivery_1") and not f.flow.serve(&"1"), "Выдача обошла расположение блюда")
@@ -179,6 +182,7 @@ func _test_ui() -> void:
 	await _settle()
 	_shift = current_scene as ShiftController
 	_shift.set_process(false)
+	_shift.set_shortcuts_visible(true)
 	_shift.interaction.world_pressed.connect(func(_area: KitchenFocusArea, _point: Vector3) -> void: _world_presses += 1)
 	_shift._camera_rig.select_view(&"preparation")
 	await process_frame
@@ -202,6 +206,7 @@ func _test_ui() -> void:
 	var world_before: int = _world_presses
 	await _open_panel()
 	await _click(_button("Fold"))
+	_expect(_world_presses == world_before, "Кнопки сворачивания передали клик в кухню")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		var area: Node3D = board.get_node("Fold_" + String(edge))
 		var edge_point: Vector2 = rig.camera.unproject_position(area.global_position)
@@ -209,7 +214,6 @@ func _test_ui() -> void:
 		_send(edge_point, false)
 		_shift.session.advance(DishModel.GEOMETRY.fold_seconds)
 		await _settle()
-	world_before = _world_presses
 	_expect((view.get_node("Rolled") as Node3D).visible, "Сгиб не отображён")
 	await _capture("folded")
 	await _transport(&"board_1", &"grill_1")
@@ -228,33 +232,16 @@ func _test_ui() -> void:
 	await _click(_shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton"))
 	_shift.session.advance(10.0)
 	await _capture("grill")
+	_shift.set_shortcuts_visible(false)
 	await _transport(&"grill_1", &"delivery_1")
-	world_before = _world_presses
+	_expect(not _shift.fulfillment.serve(&"1") and _shift.economy.revenue == 192.0, "Повтор API второй раз оплатил заказ")
+	_expect(_shift.economy.expenses == 43.0 and _shift.orders.snapshot(&"1").state == "served" and not is_instance_valid(view), "Выдача не завершила блюдо или повторно списала расход")
+	_expect(_shift.fulfillment.result(&"1").score == 60 and not _shift.fulfillment_panel.is_open(), "Автовыдача потеряла оценку или открыла отзыв")
+	_expect(not _shift.fulfillment_panel._numbers.has_node("Number1") and _shift.fulfillment_panel._numbers.has_node("Number2"), "В кассе остался выданный номер")
+	_expect(not _shift.fulfillment_panel.has_node("DishButton") and not _shift.receipt.has_node("ReceiptButton"), "Закрытые плашки остались")
+	_expect(_shift.receipt._paper_ids == [&"2"], "Закрытый чек остался на рейке")
 	_shift._camera_rig.select_view(&"delivery")
-	await process_frame
-	await process_frame
-	_expect(view.get_parent() == _shift.get_node("World/Kitchen/Stations/Delivery1") and view.is_visible_in_tree(), "Блюдо не оказалось на подносе")
-	await _capture("delivery")
-	await _open_panel()
-	_expect((_shift.fulfillment_panel.find_child("Feedback", true, false) as Label).text.is_empty(), "Оценка раскрывает состав до выдачи")
-	var serve: Button = _button("Serve")
-	var serve_point: Vector2 = serve.get_global_rect().get_center()
-	await _click(serve)
-	_send(serve_point, true)
-	_send(serve_point, false)
-	_expect(serve.disabled and not _shift.fulfillment.serve(&"1") and _shift.economy.revenue == 192.0, "Двойной клик/повтор API повторно оплатил заказ")
-	_expect(_shift.economy.expenses == 43.0 and _shift.orders.snapshot(&"1").state == "served" and (not is_instance_valid(view) or not view.is_visible_in_tree()), "UI выдачи не завершил блюдо или повторно списал расход")
-	_expect((_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text.contains("Заказ №1 выдан"), "HUD не направляет к готовому отзыву")
-	var text: String = (_shift.fulfillment_panel.find_child("Feedback", true, false) as Label).text
-	_expect(text.contains("60") and text.contains("Свежий огурец") and text.contains("фактически 0"), "Отзыв не содержит фактических причин")
-	var numbers: HBoxContainer = _shift.fulfillment_panel._numbers
-	_expect(not numbers.get_node("Number1").visible and numbers.get_node("Number2").visible, "В кассе остался выданный номер")
-	_expect(_world_presses == world_before, "Кнопки приготовления прошли в мир")
-	await _capture("feedback")
-	await _close_panel()
-	await _click(_shift.receipt.get_node("ReceiptButton"))
-	_expect((_shift.receipt.get_node("Modal/CenterContainer/Content/TextScroll/Details") as Label).text.contains("Выдан"), "Чек выданного заказа остался активным")
-	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
+	await _settle()
 	var register: Node3D = _shift.get_node("World/Kitchen/Stations/CashRegister")
 	var register_point: Vector2 = rig.camera.unproject_position(register.global_position)
 	_send(register_point, true)

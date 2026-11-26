@@ -34,6 +34,7 @@ var spoiled_cost: float = 0.0
 var removed_cost: float = 0.0
 var _held_order: StringName = &""
 const SLOTS: Array[StringName] = [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2"]
+const DELIVERY_SLOTS: Array[StringName] = [&"delivery_1", &"delivery_2"]
 var held_order: StringName:
 	get:
 		return _held_order
@@ -193,7 +194,7 @@ func drop(slot: StringName) -> bool:
 		return _reject("Место занято; блюдо остаётся в руках")
 	if slot in [&"grill_1", &"grill_2"] and (model.readiness != DishModel.Readiness.FOLDED or model.reached_target):
 		return _reject("На гриль можно положить только свёрнутое недоготовленное блюдо")
-	if slot in [&"delivery_1", &"delivery_2"] and model.readiness in [DishModel.Readiness.ASSEMBLING, DishModel.Readiness.BURNT]:
+	if slot in DELIVERY_SLOTS and model.readiness in [DishModel.Readiness.ASSEMBLING, DishModel.Readiness.BURNT]:
 		return _reject("На выдачу нужно свёрнутое блюдо, которое не подгорело")
 	if slot in [&"board_1", &"board_2"]:
 		if not _orders._relocate_board(model.order_id, slot):
@@ -283,8 +284,24 @@ func serve(order_id: StringName) -> bool:
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
-	if model.location_id not in [&"delivery_1", &"delivery_2"] or model.readiness in [DishModel.Readiness.ASSEMBLING, DishModel.Readiness.BURNT]:
+	if model.location_id not in DELIVERY_SLOTS:
 		return _reject("Положите свёрнутое блюдо в зону выдачи")
+	return _serve(model)
+
+
+func deliver_held(slot: StringName) -> bool:
+	if slot not in DELIVERY_SLOTS or _held_order.is_empty():
+		return _reject("Выберите поднос для блюда в руках")
+	if _occupied(slot):
+		return _reject("Поднос занят; блюдо остаётся в руках")
+	var model: DishModel = _active_dish(_held_order)
+	return model != null and _serve(model)
+
+
+func _serve(model: DishModel) -> bool:
+	if model.readiness in [DishModel.Readiness.ASSEMBLING, DishModel.Readiness.BURNT]:
+		return _reject("На выдачу нужно свёрнутое блюдо, которое не подгорело")
+	var order_id: StringName = model.order_id
 	var order: Dictionary = _orders.snapshot(order_id)
 	var sample := SatisfactionModel.Sample.new()
 	for line: Dictionary in order.lines:
@@ -310,11 +327,13 @@ func serve(order_id: StringName) -> bool:
 	var payment: EconomyService.Result = _economy.record_revenue(StringName("serve:%s" % order_id), order.price)
 	if payment.status != EconomyService.Status.APPLIED:
 		return _reject(payment.error if not payment.is_ok() else "Оплата заказа уже учтена")
-	_orders.complete(order_id, evaluation.score)
 	_results[order_id] = {"score": evaluation.score, "success": evaluation.success,
 		"penalties": evaluation.penalties.duplicate(true), "reasons": evaluation.reasons.duplicate(true),
 		"paid_cost": model.paid_cost, "waste_cost": model.waste_cost, "expected": sample.expected.duplicate(), "actual": sample.actual.duplicate(), "price": order.price}
 	_dishes.erase(order_id)
+	if _held_order == order_id:
+		_held_order = &""
+	_orders.complete(order_id, evaluation.score)
 	last_error = ""
 	dish_served.emit(order_id)
 	return true

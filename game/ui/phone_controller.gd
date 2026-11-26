@@ -13,7 +13,7 @@ func configure(shift: ShiftController) -> void:
 	_shift = shift
 	_button = Button.new()
 	_button.name = "PhoneButton"
-	_button.position = Vector2(24, 350)
+	_button.position = Vector2(24, 186)
 	_button.size = Vector2(235, 44)
 	shift.get_node("Overlay").add_child(_button)
 	_button.pressed.connect(_answer)
@@ -65,7 +65,7 @@ func _answer() -> void:
 
 func refresh() -> void:
 	var visible: bool = _shift.preparation._can_work()
-	_button.visible = visible
+	_button.visible = visible and _shift.shortcuts_visible
 	_button.text = "Телефон · звонок" if model.state == &"ringing" else "Телефон · запись"
 	_banner.visible = not _shift.tutorial_mode and visible and (model.state == &"talking" or _record)
 	_label.text = PhoneService.RULES.supplier_line if model.state in [&"talking", &"complete"] else model.delivery_status

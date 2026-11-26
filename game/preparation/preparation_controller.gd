@@ -162,7 +162,7 @@ func refresh() -> void:
 			state = _shift.fulfillment.for_board(id)
 			if not state.is_empty():
 				lines[0] = "Блюдо №%s: %s" % [state.order_id, "падает" if state.location_id == &"falling" else "на полу" if state.location_id == &"floor" else "в руках" if state.location_id == &"held" else "на гриле" if state.location_id in [&"grill_1", &"grill_2"] else "на выдаче"]
-				hint = "Готово: откройте «Блюдо» слева."
+				hint = "Готово: перенесите блюдо на свободный поднос."
 				if state.readiness == DishModel.Readiness.FOLDED:
 					hint = "Дождитесь готовности." if state.location_id in [&"grill_1", &"grill_2"] else "Недоготовлено: верните на гриль."
 				if state.readiness == DishModel.Readiness.BURNT:
@@ -174,9 +174,6 @@ func refresh() -> void:
 		hint = _shift.folding.hint
 	if not hint.is_empty():
 		lines.append(hint)
-	for order: Dictionary in _shift.orders.snapshots():
-		if not _shift.fulfillment.result(order.id).is_empty():
-			lines.append("Заказ №%s выдан · откройте отзыв слева." % order.id)
 	if not source.is_empty() and not _shift.inventory.has_stock(selected):
 		lines.append("Продукт закончился.")
 	_readout.text = "\n".join(lines)

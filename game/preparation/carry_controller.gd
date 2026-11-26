@@ -77,6 +77,11 @@ func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
 		elif target_slot not in OrderFulfillmentService.SLOTS:
 			_release(_point)
 			return
+		elif target_slot in OrderFulfillmentService.DELIVERY_SLOTS:
+			if flow.deliver_held(target_slot):
+				_shift.preparation.show_message("Гость забрал заказ.")
+			else:
+				_shift.preparation.show_message(flow.last_error)
 		elif flow.drop(target_slot):
 			_shift.preparation.show_message("Блюдо помещено на рабочее место.")
 		else:

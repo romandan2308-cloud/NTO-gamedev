@@ -67,6 +67,15 @@ func _run() -> void:
 			return
 		if cycle == 0 and not await _verify_shift_and_pause(shift):
 			return
+		if cycle == 2:
+			var key := InputEventKey.new()
+			key.keycode = KEY_M
+			key.pressed = true
+			root.push_input(key, true)
+			await process_frame
+			await process_frame
+			if not _check(shift.shortcuts_visible and shift.get_node("Overlay/Margin/Controls/BackButton").is_visible_in_tree(), "Клавиша M не показала меню"):
+				return
 		var back_button := shift.get_node("Overlay/ReportPanel/MenuButton" if shift.session.phase == ShiftSession.Phase.REPORT else "Overlay/Margin/Controls/BackButton") as Button
 		if cycle == 1:
 			if not await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button):

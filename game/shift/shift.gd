@@ -26,12 +26,16 @@ var surface: SurfaceController
 var grill: GrillController
 var _owns_tree_pause: bool = false
 var _previous_picking: bool = false
+var shortcuts_visible: bool = false
 
 @onready var _world: Node3D = $World
 @onready var wall_clock: ShiftWallClock = $World/Kitchen/Room/WallClock
 @onready var _status_label: Label = $Overlay/Margin/Controls/Status
 @onready var _start_button: Button = $Overlay/Margin/Controls/StartShiftButton
 @onready var _pause_button: Button = $Overlay/Margin/Controls/PauseButton
+@onready var _menu_bar: PanelContainer = $Overlay/Margin
+@onready var _shortcut_back: Button = $Overlay/Margin/Controls/BackButton
+@onready var _shortcut_help: Button = $Overlay/Margin/Controls/HelpButton
 @onready var _pause_screen: Control = $Overlay/PauseScreen
 @onready var _camera_rig: KitchenCameraRig = $World/Kitchen/CameraRig
 @onready var _return_to_overview: Button = $Overlay/Navigation/ReturnToOverview
@@ -65,6 +69,7 @@ func _ready() -> void:
 	if not errors.is_empty():
 		push_error("Некорректные параметры смены: %s" % "; ".join(errors))
 		_status_label.text = "Не удалось открыть смену"
+		_status_label.show()
 		_start_button.disabled = true
 		_pause_button.disabled = true
 		return
@@ -103,6 +108,9 @@ func _ready() -> void:
 	var preparation_model := PreparationService.new(orders, inventory, loaded.catalog)
 	fulfillment = OrderFulfillmentService.new(orders, preparation_model, economy, loaded.catalog)
 	fulfillment.ignore_wait_time = tutorial_mode
+	interaction.world_pressed.connect(func(target: KitchenFocusArea, point: Vector3) -> void:
+		if target.station_id == &"receipts" and fulfillment.held_order.is_empty():
+			receipt.open_at(point))
 	preparation = PreparationController.new()
 	preparation.name = "Preparation"
 	add_child(preparation)
@@ -138,6 +146,7 @@ func _ready() -> void:
 	add_child(phone)
 	phone.configure(self)
 	guests.configure(self)
+	fulfillment.dish_served.connect(func(_id: StringName) -> void: guests.refresh())
 	report = ReportPanel.new()
 	report.name = "ReportPanel"
 	$Overlay.add_child(report)
@@ -146,11 +155,28 @@ func _ready() -> void:
 	add_child(audio)
 	audio.configure(self)
 	_refresh_order_boards()
+	_sync_interaction_state()
 
 
 func _process(delta: float) -> void:
 	if session != null:
 		session.advance(delta)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event.keycode == KEY_M or event.physical_keycode == KEY_M) and event.pressed and not event.echo:
+		if session != null and not session.clock.paused and not interaction._ui_blocked and session.phase != ShiftSession.Phase.REPORT:
+			set_shortcuts_visible(not shortcuts_visible)
+			get_viewport().set_input_as_handled()
+
+
+func set_shortcuts_visible(enabled: bool) -> void:
+	shortcuts_visible = enabled
+	receipt.shortcuts_visible = enabled
+	fulfillment_panel.shortcuts_visible = enabled
+	_sync_interaction_state()
+	if phone != null:
+		phone.refresh()
 
 
 func _exit_tree() -> void:
@@ -216,7 +242,7 @@ func _on_fulfillment_advanced(delta: float, elapsed: float) -> void:
 	fulfillment.advance(delta, elapsed)
 	if queue != null:
 		queue.advance(elapsed, guests.blocks_admission())
-		guests.refresh()
+	guests.refresh()
 	receipt.refresh()
 	preparation.sync_views()
 	fulfillment_panel.refresh()
@@ -337,6 +363,11 @@ func _sync_modal_layers() -> void:
 	var receipt_open: bool = receipt != null and receipt.is_open()
 	var dish_open: bool = fulfillment_panel != null and fulfillment_panel.is_open()
 	var blocked: bool = receipt_open or dish_open or _help_screen.visible or session.clock.paused or session.phase == ShiftSession.Phase.REPORT
+	var expanded: bool = shortcuts_visible and not blocked
+	_menu_bar.visible = not blocked and session.phase != ShiftSession.Phase.MENU
+	_menu_bar.offset_right = 460.0 if expanded else 210.0
+	_shortcut_back.visible = expanded
+	_shortcut_help.visible = expanded
 	_help_screen.z_index = 20
 	for modal: Control in [receipt, fulfillment_panel, _help_screen]:
 		if modal != null and ((modal == _help_screen and _help_screen.visible) or (modal != _help_screen and modal.is_open())):
