@@ -67,21 +67,31 @@ func _run() -> void:
 	var outline: KitchenHoverOutline = shift.get_node("KitchenHoverOutline")
 	var grill: KitchenFocusArea = areas[&"grill_1"]
 	LookSteps.aim(rig, grill.global_position)
-	_send_motion(rig.camera.unproject_position(grill.global_position))
+	var grill_pointer: Vector2 = rig.camera.unproject_position(grill.global_position)
+	_send_motion(grill_pointer)
 	await physics_frame
 	await physics_frame
+	var hint: Label = outline.get_node("ZoomHint")
+	_expect(hint.is_visible_in_tree() and hint.text == "Приблизить" and hint.position.y > grill_pointer.y
+		and hint.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Под курсором гриля нет неблокирующей подсказки")
 	_expect(outline.visible and outline._target == grill and not outline._proxies.is_empty(), "Гриль не подсвечен в общем виде")
 	_expect(rig.current_view == &"overview", "Наведение само переключило ракурс")
 	var help: Button = shift.get_node("Overlay/Margin/Controls/StartShiftButton")
 	_send_motion(help.get_global_rect().get_center())
 	await physics_frame
 	await physics_frame
-	_expect(not outline.visible and outline._mask.render_target_update_mode == SubViewport.UPDATE_DISABLED, "Контур виден над интерфейсом")
+	_expect(not hint.is_visible_in_tree() and not outline.visible
+		and outline._mask.render_target_update_mode == SubViewport.UPDATE_DISABLED, "Подсказка или контур видны над интерфейсом")
 	_expect(not return_button.visible, "Стрелка видна в общем ракурсе")
 	_expect(not rig.select_view(&"unknown"), "Неизвестный ракурс не отклонён")
 	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"phone", &"receipts", &"cash_register", &"trash", &"mystery_filling"]:
 		await _click_station(rig, areas[id])
 		_expect(rig.current_view == areas[id].view_id, "Нажатие на 3D-зону не открывает её ракурс: %s" % id)
+		if id == &"grill_1":
+			_send_motion(rig.camera.unproject_position(grill.global_position))
+			await physics_frame
+			await physics_frame
+			_expect(not hint.is_visible_in_tree(), "Подсказка показывается на уже открытом ракурсе")
 		_expect(root.get_camera_3d() == rig.camera and rig.camera.get_instance_id() == camera_id, "Переключение создаёт или теряет камеру")
 		_expect(kitchen.get_instance_id() == kitchen_id and kitchen.find_children("*", "", true, false).size() == node_count, "Переключение создаёт новые объекты кухни")
 		for station_id: StringName in areas:
