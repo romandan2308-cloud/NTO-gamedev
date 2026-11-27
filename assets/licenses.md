@@ -97,3 +97,8 @@ T17: короткий тон готовности процедурно синт�
 ## Износ металла
 
 Карта шероховатости [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) от Rob Tuytel, Poly Haven, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Использована на стальных деталях кухни.
+
+
+## Зимние деревья CosmoTreeGen
+
+Ресурсы `assets/models/street/trees/spruce.res` и `ash.res` сгенерированы для проекта в Godot с помощью CosmoTreeGen © 2026 CosmonautFrog, [MIT](../addons/cosmo_tree_gen/LICENSE.md). Ясень основан на пресете `ash.tres`. Модели используют кору `bark.png` из аддона. Ели используют шейдер `leaves.gdshader` из аддона и текстуру `spruce_bough.png`, нарисованную для проекта.

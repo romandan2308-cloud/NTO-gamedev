@@ -628,7 +628,6 @@ shape = SubResource("R31")
 mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board1" unique_id=181484115]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
 pixel_size = 0.003
 billboard = 1
@@ -655,7 +654,6 @@ shape = SubResource("R31")
 mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board2" unique_id=2042291019]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
 pixel_size = 0.003
 billboard = 1
@@ -727,7 +725,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill1" unique_id=295966625]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
 pixel_size = 0.003
 billboard = 1
@@ -799,7 +796,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill2" unique_id=1804771470]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
 pixel_size = 0.003
 billboard = 1
@@ -844,7 +840,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery1" unique_id=306837650]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
 pixel_size = 0.003
 billboard = 1
@@ -889,7 +884,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery2" unique_id=1268334310]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
 pixel_size = 0.003
 billboard = 1
@@ -961,7 +955,6 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R50")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_chicken" unique_id=458595005]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1033,7 +1026,6 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R52")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_beef" unique_id=1208162539]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1105,7 +1097,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R54")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_cucumber" unique_id=446738022]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1177,7 +1168,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R56")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=844554981]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1249,7 +1239,6 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R58")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_carrot" unique_id=72662926]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1321,7 +1310,6 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R60")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_fries" unique_id=827958184]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
@@ -1357,7 +1345,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce0" unique_id=539531350]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
@@ -1393,7 +1380,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce1" unique_id=1343223966]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
@@ -1429,7 +1415,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce2" unique_id=894761139]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
@@ -1469,7 +1454,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R71")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash0" unique_id=1856235831]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
 pixel_size = 0.003
 billboard = 1
@@ -1509,7 +1493,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R72")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash1" unique_id=1987860857]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
 pixel_size = 0.003
 billboard = 1
@@ -1550,7 +1533,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.075)
 mesh = SubResource("R78")
 
 [node name="Label" type="Label3D" parent="Stations/CashRegister" unique_id=12065647]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.12)
 pixel_size = 0.003
 billboard = 1
@@ -1682,7 +1664,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.22, 0.13)
 mesh = SubResource("R87")
 
 [node name="Label" type="Label3D" parent="Stations/Phone" unique_id=1461445210]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0.15)
 pixel_size = 0.003
 billboard = 1
@@ -1717,7 +1698,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.615, 0)
 mesh = SubResource("R91")
 
 [node name="Label" type="Label3D" parent="Stations/Trash" unique_id=393285970]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.46)
 pixel_size = 0.003
 billboard = 1
@@ -1761,7 +1741,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.84, 0.3, -0.01, 0)
 mesh = SubResource("R48")
 
 [node name="Label" type="Label3D" parent="Stations/Mystery" unique_id=1797166562]
-visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.282)
 pixel_size = 0.0025
 billboard = 1
