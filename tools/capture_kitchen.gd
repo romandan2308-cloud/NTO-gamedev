@@ -31,7 +31,7 @@ func _run() -> void:
 		if not _save_capture(output.path_join(String(view_id) + ".png")):
 			return
 	if args.has("--input-demo"):
-		rig.select_view(&"preparation")
+		rig.select_view(&"overview")
 		await process_frame
 		var chicken: KitchenFocusArea
 		# Ищем по стабильному ID, имена узлов не являются API выбора продукта.

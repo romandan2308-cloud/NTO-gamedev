@@ -61,10 +61,7 @@ func run() -> void:
 		"В общем виде пропал прогресс гриля")
 	expect(shift.grill._fills[0].bg_color == GrillController.HEATING_COLOR and second.value == 0.0, "Нагрев и свободный гриль не различаются")
 	await capture("overview-heating")
-	shift._camera_rig.select_view(&"preparation")
-	expect(first.is_visible_in_tree(), "Полоска скрывается при сборке")
-	expect(fits(shift.preparation._hud), "Панель сборки выходит за границу экрана")
-	shift._camera_rig.select_view(&"overview")
+	expect(shift.preparation._hud.visible and fits(shift.preparation._hud), "Панель сборки недоступна в общем виде")
 	shift.session.advance(35.0)
 	var ready_color: Color = shift.grill._fills[0].bg_color
 	expect(first.value == 100.0 and ready_color.r > ready_color.g, "Готовый гриль не стал красным")
@@ -117,12 +114,13 @@ func _check_resized_shift(shift: ShiftController, requested_size: Vector2i) -> v
 	var hud: Control = shift.get_node("Overlay/Margin")
 	expect(fits(hud) and hud.size.x < 460.0, "Панель смены не помещается в угол окна")
 	var rig: KitchenCameraRig = shift._camera_rig
-	for name: String in ["Trash", "Board1", "Board2", "Grill2", "Receipts"]:
+	for name: String in ["Board1", "Board2", "Grill2", "Receipts"]:
 		var station: KitchenFocusArea = shift.get_node("World/Kitchen/Stations/" + name)
+		preload("res://tests/support/kitchen_look_steps.gd").aim(rig, station.global_position)
 		var point: Vector2 = rig.camera.unproject_position(station.global_position)
-		expect(visible.has_point(point), "После изменения окна за кадром рабочая зона " + name)
+		expect(visible.has_point(point), "После поворота за кадром рабочая зона " + name)
 		if name == "Board1" or name == "Board2":
-			expect(shift.interaction.camera_hover_target(point, rig) == station, "Курсор не попадает на видимую доску " + name)
+			expect(shift.interaction._pick(point).get("collider") == station, "Курсор не попадает на видимую доску " + name)
 
 func settle() -> void:
 	await process_frame

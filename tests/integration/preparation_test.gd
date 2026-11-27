@@ -2,6 +2,7 @@ extends SceneTree
 
 const Carrying = preload("res://tests/support/carry_steps.gd")
 const Folding = preload("res://tests/support/folding_steps.gd")
+const CameraLookSteps = preload("res://tests/support/kitchen_look_steps.gd")
 
 const IDS: Array[StringName] = [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]
 
@@ -113,11 +114,20 @@ func _test_depletion_and_snapshots() -> void:
 
 func _test_ui() -> void:
 	await _open_working_scene()
+	var rig: KitchenCameraRig = _shift._camera_rig
+	var board: Node3D = _shift.get_node("World/Kitchen/Stations/Board1")
+	var camera_start: Transform3D = rig.camera.global_transform
+	CameraLookSteps.aim(rig, board.global_position)
+	_expect(rig.current_view == &"overview" and rig.camera.global_position == camera_start.origin
+		and not rig.camera.global_basis.is_equal_approx(camera_start.basis), "Во время сборки камера не повернулась на месте")
+	_expect(_shift.interaction.selected_ingredient_id == &"chicken", "Поворот камеры сбросил выбранную начинку")
+	var aimed: Transform3D = rig.camera.global_transform
 	var point: Vector2 = _board_point(Vector2(0.5, 0.5))
 	_send_button(point, true)
 	_shift.session.advance(3.0)
 	_expect(_shift.audio.players[&"filling"].playing, "Добавление начинки осталось без щелчка")
 	_send_button(point, false)
+	_expect(rig.camera.global_transform.is_equal_approx(aimed) and rig.current_view == &"overview", "Клик по доске изменил ракурс")
 	_near(_mass(), 100.0, "Удержание мыши в сцене не добавило мясо")
 	var bar: ProgressBar = _shift.preparation._portion_bars[&"board_1"]
 	_expect(bar.visible and not bar.show_percentage and is_equal_approx(bar.value, bar.max_value)
@@ -169,7 +179,7 @@ func _test_ui() -> void:
 	_motion(Vector2(1050, 180)) # GUI прочитал движение: прежняя точка больше не активна.
 	_shift.session.advance(1.0)
 	_near(_mass(), before, "Над UI продолжается нанесение в старую точку")
-	_motion(_board_point(Vector2(0.5, 0.5)) + Vector2(0, 110))
+	_motion(_shift._camera_rig.camera.unproject_position(Vector3(0, 2.3, -1.6)))
 	_shift.session.advance(1.0)
 	_near(_mass(), before, "Нанесение за пределами лаваша списало продукт")
 	_motion(point)
@@ -210,9 +220,6 @@ func _open_working_scene() -> void:
 	_shift = current_scene as ShiftController
 	_shift.set_process(false)
 	_shift.set_shortcuts_visible(true)
-	_shift._camera_rig.select_view(&"preparation")
-	await process_frame
-	await process_frame
 	await _click(_shift.receipt.get_node("ReceiptButton"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	await _click(_shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
@@ -246,12 +253,15 @@ func _board_point(uv: Vector2) -> Vector2:
 func _click_area(id: StringName) -> void:
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == id:
-			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
+			var rig: KitchenCameraRig = _shift._camera_rig
+			var camera: Camera3D = rig.camera
+			var pose: Transform3D = camera.global_transform
 			var point: Vector2 = camera.unproject_position(node.global_position)
 			_send_button(point, true)
 			_send_button(point, false)
 			await _settle()
 			_expect(_shift.interaction.selected_ingredient_id == id, "Не выбран продукт %s" % id)
+			_expect(rig.current_view == &"overview" and camera.global_transform.is_equal_approx(pose), "Выбор продукта изменил камеру")
 			return
 	_expect(false, "Нет контейнера %s" % id)
 

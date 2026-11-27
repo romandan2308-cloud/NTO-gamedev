@@ -39,7 +39,6 @@ func _add_counter_area(counter: MeshInstance3D) -> void:
 	var area := KitchenFocusArea.new()
 	area.name = "WorkSurface"
 	area.station_id = &"work_surface"
-	area.view_id = &"preparation"
 	area.collision_layer = 2
 	area.collision_mask = 0
 	area.monitoring = false

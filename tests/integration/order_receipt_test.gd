@@ -88,7 +88,7 @@ func _test_ui() -> void:
 	_expect(receipt._papers.size() == 2 and receipt._papers[0].text.contains("Курица")
 		and receipt._papers[0].text.contains("На доске 1") and receipt._papers[1].text.contains("№2"),
 		"Рейка не показывает ровно два текущих заказа")
-	shift._camera_rig.select_view(&"preparation")
+	shift._camera_rig.select_view(&"overview")
 	await process_frame
 	_expect(receipt._papers[0].is_visible_in_tree() and receipt._papers[1].is_visible_in_tree()
 		and receipt._papers[0].text.contains("Курица") and RegEx.create_from_string("[0-9₽]").search(receipt._papers[0].text.replace("№1", "").replace("доске 1", "")) == null,

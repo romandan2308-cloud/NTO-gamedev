@@ -18,7 +18,7 @@ var _portion_bars: Dictionary[StringName, ProgressBar] = {}
 var _portion_labels: Dictionary[StringName, Label] = {}
 var _readout: Label
 var _fold_buttons: Dictionary[StringName, Button] = {}
-var _message: String = "Начните смену и положите лаваш на доску с номером заказа."
+var _message: String = "Выберите лаваш слева и положите его на доску с номером заказа."
 
 
 func configure(shift: ShiftController, preparation: PreparationService) -> void:
@@ -117,7 +117,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
 	shift.interaction.gesture_cancelled.connect(_stop_painting)
 	shift.interaction.selection_changed.connect(sync_views)
-	shift.get_node("World/Kitchen/CameraRig").view_changed.connect(func(_view: StringName) -> void: refresh())
+	shift._camera_rig.view_changed.connect(func(_view: StringName) -> void: refresh())
 	shift.session.simulation_advanced.connect(_advance)
 	refresh()
 
@@ -127,9 +127,7 @@ func refresh() -> void:
 		return
 	for id: StringName in _sauce_bottles:
 		_sauce_bottles[id].update_amount(float(_shift.inventory.stock(id).remaining))
-	_hud.visible = _shift.get_node("World/Kitchen/CameraRig").current_view == &"preparation" and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not _shift.session.clock.paused and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible
-	if (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open()) or not _shift.fulfillment.held_order.is_empty():
-		_hud.hide()
+	_hud.visible = _shift._camera_rig.current_view == KitchenCameraRig.OVERVIEW and _can_work() and _shift.fulfillment.held_order.is_empty()
 	var selected: StringName = _shift.interaction.selected_ingredient_id
 	var source: Dictionary = model.source(selected) if model.can_apply(selected) else {}
 	var lines: PackedStringArray = ["ЛКМ: удерживайте и двигайте."]

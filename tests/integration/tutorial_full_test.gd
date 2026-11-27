@@ -4,7 +4,7 @@ func run() -> void:
 	await part1()
 	await lesson()
 	kitchen.session.advance(200.0)
-	kitchen._camera_rig.select_view(&"preparation")
+	kitchen._camera_rig.select_view(&"overview")
 	await process_frame
 	await process_frame
 	for source: StringName in [&"cucumber", &"basic_sauce"]:
@@ -47,7 +47,7 @@ func run() -> void:
 	if not kitchen._mode_chosen:
 		await AudioTestCleanup.finish(self,1)
 		return
-	kitchen._camera_rig.select_view(&"preparation")
+	kitchen._camera_rig.select_view(&"overview")
 	await process_frame
 	await process_frame
 	tap(board_point(Vector2(0.5, 0.5)))

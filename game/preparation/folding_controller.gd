@@ -23,7 +23,6 @@ func configure(shift: ShiftController) -> void:
 			var edge := KitchenFocusArea.new()
 			edge.name = "Fold_" + String(id)
 			edge.station_id = StringName("fold:%s:%s" % [board.station_id, id])
-			edge.view_id = &"preparation"
 			edge.collision_layer = 0
 			edge.collision_mask = 0
 			edge.monitoring = false
@@ -56,7 +55,7 @@ func configure(shift: ShiftController) -> void:
 func begin(board_id: StringName = &"") -> void:
 	hint = INSTRUCTIONS
 	_selected_board = board_id
-	_shift._camera_rig.select_view(&"preparation")
+	_shift._camera_rig.select_view(KitchenCameraRig.OVERVIEW)
 	_shift.interaction.select_tool(InteractionController.ToolMode.FOLD)
 
 
@@ -80,7 +79,7 @@ func next_step(board_id: StringName, pressed_edge: StringName = &"") -> void:
 
 
 func refresh() -> void:
-	var available: bool = _shift._camera_rig.current_view == &"preparation" and _shift.preparation._can_work() and _shift.fulfillment.held_order.is_empty()
+	var available: bool = _shift._camera_rig.current_view == KitchenCameraRig.OVERVIEW and _shift.preparation._can_work() and _shift.fulfillment.held_order.is_empty()
 	for board_id: StringName in _edges:
 		var dish: Dictionary = _shift.preparation.model.draft(board_id)
 		var active: int = dish.fold_step if available and can_fold(board_id, dish) and dish.fold_remaining == 0.0 else -1
