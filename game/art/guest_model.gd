@@ -24,7 +24,12 @@ static func create(profile: StringName, sequence: int) -> Node3D:
 	person.set_meta(&"look", look)
 	var coat := ArtShapes.material(Color(style.coat))
 	var accent := ArtShapes.material(Color(style.accent))
-	var skin := ArtShapes.material(Color(style.skin))
+	for fabric: StandardMaterial3D in [coat, accent]:
+		fabric.albedo_texture = preload("res://assets/textures/kitchen/twill.png")
+		fabric.uv1_triplanar = true
+		fabric.uv1_scale = Vector3.ONE * 3.5
+		fabric.roughness = 0.93
+	var skin := ArtShapes.material(Color(style.skin), 0.0, 0.67)
 	var hair := ArtShapes.material(Color(style.hair))
 	var dark := ArtShapes.material(Color("#292a30"))
 	_build_body(person, look, coat, accent, skin, dark)
@@ -52,7 +57,10 @@ static func _build_body(person: Node3D, look: int, coat: StandardMaterial3D, acc
 		_facet(leg, "Sole", Vector3(0.24, 0.066, 0.38), Vector3(0, -0.635, 0.058), lining)
 		var arm := _joint(person, "Arm%d" % side, Vector3(side * 0.275, 1.25, 0))
 		arm.rotation.z = 0.12 * side
-		_facet(arm, "Sleeve", Vector3(0.245, 0.55, 0.27), Vector3(side * 0.034, -0.19, 0), coat)
+		_shell(arm, "Sleeve", Vector3(side * 0.034, -0.19, 0), [
+			Vector3(-0.239, 0.079, 0.088), Vector3(-0.193, 0.098, 0.104),
+			Vector3(-0.045, 0.104, 0.11), Vector3(0.008, 0.12, 0.124),
+			Vector3(0.16, 0.126, 0.132), Vector3(0.245, 0.088, 0.102)], coat)
 		_facet(arm, "Cuff", Vector3(0.153, 0.105, 0.16), Vector3(side * 0.057, -0.41, 0), lining)
 		_facet(arm, "Hand", Vector3(0.139, 0.155, 0.15), Vector3(side * 0.048, -0.49, 0.023), dark if look == Look.COURIER else skin)
 		var pocket := ArtShapes.box(person, "Pocket%d" % side, Vector3(0.115, 0.021, 0.012),
@@ -86,7 +94,8 @@ static func _build_body(person: Node3D, look: int, coat: StandardMaterial3D, acc
 static func _build_head(head: Node3D, look: int, face: Vector3, skin: Material, hair: Material, dark: Material) -> void:
 	var chin: float = 0.33 if look in [Look.HOODIE, Look.CRISPY, Look.COMMUTER] else 0.43
 	_shell(head, "Face", Vector3(0, 0.072, 0.095), [
-		Vector3(-0.42 * face.y, chin * face.x, 0.34 * face.z),
+		Vector3(-0.43 * face.y, 0.21 * face.x, 0.26 * face.z),
+		Vector3(-0.38 * face.y, chin * face.x, 0.36 * face.z),
 		Vector3(-0.26 * face.y, 0.47 * face.x, 0.47 * face.z),
 		Vector3(0.10 * face.y, face.x * 0.50, 0.50 * face.z),
 		Vector3(0.36 * face.y, face.x * 0.44, 0.44 * face.z),
@@ -97,22 +106,27 @@ static func _build_head(head: Node3D, look: int, face: Vector3, skin: Material, 
 	var brow_y: float = eye_y + 0.045
 	for side: int in [-1, 1]:
 		var x: float = 0.24 * side * face.x
-		var outer := ArtShapes.box(head, "Eye%d" % side, Vector3(0.045, 0.026, 0.013),
+		_facet(head, "Ear%d" % side, Vector3(0.052, 0.094, 0.057),
+			Vector3(side * face.x * 0.478, eye_y - 0.03, 0.093), skin)
+		var outer := _facet(head, "Eye%d" % side, Vector3(0.052, 0.022, 0.020),
 			Vector3(x, eye_y, front - 0.011), eyelid)
 		outer.rotation.y = 0.25 * side
-		var pupil := ArtShapes.box(head, "Pupil%d" % side, Vector3(0.023, 0.029, 0.010),
+		var pupil := _facet(head, "Pupil%d" % side, Vector3(0.019, 0.021, 0.012),
 			Vector3(x - 0.005, eye_y, front - 0.003), dark)
 		pupil.rotation.y = outer.rotation.y
-		var brow := ArtShapes.box(head, "Brow%d" % side, Vector3(0.062, 0.021, 0.012),
+		var brow := _facet(head, "Brow%d" % side, Vector3(0.062, 0.021, 0.012),
 			Vector3(x, brow_y, front - 0.017), hair)
 		brow.rotation.z = 0.14 * side if look in [Look.NEIGHBOUR, Look.COURIER] else -0.14 * side
-	_facet(head, "Nose", Vector3(0.066, 0.089, 0.090), Vector3(0, eye_y - 0.058, front - 0.003), skin)
+	var bridge := _facet(head, "NoseBridge", Vector3(0.036, 0.084, 0.043),
+		Vector3(0, eye_y - 0.026, front - 0.001), skin)
+	bridge.rotation.x = -0.24
+	_facet(head, "Nose", Vector3(0.048, 0.041, 0.043), Vector3(0, eye_y - 0.060, front + 0.003), skin)
 	if look in [Look.BEANIE, Look.WORKER]:
 		_shell(head, "Beard", Vector3(0, -0.021, 0.144), [
 			Vector3(-0.11, 0.095, 0.102), Vector3(-0.058, 0.137, 0.144),
 			Vector3(0.036, 0.145, 0.129)], hair)
-	var smile := ArtShapes.box(head, "Mouth", Vector3(0.070, 0.012, 0.012),
-		Vector3(0.006, eye_y - 0.141, front - 0.004), ArtShapes.material(Color("#754641")))
+	var smile := _facet(head, "Mouth", Vector3(0.081, 0.014, 0.018),
+		Vector3(0.006, eye_y - 0.141, front + 0.001), ArtShapes.material(Color("#754641")))
 	smile.rotation.z = 0.15 if look in [Look.COURIER, Look.CRISPY] else 0.03
 	if look == Look.NEIGHBOUR:
 		var rim := ArtShapes.material(Color("#574047"), 0.30)
@@ -131,13 +145,13 @@ static func _add_headwear(head: Node3D, hat: int, face: Vector3, coat: Material,
 	match hat:
 		Hat.HOOD, Hat.SCARF:
 			var outer: Material = accent if hat == Hat.SCARF else coat
-			_shell(head, "Hood", Vector3(0, 0.086, 0.025), [
-				Vector3(-0.204, 0.188, 0.178), Vector3(-0.11, 0.251, 0.201), Vector3(0.106, 0.273, 0.217),
-				Vector3(0.221, 0.211, 0.201), Vector3(0.274, 0.098, 0.153)], outer)
+			_shell(head, "Hood", Vector3(0, 0.086, -0.081), [
+				Vector3(-0.204, 0.188, 0.178), Vector3(-0.11, 0.205, 0.182), Vector3(0.106, 0.214, 0.191),
+				Vector3(0.221, 0.192, 0.188), Vector3(0.274, 0.098, 0.153)], outer)
 			# Keep the hood behind the features. Temple patches give the opening its silhouette.
 			for side: int in [-1, 1]:
 				var fold := _facet(head, "HoodFold%d" % side, Vector3(0.105, 0.340, 0.142),
-					Vector3(side * 0.209, 0.066, 0.146), outer)
+					Vector3(side * 0.173, 0.066, 0.080), outer)
 				fold.rotation.z = side * 0.20
 			_add_fringe(head, face, hair)
 		Hat.HELMET:
@@ -165,8 +179,8 @@ static func _add_headwear(head: Node3D, hat: int, face: Vector3, coat: Material,
 
 static func _add_fringe(head: Node3D, face: Vector3, hair: Material) -> void:
 	for i: int in 3:
-		var lock := _facet(head, "Fringe%d" % i, Vector3(0.13, 0.102 - 0.012 * i, 0.087),
-			Vector3(-0.10 + 0.078 * i, 0.215 + 0.012 * i, 0.078 + face.z * 0.50), hair)
+		var lock := _facet(head, "Fringe%d" % i, Vector3(0.14, 0.064 - 0.007 * i, 0.060),
+			Vector3(-0.10 + 0.078 * i, 0.221 + 0.008 * i, 0.078 + face.z * 0.50), hair)
 		lock.rotation.z = -0.31 + 0.12 * i
 
 
@@ -180,19 +194,19 @@ static func _joint(parent: Node3D, name: String, at: Vector3) -> Node3D:
 
 static func _facet(parent: Node3D, name: String, size: Vector3, at: Vector3, material: Material) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
-	mesh.radial_segments = 9
-	mesh.rings = 4
+	mesh.radial_segments = 16
+	mesh.rings = 7
 	var shape := _mesh(parent, name, mesh, at, material)
 	shape.scale = size
 	return shape
 
 
-# Rings hold height, half width and half depth. Flat panels give the jaw and shoulders distinct outlines.
+# Each ring stores the height and the two radii of a cross-section.
 static func _shell(parent: Node3D, name: String, at: Vector3, rings: Array[Vector3], material: Material) -> MeshInstance3D:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_smooth_group(-1)
-	const SIDES: int = 8
+	surface.set_smooth_group(0)
+	const SIDES: int = 16
 	for ring: int in range(rings.size() - 1):
 		for side: int in SIDES:
 			var a: Vector3 = _rim(rings[ring], side, SIDES)

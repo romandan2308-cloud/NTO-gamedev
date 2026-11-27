@@ -17,6 +17,7 @@ var _number: Label3D
 
 
 func _init() -> void:
+	_sheet_material.albedo_texture = preload("res://assets/textures/kitchen/flatbread.jpg")
 	_sheet.name = "Lavash"
 	add_child(_sheet)
 	var size: Vector2 = PreparationService.LAVASH_SIZE

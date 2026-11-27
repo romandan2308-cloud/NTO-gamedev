@@ -29,8 +29,8 @@ environment = SubResource("Environment_kitchen")
 
 [node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=807716842]
 transform = Transform3D(0.8660254, 0.40957603, -0.28678823, 0, 0.57357645, 0.81915206, 0.5, -0.7094065, 0.49673176, 0, 0, 0)
-light_color = Color(1, 0.87, 0.68, 1)
-light_energy = 1.2
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.77
 light_cull_mask = 1
 shadow_enabled = true
 
