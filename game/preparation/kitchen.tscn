@@ -11,6 +11,8 @@
 [ext_resource type="Script" uid="uid://dkqy6mobgf1cc" path="res://game/shift/wall_clock.gd" id="9_clock"]
 [ext_resource type="Script" uid="uid://bsplm76phdk3f" path="res://game/art/grill_art.gd" id="10_grill"]
 
+[ext_resource type="PackedScene" path="res://game/environment/winter_street.tscn" id="winter_street"]
+
 [sub_resource type="BoxMesh" id="FrontWallMesh"]
 material = ExtResource("5_brick")
 size = Vector3(9.6, 3.8, 0.16)
@@ -1855,20 +1857,4 @@ metadata/target = Vector3(-3.88, 1.9, 0.85)
 metadata/display_name = "Телефон"
 metadata/fov = 44.0
 
-[node name="ulitsa" type="Node3D" parent="." unique_id=1173568695]
-
-[node name="пол" type="CSGBox3D" parent="ulitsa" unique_id=1735160278]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.37036133, -4.247362)
-size = Vector3(50, 0.259, 50)
-
-[node name="дом 1" type="CSGBox3D" parent="ulitsa" unique_id=1482644372]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.998182, 4.9929914, -17.91855)
-size = Vector3(17.660645, 11.0448, 1)
-
-[node name="дом 2" type="CSGBox3D" parent="ulitsa" unique_id=1209824192]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.914045, 3.8257856, -17.91855)
-size = Vector3(17.660645, 8.710388, 1)
-
-[node name="дорога" type="CSGBox3D" parent="ulitsa" unique_id=1991835292]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24468994, -0.28100586, -10.384048)
-size = Vector3(49.863403, 0.43798828, 8.630096)
+[node name="WinterStreet" parent="." unique_id=1173568695 instance=ExtResource("winter_street")]

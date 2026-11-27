@@ -1,0 +1,916 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/environment/winter_street.gd" id="street"]
+
+[ext_resource type="Script" path="res://game/environment/street_traffic.gd" id="traffic"]
+
+[ext_resource type="Shader" path="res://assets/materials/winter_street_surface.gdshader" id="surface"]
+
+[ext_resource type="Shader" path="res://assets/materials/winter_flake.gdshader" id="flake"]
+
+[ext_resource type="PackedScene" path="res://game/environment/street_lamp.tscn" id="lamp"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/fredoka-one-cyrillic.ttf" id="font"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/panel_house.glb" id="panel_house"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/bus.glb" id="bus"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/sedan.glb" id="sedan"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/hatchback.glb" id="hatchback"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/suv.glb" id="suv"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/tree-snow-a.glb" id="tree-snow-a"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/tree-snow-b.glb" id="tree-snow-b"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/tree-snow-c.glb" id="tree-snow-c"]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/snow-pile.glb" id="snow-pile"]
+
+[sub_resource type="ShaderMaterial" id="SnowMaterial"]
+shader = ExtResource("surface")
+
+[sub_resource type="ShaderMaterial" id="RoadMaterial"]
+shader = ExtResource("surface")
+shader_parameter/surface_color = Color(0.13, 0.16, 0.20, 1)
+shader_parameter/plowed_road = true
+
+[sub_resource type="ShaderMaterial" id="PavementMaterial"]
+shader = ExtResource("surface")
+shader_parameter/surface_color = Color(0.43, 0.50, 0.57, 1)
+
+[sub_resource type="StandardMaterial3D" id="RoadPaint"]
+albedo_color = Color(0.6, 0.65, 0.69, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="Curb"]
+albedo_color = Color(0.58, 0.63, 0.68, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="StopBlue"]
+albedo_color = Color(0.06, 0.23, 0.52, 1)
+roughness = 0.76
+emission_enabled = true
+emission = Color(0.06, 0.23, 0.52, 1)
+emission_energy_multiplier = 0.12
+
+[sub_resource type="StandardMaterial3D" id="StopFrame"]
+albedo_color = Color(0.16, 0.29, 0.38, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="StopGlass"]
+albedo_color = Color(0.57, 0.71, 0.81, 0.17)
+roughness = 0.22
+transparency = 1
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="BenchWood"]
+albedo_color = Color(0.43, 0.3, 0.21, 1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="BusDoorMaterial"]
+albedo_color = Color(0.07, 0.17, 0.19, 1)
+roughness = 0.64
+
+[sub_resource type="StandardMaterial3D" id="BusWindowMaterial"]
+albedo_color = Color(0.13, 0.18, 0.2, 1)
+roughness = 0.35
+
+[sub_resource type="ShaderMaterial" id="FlakeMaterial"]
+render_priority = 1
+shader = ExtResource("flake")
+
+[sub_resource type="QuadMesh" id="Snowflake"]
+material = SubResource("FlakeMaterial")
+size = Vector2(0.065, 0.065)
+
+[sub_resource type="BoxMesh" id="SnowGroundMesh"]
+material = SubResource("SnowMaterial")
+size = Vector3(72, 0.26, 60)
+
+[sub_resource type="BoxMesh" id="RoadMesh"]
+material = SubResource("RoadMaterial")
+size = Vector3(72, 0.15, 8.63)
+
+[sub_resource type="BoxMesh" id="KioskSidewalkMesh"]
+material = SubResource("PavementMaterial")
+size = Vector3(72, 0.22, 1.85)
+
+[sub_resource type="BoxMesh" id="HouseSidewalkMesh"]
+material = SubResource("PavementMaterial")
+size = Vector3(72, 0.22, 1.02)
+
+[sub_resource type="BoxMesh" id="CurbMesh"]
+material = SubResource("Curb")
+size = Vector3(72, 0.24, 0.17)
+
+[sub_resource type="BoxMesh" id="LaneDashMesh"]
+material = SubResource("RoadPaint")
+size = Vector3(1.85, 0.008, 0.11)
+
+[sub_resource type="BoxMesh" id="BusBayDashMesh"]
+material = SubResource("RoadPaint")
+size = Vector3(1.15, 0.008, 0.085)
+
+[sub_resource type="BoxMesh" id="CrossingStripeMesh"]
+material = SubResource("RoadPaint")
+size = Vector3(2.5, 0.012, 0.24)
+
+[sub_resource type="BoxMesh" id="SignPostMesh"]
+material = SubResource("StopFrame")
+size = Vector3(0.075, 2.9, 0.075)
+
+[sub_resource type="BoxMesh" id="StopSignMesh"]
+material = SubResource("StopBlue")
+size = Vector3(0.56, 0.71, 0.06)
+
+[sub_resource type="BoxMesh" id="ShelterRoofMesh"]
+material = SubResource("StopFrame")
+size = Vector3(3.3, 0.15, 1.38)
+
+[sub_resource type="BoxMesh" id="ShelterSnowMesh"]
+material = SubResource("SnowMaterial")
+size = Vector3(3.33, 0.09, 1.4)
+
+[sub_resource type="BoxMesh" id="ShelterPillarMesh"]
+material = SubResource("StopFrame")
+size = Vector3(0.075, 2.22, 0.075)
+
+[sub_resource type="BoxMesh" id="ShelterWindowMesh"]
+material = SubResource("StopGlass")
+size = Vector3(3.04, 1.52, 0.035)
+
+[sub_resource type="BoxMesh" id="ShelterEndWindowMesh"]
+material = SubResource("StopGlass")
+size = Vector3(0.035, 1.52, 1.1)
+
+[sub_resource type="BoxMesh" id="BenchSeatMesh"]
+material = SubResource("BenchWood")
+size = Vector3(2.22, 0.09, 0.4)
+
+[sub_resource type="BoxMesh" id="BenchBackMesh"]
+material = SubResource("BenchWood")
+size = Vector3(2.22, 0.18, 0.08)
+
+[sub_resource type="BoxMesh" id="BenchSupportMesh"]
+material = SubResource("StopFrame")
+size = Vector3(0.11, 0.45, 0.29)
+
+[sub_resource type="BoxMesh" id="ApartmentSnowMesh"]
+material = SubResource("SnowMaterial")
+size = Vector3(17.45, 0.16, 10.12)
+
+[sub_resource type="BoxMesh" id="EntranceWalkwayMesh"]
+material = SubResource("PavementMaterial")
+size = Vector3(1.3, 0.12, 2.4)
+
+[sub_resource type="BoxMesh" id="BusDoorMesh"]
+material = SubResource("BusDoorMaterial")
+size = Vector3(0.035, 2.68, 0.62)
+
+[sub_resource type="BoxMesh" id="BusDoorGlassMesh"]
+material = SubResource("BusWindowMaterial")
+size = Vector3(0.024, 1.20, 0.48)
+
+[node name="WinterStreet" type="Node3D"]
+script = ExtResource("street")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.93, -0.31, 0)
+light_color = Color(0.66, 0.78, 1.0, 1)
+light_energy = 0.32
+light_cull_mask = 2
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="SnowGround" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.37, -10.3)
+mesh = SubResource("SnowGroundMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Road" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-0.24, -0.137, -10.384)
+mesh = SubResource("RoadMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="KioskSidewalk" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.1, -5.16)
+mesh = SubResource("KioskSidewalkMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="HouseSidewalk" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.1, -15.29)
+mesh = SubResource("HouseSidewalkMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="KioskCurb" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.07, -6.07)
+mesh = SubResource("CurbMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="HouseCurb" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.07, -14.78)
+mesh = SubResource("CurbMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash1" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-32, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash2" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-28, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash3" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-24, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash4" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-20, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash5" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-16, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash6" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-12, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash7" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-8, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash8" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-4, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash9" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash10" type="MeshInstance3D" parent="Ground"]
+position = Vector3(4, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash13" type="MeshInstance3D" parent="Ground"]
+position = Vector3(16, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash14" type="MeshInstance3D" parent="Ground"]
+position = Vector3(20, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash15" type="MeshInstance3D" parent="Ground"]
+position = Vector3(24, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash16" type="MeshInstance3D" parent="Ground"]
+position = Vector3(28, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CenterDash17" type="MeshInstance3D" parent="Ground"]
+position = Vector3(32, -0.057, -11.79)
+mesh = SubResource("LaneDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash1" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-8, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash2" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-6, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash3" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-4, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash4" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-2, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash5" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash6" type="MeshInstance3D" parent="Ground"]
+position = Vector3(2, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash7" type="MeshInstance3D" parent="Ground"]
+position = Vector3(4, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash8" type="MeshInstance3D" parent="Ground"]
+position = Vector3(6, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BusBayDash9" type="MeshInstance3D" parent="Ground"]
+position = Vector3(8, -0.056, -8.9)
+mesh = SubResource("BusBayDashMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe1" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -6.37)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe2" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -6.89)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe3" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -7.41)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe4" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -7.93)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe5" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -8.45)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe6" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -8.97)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe7" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -9.49)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe8" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -10.01)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe9" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -10.53)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe10" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -11.05)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe11" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -11.57)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe12" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -12.09)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe13" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -12.61)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe14" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -13.13)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe15" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -13.65)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="CrossingStripe16" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10.25, -0.055, -14.17)
+mesh = SubResource("CrossingStripeMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="PanelHouses" type="Node3D" parent="."]
+
+[node name="EastHouse" parent="PanelHouses" instance=ExtResource("panel_house")]
+position = Vector3(9.35, -0.24, -17.91)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.874, 0.698, 0.67)
+
+[node name="EastHouseRoofSnow" type="MeshInstance3D" parent="PanelHouses"]
+position = Vector3(9.35, 10.73, -24.86)
+mesh = SubResource("ApartmentSnowMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="EastHouseWalkway" type="MeshInstance3D" parent="Ground"]
+position = Vector3(8.25, -0.14, -16.31)
+mesh = SubResource("EntranceWalkwayMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="WestHouse" parent="PanelHouses" instance=ExtResource("panel_house")]
+position = Vector3(-9.52, -0.24, -18.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.874, 0.55, 0.67)
+
+[node name="WestHouseRoofSnow" type="MeshInstance3D" parent="PanelHouses"]
+position = Vector3(-9.52, 8.4, -25.19)
+mesh = SubResource("ApartmentSnowMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="WestHouseWalkway" type="MeshInstance3D" parent="Ground"]
+position = Vector3(-10.62, -0.14, -16.64)
+mesh = SubResource("EntranceWalkwayMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="EastBackground" parent="PanelHouses" instance=ExtResource("panel_house")]
+position = Vector3(25.3, -0.24, -24.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.82, 0.81, 0.64)
+
+[node name="WestBackground" parent="PanelHouses" instance=ExtResource("panel_house")]
+position = Vector3(-25.8, -0.24, -25.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.82, 0.66, 0.64)
+
+[node name="CourtyardHouse" parent="PanelHouses" instance=ExtResource("panel_house")]
+position = Vector3(1.5, -0.24, -40)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.26, 1.08, 0.64)
+
+[node name="FirTrees" type="Node3D" parent="."]
+
+[node name="Fir1" parent="FirTrees" instance=ExtResource("tree-snow-a")]
+position = Vector3(-20.4, -0.23, -16.2)
+rotation = Vector3(0, 0.4, 0)
+scale = Vector3(2.57732, 2.57732, 2.57732)
+
+[node name="Fir2" parent="FirTrees" instance=ExtResource("tree-snow-b")]
+position = Vector3(-14.9, -0.23, -16.7)
+rotation = Vector3(0, 1.5, 0)
+scale = Vector3(2.113402, 2.113402, 2.113402)
+
+[node name="Fir3" parent="FirTrees" instance=ExtResource("tree-snow-c")]
+position = Vector3(-4.1, -0.23, -16.9)
+rotation = Vector3(0, 2.7, 0)
+scale = Vector3(2.010309, 2.010309, 2.010309)
+
+[node name="Fir4" parent="FirTrees" instance=ExtResource("tree-snow-a")]
+position = Vector3(-1.28, -0.23, -20.05)
+rotation = Vector3(0, 2.2, 0)
+scale = Vector3(3.298969, 3.298969, 3.298969)
+
+[node name="Fir5" parent="FirTrees" instance=ExtResource("tree-snow-c")]
+position = Vector3(1.8, -0.23, -19.7)
+rotation = Vector3(0, 0.2, 0)
+scale = Vector3(2.628866, 2.628866, 2.628866)
+
+[node name="Fir6" parent="FirTrees" instance=ExtResource("tree-snow-b")]
+position = Vector3(5.15, -0.23, -16.85)
+rotation = Vector3(0, -0.8, 0)
+scale = Vector3(2.010309, 2.010309, 2.010309)
+
+[node name="Fir7" parent="FirTrees" instance=ExtResource("tree-snow-a")]
+position = Vector3(13.8, -0.23, -16.9)
+rotation = Vector3(0, 1.5, 0)
+scale = Vector3(2.474227, 2.474227, 2.474227)
+
+[node name="Fir8" parent="FirTrees" instance=ExtResource("tree-snow-c")]
+position = Vector3(19.4, -0.23, -17.6)
+rotation = Vector3(0, 0.3, 0)
+scale = Vector3(2.835052, 2.835052, 2.835052)
+
+[node name="Fir9" parent="FirTrees" instance=ExtResource("tree-snow-b")]
+position = Vector3(-11.6, -0.23, -4.35)
+rotation = Vector3(0, 2.4, 0)
+scale = Vector3(2.010309, 2.010309, 2.010309)
+
+[node name="Fir10" parent="FirTrees" instance=ExtResource("tree-snow-c")]
+position = Vector3(14.8, -0.23, -4.42)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(2.42268, 2.42268, 2.42268)
+
+[node name="Fir11" parent="FirTrees" instance=ExtResource("tree-snow-b")]
+position = Vector3(-2.8, -0.23, -26.6)
+rotation = Vector3(0, 0.6, 0)
+scale = Vector3(3.659794, 3.659794, 3.659794)
+
+[node name="Fir12" parent="FirTrees" instance=ExtResource("tree-snow-b")]
+position = Vector3(18.6, -0.23, -22.8)
+rotation = Vector3(0, -0.6, 0)
+scale = Vector3(3.041237, 3.041237, 3.041237)
+
+[node name="Snowbank1" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(-13, -0.03, -6.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.36, 0.72, 1.0608)
+
+[node name="Snowbank2" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(-5.8, -0.03, -6)
+rotation = Vector3(0, 0.45, 0)
+scale = Vector3(0.8, 0.72, 0.624)
+
+[node name="Snowbank3" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(-2.3, -0.03, -5.9)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(0.83, 0.72, 0.6474)
+
+[node name="Snowbank4" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(2.7, -0.03, -4.36)
+rotation = Vector3(0, 1.35, 0)
+scale = Vector3(1.1, 0.72, 0.858)
+
+[node name="Snowbank5" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(13.2, -0.03, -6)
+rotation = Vector3(0, 1.8, 0)
+scale = Vector3(1.42, 0.72, 1.1076)
+
+[node name="Snowbank6" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(-14.6, -0.03, -15.8)
+rotation = Vector3(0, 2.25, 0)
+scale = Vector3(1.8, 0.72, 1.404)
+
+[node name="Snowbank7" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(-4.4, -0.03, -16.2)
+rotation = Vector3(0, 2.7, 0)
+scale = Vector3(1.5, 0.72, 1.17)
+
+[node name="Snowbank8" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(4.4, -0.03, -16.36)
+rotation = Vector3(0, 3.15, 0)
+scale = Vector3(1.48, 0.72, 1.1544)
+
+[node name="Snowbank9" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(16, -0.03, -15.8)
+rotation = Vector3(0, 3.6, 0)
+scale = Vector3(1.23, 0.72, 0.9594)
+
+[node name="Snowbank10" parent="Ground" instance=ExtResource("snow-pile")]
+position = Vector3(20, -0.03, -16.1)
+rotation = Vector3(0, 4.05, 0)
+scale = Vector3(1.43, 0.72, 1.1154)
+
+[node name="StreetLamps" type="Node3D" parent="."]
+
+[node name="Lamp1" parent="StreetLamps" instance=ExtResource("lamp")]
+position = Vector3(-16.6, 0.015, -5.83)
+rotation = Vector3(0, 0, 0)
+
+[node name="Lamp2" parent="StreetLamps" instance=ExtResource("lamp")]
+position = Vector3(-5.5, 0.015, -5.77)
+rotation = Vector3(0, 0, 0)
+
+[node name="Lamp3" parent="StreetLamps" instance=ExtResource("lamp")]
+position = Vector3(7.9, 0.015, -5.81)
+rotation = Vector3(0, 0, 0)
+
+[node name="Lamp4" parent="StreetLamps" instance=ExtResource("lamp")]
+position = Vector3(18.9, 0.015, -5.83)
+rotation = Vector3(0, 0, 0)
+
+[node name="Lamp5" parent="StreetLamps" instance=ExtResource("lamp")]
+position = Vector3(-10.3, 0.015, -15.3)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Lamp6" parent="StreetLamps" instance=ExtResource("lamp")]
+position = Vector3(2.7, 0.015, -15.3)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Lamp7" parent="StreetLamps" instance=ExtResource("lamp")]
+position = Vector3(14.2, 0.015, -15.43)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Stop" type="Node3D" parent="."]
+position = Vector3(4.9, 0.01, -5.12)
+
+[node name="Roof" type="MeshInstance3D" parent="Stop"]
+position = Vector3(0, 2.26, 0)
+mesh = SubResource("ShelterRoofMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="RoofSnow" type="MeshInstance3D" parent="Stop"]
+position = Vector3(0, 2.36, 0)
+mesh = SubResource("ShelterSnowMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="GlassBack" type="MeshInstance3D" parent="Stop"]
+position = Vector3(0, 1.2, 0.54)
+mesh = SubResource("ShelterWindowMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="GlassLeft" type="MeshInstance3D" parent="Stop"]
+position = Vector3(-1.54, 1.2, 0.02)
+mesh = SubResource("ShelterEndWindowMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="GlassRight" type="MeshInstance3D" parent="Stop"]
+position = Vector3(1.54, 1.2, 0.02)
+mesh = SubResource("ShelterEndWindowMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BenchSeat" type="MeshInstance3D" parent="Stop"]
+position = Vector3(0, 0.47, 0.24)
+mesh = SubResource("BenchSeatMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BenchBack" type="MeshInstance3D" parent="Stop"]
+position = Vector3(0, 0.76, 0.47)
+mesh = SubResource("BenchBackMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BenchLegLeft" type="MeshInstance3D" parent="Stop"]
+position = Vector3(-0.87, 0.225, 0.25)
+mesh = SubResource("BenchSupportMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="BenchLegRight" type="MeshInstance3D" parent="Stop"]
+position = Vector3(0.87, 0.225, 0.25)
+mesh = SubResource("BenchSupportMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Pillar1" type="MeshInstance3D" parent="Stop"]
+position = Vector3(-1.55, 1.11, -0.56)
+mesh = SubResource("ShelterPillarMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Pillar2" type="MeshInstance3D" parent="Stop"]
+position = Vector3(1.55, 1.11, -0.56)
+mesh = SubResource("ShelterPillarMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Pillar3" type="MeshInstance3D" parent="Stop"]
+position = Vector3(-1.55, 1.11, 0.55)
+mesh = SubResource("ShelterPillarMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Pillar4" type="MeshInstance3D" parent="Stop"]
+position = Vector3(1.55, 1.11, 0.55)
+mesh = SubResource("ShelterPillarMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Sign" type="Node3D" parent="."]
+position = Vector3(-3.9, 0.02, -5.62)
+
+[node name="Post" type="MeshInstance3D" parent="Sign"]
+position = Vector3(0, 1.45, 0)
+mesh = SubResource("SignPostMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Plate" type="MeshInstance3D" parent="Sign"]
+position = Vector3(0, 2.62, 0)
+mesh = SubResource("StopSignMesh")
+layers = 2
+cast_shadow = 0
+
+[node name="Letter" type="Label3D" parent="Sign"]
+position = Vector3(0, 2.67, 0.039)
+font = ExtResource("font")
+text = "А"
+font_size = 80
+outline_size = 0
+pixel_size = 0.0068
+modulate = Color(0.94, 0.97, 1, 1)
+layers = 2
+
+[node name="Traffic" type="Node3D" parent="."]
+script = ExtResource("traffic")
+
+[node name="BusStop" type="Marker3D" parent="Traffic"]
+position = Vector3(0.42, -0.06, -7.55)
+
+[node name="Eastbound" type="Node3D" parent="Traffic"]
+position = Vector3(0, -0.061, -10.3)
+
+[node name="Westbound" type="Node3D" parent="Traffic"]
+position = Vector3(0, -0.061, -13.12)
+
+[node name="GreySedan" parent="Traffic/Eastbound" instance=ExtResource("sedan")]
+position = Vector3(-5, 0, 0)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.73, 0.73, 0.73)
+
+[node name="AmberHatchback" parent="Traffic/Eastbound" instance=ExtResource("hatchback")]
+position = Vector3(19, 0, 0)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="DarkSUV" parent="Traffic/Westbound" instance=ExtResource("suv")]
+position = Vector3(8, 0, 0)
+rotation = Vector3(0, -1.570796, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="SilverSedan" parent="Traffic/Westbound" instance=ExtResource("sedan")]
+position = Vector3(-18, 0, 0)
+rotation = Vector3(0, -1.570796, 0)
+scale = Vector3(0.73, 0.73, 0.73)
+
+[node name="Bus" parent="Traffic" instance=ExtResource("bus")]
+position = Vector3(-35, -0.061, -7.55)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+visible = false
+
+[node name="FrontDoorA" type="MeshInstance3D" parent="Traffic/Bus"]
+position = Vector3(-1.914, 1.92, 4.58)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorMesh")
+
+[node name="Glass" type="MeshInstance3D" parent="Traffic/Bus/FrontDoorA"]
+position = Vector3(-0.028, 0.58, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorGlassMesh")
+
+[node name="FrontDoorB" type="MeshInstance3D" parent="Traffic/Bus"]
+position = Vector3(-1.914, 1.92, 5.24)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorMesh")
+
+[node name="Glass" type="MeshInstance3D" parent="Traffic/Bus/FrontDoorB"]
+position = Vector3(-0.028, 0.58, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorGlassMesh")
+
+[node name="RearDoorA" type="MeshInstance3D" parent="Traffic/Bus"]
+position = Vector3(-1.914, 1.92, -0.87)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorMesh")
+
+[node name="Glass" type="MeshInstance3D" parent="Traffic/Bus/RearDoorA"]
+position = Vector3(-0.028, 0.58, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorGlassMesh")
+
+[node name="RearDoorB" type="MeshInstance3D" parent="Traffic/Bus"]
+position = Vector3(-1.914, 1.92, -0.21)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorMesh")
+
+[node name="Glass" type="MeshInstance3D" parent="Traffic/Bus/RearDoorB"]
+position = Vector3(-0.028, 0.58, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("BusDoorGlassMesh")
+
+[node name="Route" type="Label3D" parent="Traffic/Bus"]
+position = Vector3(-1.941, 3.42, 5.02)
+rotation = Vector3(0, -1.570796, 0)
+layers = 2
+font = ExtResource("font")
+text = "18"
+font_size = 62
+outline_size = 10
+pixel_size = 0.0048
+modulate = Color(1, 0.71, 0.31, 1)
+
+[node name="SnowNearWindow" type="CPUParticles3D" parent="."]
+position = Vector3(0, 4.9, -5.95)
+amount = 390
+lifetime = 5.4
+preprocess = 4.0
+local_coords = true
+mesh = SubResource("Snowflake")
+emission_shape = 3
+emission_box_extents = Vector3(14, 3.2, 1.45)
+direction = Vector3(0.28, -1, -0.07)
+spread = 12.0
+gravity = Vector3(0.02, -0.38, -0.015)
+initial_velocity_min = 0.59
+initial_velocity_max = 1.27
+scale_amount_min = 0.46
+scale_amount_max = 1.17
+cast_shadow = 0
+layers = 2
+
+[node name="SnowOverRoad" type="CPUParticles3D" parent="."]
+position = Vector3(0, 6, -13.1)
+amount = 660
+lifetime = 5.4
+preprocess = 4.0
+local_coords = true
+mesh = SubResource("Snowflake")
+emission_shape = 3
+emission_box_extents = Vector3(27, 4.15, 6)
+direction = Vector3(0.28, -1, -0.07)
+spread = 12.0
+gravity = Vector3(0.02, -0.38, -0.015)
+initial_velocity_min = 0.59
+initial_velocity_max = 1.27
+scale_amount_min = 0.3772
+scale_amount_max = 0.9593999999999999
+cast_shadow = 0
+layers = 2
+
+[node name="SnowByHouses" type="CPUParticles3D" parent="."]
+position = Vector3(0, 9, -20.9)
+amount = 295
+lifetime = 5.4
+preprocess = 4.0
+local_coords = true
+mesh = SubResource("Snowflake")
+emission_shape = 3
+emission_box_extents = Vector3(31, 4.5, 2)
+direction = Vector3(0.28, -1, -0.07)
+spread = 12.0
+gravity = Vector3(0.02, -0.38, -0.015)
+initial_velocity_min = 0.59
+initial_velocity_max = 1.27
+scale_amount_min = 0.37260000000000004
+scale_amount_max = 0.9477
+cast_shadow = 0
+layers = 2
