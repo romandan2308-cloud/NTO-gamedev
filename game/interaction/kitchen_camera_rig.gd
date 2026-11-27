@@ -46,6 +46,8 @@ func _input(event: InputEvent) -> void:
 			_overview_drag = (_overview_drag - event.screen_relative / DRAG_PIXELS).clamp(-Vector2.ONE, Vector2.ONE)
 			_cursor_angles = _overview_angles()
 		if overview_dragging and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if interaction != null and interaction.dragging_lavash and not event.pressed:
+				interaction.cancel_gesture()
 			get_viewport().set_input_as_handled()
 		return
 	if _active_marker == null or not event is InputEventMouseMotion or _is_aim_locked():
@@ -101,7 +103,7 @@ func _apply_look() -> void:
 
 
 func _is_aim_locked() -> bool:
-	return interaction != null and (interaction.gesture_active or (current_view != OVERVIEW and interaction.carrying_dish))
+	return interaction != null and ((interaction.gesture_active and not interaction.dragging_lavash) or (current_view != OVERVIEW and interaction.carrying_dish))
 
 
 func set_cursor_look_enabled(enabled: bool) -> void:

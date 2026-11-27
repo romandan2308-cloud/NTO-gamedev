@@ -51,7 +51,7 @@ func _init() -> void:
 	_rolled.position.y = 0.145
 	add_child(_rolled)
 	_number = Label3D.new()
-	_number.font = InterfaceStyle.FONT
+	_number.font = ThemeDB.fallback_font
 	_number.name = "OrderNumber"
 	_number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_number.font_size = 32

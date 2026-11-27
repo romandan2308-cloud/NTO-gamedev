@@ -6,6 +6,9 @@ var _shift: ShiftController
 var _boards: Dictionary[StringName, KitchenFocusArea] = {}
 var _views: Dictionary[StringName, DraftView] = {}
 var _painting_board: StringName = &""
+var _held_lavash: StringName = &""
+var _lavash_preview: MeshInstance3D
+var _lavash_material := StandardMaterial3D.new()
 var _sauce_press := Vector2.INF
 var _sauce_bottles: Dictionary[StringName, SauceBottle] = {}
 var _pouring: SauceBottle
@@ -18,7 +21,7 @@ var _portion_bars: Dictionary[StringName, ProgressBar] = {}
 var _portion_labels: Dictionary[StringName, Label] = {}
 var _readout: Label
 var _fold_buttons: Dictionary[StringName, Button] = {}
-var _message: String = "Выберите лаваш слева и положите его на доску с номером заказа."
+var _message: String = "Зажмите ЛКМ на стопке лаваша и отпустите лист над доской с заказом."
 
 
 func configure(shift: ShiftController, preparation: PreparationService) -> void:
@@ -37,13 +40,21 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	var held_host := Node3D.new()
 	held_host.name = "CarriedDish"
 	shift.get_node("World").add_child(held_host)
+	_lavash_preview = MeshInstance3D.new()
+	_lavash_preview.name = "CarriedLavash"
+	var size: Vector2 = PreparationService.LAVASH_SIZE
+	_lavash_preview.mesh = ArtShapes.bevel_board(Vector3(size.x, 0.024, size.y), 0.07)
+	_lavash_preview.material_override = _lavash_material
+	_lavash_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_lavash_preview.hide()
+	shift.get_node("World").add_child(_lavash_preview)
 	_hud = PanelContainer.new()
 	_hud.name = "PreparationStatus"
-	_hud.custom_minimum_size = Vector2(356, 0)
+	_hud.custom_minimum_size = Vector2(320, 0)
 	_hud.add_theme_stylebox_override("panel", shift.get_node("Overlay/Margin").get_theme_stylebox("panel"))
 	_readout = Label.new()
 	_readout.name = "Readout"
-	_readout.custom_minimum_size.x = 324
+	_readout.custom_minimum_size.x = 286
 	_readout.add_theme_font_size_override("font_size", 17)
 	_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var tools := VBoxContainer.new()
@@ -100,7 +111,7 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 		_fold_buttons[board_id] = next
 	var remove := CheckButton.new()
 	remove.name = "RemoveMode"
-	remove.text = "Начинку из лаваша в отходы"
+	remove.text = "Убрать начинку в отходы"
 	remove.toggled.connect(func(enabled: bool) -> void:
 		_remove_mode = enabled
 		_shift.interaction.cancel_gesture()
@@ -109,13 +120,15 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	_hud.add_child(tools)
 	shift.get_node("Overlay").add_child(_hud)
 	_hud.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_hud.offset_left = -424.0
+	_hud.offset_left = -344.0
 	_hud.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_hud.offset_right = -24.0
 	_hud.offset_top = 130.0
 	shift.interaction.world_pressed.connect(_on_world_pressed)
 	shift.interaction.world_released.connect(func(_target: KitchenFocusArea, _position: Vector3) -> void: _stop_painting())
+	shift.interaction.world_drop_target.connect(_drop_lavash)
 	shift.interaction.gesture_cancelled.connect(_stop_painting)
+	shift.interaction.gesture_cancelled.connect(_cancel_lavash)
 	shift.interaction.selection_changed.connect(sync_views)
 	shift._camera_rig.view_changed.connect(func(_view: StringName) -> void: refresh())
 	shift.session.simulation_advanced.connect(_advance)
@@ -174,12 +187,17 @@ func refresh() -> void:
 		lines.append(hint)
 	if not source.is_empty() and not _shift.inventory.has_stock(selected):
 		lines.append("Продукт закончился.")
+	if not _held_lavash.is_empty():
+		lines = ["Лаваш в руках", "Отпустите ЛКМ над доской с заказом."]
 	_readout.text = "\n".join(lines)
 
 
 func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	_stop_painting()
 	if not _shift.fulfillment.held_order.is_empty():
+		return
+	if _shift.interaction.tool_mode == InteractionController.ToolMode.LAVASH and target.station_id == _shift.interaction.selected_ingredient_id:
+		_begin_lavash_drag(target.station_id)
 		return
 	if target.station_id == &"work_surface":
 		if _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
@@ -190,12 +208,7 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	if not _can_work():
 		_message = "Сначала начните смену."
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.LAVASH:
-		if model.place_lavash(target.station_id, _shift.interaction.selected_ingredient_id):
-			sync_views()
-			_snap_filling()
-			_message = "Лист оплачен. Выберите продукт."
-		else:
-			_message = model.last_error
+		_message = "Зажмите ЛКМ на стопке и перетащите лист на доску."
 	elif _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
 		_spatula_source = _surface_uv(target)
 		if not model.draft(target.station_id).is_empty() and Rect2(Vector2.ZERO, Vector2.ONE).has_point(_spatula_source):
@@ -211,6 +224,63 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	else:
 		_message = "Выберите лаваш, продукт или соус."
 	refresh()
+
+
+## Показывает лист под курсором. Запас меняется только после укладки.
+func _begin_lavash_drag(ingredient: StringName) -> void:
+	if not _can_work():
+		show_message("Сначала начните смену.")
+		return
+	if not _shift.inventory.has_stock(ingredient):
+		show_message("Этот лаваш закончился.")
+		return
+	_held_lavash = ingredient
+	_shift.interaction.dragging_lavash = true
+	_lavash_material.albedo_color = Color(0.83, 0.69, 0.47) if ingredient == &"plain_lavash" else Color(0.98, 0.65, 0.23)
+	_update_lavash_preview()
+	_lavash_preview.show()
+	refresh()
+
+
+func _process(_delta: float) -> void:
+	if not _held_lavash.is_empty():
+		_update_lavash_preview()
+
+
+func _update_lavash_preview() -> void:
+	var camera: Camera3D = _shift._camera_rig.camera
+	var cursor: Vector2 = _shift.interaction.pointer_position
+	var point: Vector3 = camera.project_position(cursor, 1.35)
+	var angle: Basis = camera.global_basis * Basis(Vector3.RIGHT, deg_to_rad(36.0)) * Basis(Vector3.UP, deg_to_rad(-8.0))
+	_lavash_preview.global_transform = Transform3D(angle.scaled(Vector3.ONE * 0.68), point)
+
+
+## Отпускание вне доски возвращает лист в стопку без расхода.
+func _drop_lavash(target: KitchenFocusArea) -> void:
+	if _held_lavash.is_empty():
+		return
+	var ingredient: StringName = _held_lavash
+	_clear_lavash_drag()
+	if target == null or not _boards.has(target.station_id) or not _can_work():
+		show_message("Лист возвращён. Отпустите его над доской с заказом.")
+	elif model.place_lavash(target.station_id, ingredient):
+		sync_views()
+		_snap_filling()
+		show_message("Лаваш на доске. Выберите начинку.")
+	else:
+		show_message(model.last_error)
+
+
+func _cancel_lavash() -> void:
+	if not _held_lavash.is_empty():
+		_clear_lavash_drag()
+		show_message("Лист возвращён в стопку.")
+
+
+func _clear_lavash_drag() -> void:
+	_held_lavash = &""
+	_shift.interaction.dragging_lavash = false
+	_lavash_preview.hide()
 
 
 func _advance(delta: float, _elapsed: float) -> void:

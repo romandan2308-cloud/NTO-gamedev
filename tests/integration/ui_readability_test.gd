@@ -47,6 +47,28 @@ func run() -> void:
 	expect(not shift.receipt.has_node("ReceiptButton/Patience"), "Полоса терпения осталась на кнопке чека")
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	expect(shift.get_node("Overlay/Margin/Controls/PauseButton").visible and not shift.get_node("Overlay/Margin/Controls/StartShiftButton").visible, "После начала смены «Пауза» не заменила кнопку запуска")
+	var rig: KitchenCameraRig = shift._camera_rig
+	var original_look: Vector2 = rig._overview_drag
+	var camera_steps = preload("res://tests/support/kitchen_look_steps.gd")
+	var board: Node3D = shift.get_node("World/Kitchen/Stations/Board1")
+	camera_steps.aim(rig, board.global_position)
+	await settle()
+	var badge_layer: Control = shift.get_node("Overlay/StationLabels")
+	var board_badge: PanelContainer = badge_layer.get_node("Board1")
+	expect(board_badge.is_visible_in_tree() and fits(board_badge) and (board_badge.get_child(0) as Label).text == "Доска 1 · №1",
+		"Подпись доски не показывает привязанный заказ целиком")
+	var placed: Array[Rect2] = [shift.preparation._hud.get_global_rect(), shift.grill._indicators.get_global_rect()]
+	for badge: PanelContainer in badge_layer.get_children():
+		if not badge.is_visible_in_tree():
+			continue
+		var rect: Rect2 = badge.get_global_rect()
+		var clear: bool = fits(badge) and badge.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		for occupied: Rect2 in placed:
+			clear = clear and not rect.intersects(occupied)
+		expect(clear, "Подпись %s перекрывает UI или соседнюю подпись" % badge.name)
+		placed.append(rect)
+	await capture("station-labels")
+	camera_steps.drag(rig, (rig._overview_drag - original_look) * KitchenCameraRig.DRAG_PIXELS)
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		shift.fulfillment.fold_edge(&"1",edge)
@@ -62,6 +84,7 @@ func run() -> void:
 	expect(shift.grill._fills[0].bg_color == GrillController.HEATING_COLOR and second.value == 0.0, "Нагрев и свободный гриль не различаются")
 	await capture("overview-heating")
 	expect(shift.preparation._hud.visible and fits(shift.preparation._hud), "Панель сборки недоступна в общем виде")
+
 	shift.session.advance(35.0)
 	var ready_color: Color = shift.grill._fills[0].bg_color
 	expect(first.value == 100.0 and ready_color.r > ready_color.g, "Готовый гриль не стал красным")

@@ -7,6 +7,7 @@ signal selection_changed
 signal view_requested(view_id: StringName)
 signal world_pressed(target: KitchenFocusArea, position: Vector3)
 signal world_released(target: KitchenFocusArea, position: Vector3)
+signal world_drop_target(target: KitchenFocusArea)
 signal empty_world_pressed(position: Vector2)
 signal gesture_cancelled
 
@@ -14,6 +15,7 @@ var selected_station_id: StringName = &""
 var selected_ingredient_id: StringName = &""
 var tool_mode: ToolMode = ToolMode.INSPECT
 var carrying_dish: bool = false
+var dragging_lavash: bool = false
 var _camera: Camera3D
 var _catalog: GameDataCatalog
 var _enabled: bool = false
@@ -146,12 +148,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		_world_gesture = false
 		_pressed_target = null
+		world_drop_target.emit(hit["collider"] as KitchenFocusArea)
 		world_released.emit(target, hit["position"])
 	get_viewport().set_input_as_handled()
 
 
 func camera_hover_target(position: Vector2, rig: KitchenCameraRig) -> KitchenFocusArea:
-	if not _enabled or _ui_blocked or _world_gesture or carrying_dish or rig.overview_dragging:
+	if not _enabled or _ui_blocked or _world_gesture or carrying_dish or dragging_lavash or rig.overview_dragging:
 		return null
 	var target := _pick(position).get("collider") as KitchenFocusArea
 	if target == null or not _can_request_view(target) or target.view_id == rig.current_view:
