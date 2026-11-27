@@ -218,8 +218,7 @@ shadow_size = 9
 shadow_offset = Vector2(0, 4)
 
 [resource]
-default_font = ExtResource("2_font")
-default_font_size = 20
+default_font_size = 19
 Button/colors/font_color = Color(0.9647, 0.9294, 0.8784, 1)
 Button/colors/font_disabled_color = Color(0.6275, 0.6588, 0.6824, 1)
 Button/colors/font_focus_color = Color(1, 0.9569, 0.8824, 1)
@@ -250,7 +249,8 @@ HScrollBar/styles/grabber_pressed = SubResource("scroll_grab")
 HSlider/styles/grabber_area = SubResource("fill")
 HSlider/styles/grabber_area_highlight = SubResource("fill")
 HSlider/styles/slider = SubResource("track")
-Label/colors/font_color = Color(0.9647, 0.9294, 0.8784, 1)
+Label/colors/font_color = Color(0.99, 0.97, 0.93, 1)
+Label/constants/line_spacing = 4
 ModalCard/base_type = &"PanelContainer"
 ModalCard/styles/panel = SubResource("card")
 OptionButton/colors/font_color = Color(0.9647, 0.9294, 0.8784, 1)

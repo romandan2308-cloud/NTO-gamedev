@@ -80,7 +80,7 @@ func _make_numbered_guest(profile: StringName, sequence: int) -> Node3D:
 	var guest: Node3D = GuestModel.create(profile, sequence)
 	guest.set_meta(&"profile", profile)
 	var label := Label3D.new()
-	label.font = InterfaceStyle.FONT
+	label.font = ThemeDB.fallback_font
 	label.name = "Number"
 	label.position = Vector3(0, 2.03, 0.13)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

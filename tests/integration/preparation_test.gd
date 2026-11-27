@@ -2,6 +2,7 @@ extends SceneTree
 
 const Carrying = preload("res://tests/support/carry_steps.gd")
 const Folding = preload("res://tests/support/folding_steps.gd")
+const LavashDrag = preload("res://tests/support/lavash_drag_steps.gd")
 const CameraLookSteps = preload("res://tests/support/kitchen_look_steps.gd")
 
 const IDS: Array[StringName] = [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]
@@ -35,7 +36,7 @@ func _run() -> void:
 	create_timer(20.0).timeout.connect(func() -> void:
 		push_error("Проверка нанесения не завершилась за 20 секунд")
 		await AudioTestCleanup.finish(self,1))
-	if "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() == "headless":
+	if ("--capture" in OS.get_cmdline_user_args() or "--capture-lavash" in OS.get_cmdline_user_args()) and DisplayServer.get_name() == "headless":
 		push_error("Для снимков нужен реальный рендерер")
 		await AudioTestCleanup.finish(self,1)
 		return
@@ -223,11 +224,32 @@ func _open_working_scene() -> void:
 	await _click(_shift.receipt.get_node("ReceiptButton"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	await _click(_shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
-	await _click_area(&"plain_lavash")
-	_send_button(_board_point(Vector2(0.5, 0.5)), true)
-	_send_button(_board_point(Vector2(0.5, 0.5)), false)
+	var rig: KitchenCameraRig = _shift._camera_rig
+	var initial_angle: Vector2 = rig._overview_drag
+	var preview: MeshInstance3D = _shift.get_node("World/CarriedLavash")
+	LavashDrag.begin(_shift, &"plain_lavash")
+	_expect(preview.visible and _shift.interaction.dragging_lavash and _shift.economy.expenses == 0.0, "Взятый лист не виден или оплачен до укладки")
+	var first_position: Vector3 = preview.global_position
+	var board_point: Vector2 = LavashDrag.aim_at_board(_shift, 1)
+	_motion(board_point)
+	await process_frame
+	_expect(preview.visible and not preview.global_position.is_equal_approx(first_position), "Лист не следует за курсором")
+	_expect(_shift.preparation.model.draft(&"board_1").is_empty(), "Лист оказался на доске до отпускания")
+	await _capture("carried-sheet")
+	LavashDrag.button(_shift, Vector2(-10.0, -10.0), false)
 	await _settle()
-	_expect(_shift.economy.expenses == 8.0 and not _shift.preparation.model.draft(&"board_1").is_empty(), "Клик по доске не положил оплаченный лист")
+	_expect(not preview.visible and _shift.economy.expenses == 0.0, "Отпускание вне доски списало или не вернуло лист")
+	LavashDrag.begin(_shift, &"cheese_lavash")
+	_expect(preview.visible, "Сырный лист не взят перед паузой")
+	_shift.session.pause()
+	_expect(not preview.visible and _shift.inventory.stock(&"cheese_lavash").remaining == 8.0, "Пауза не вернула лист без расхода")
+	_shift.session.resume()
+	LavashDrag.button(_shift, LavashDrag.aim_at_board(_shift, 1), false)
+	_expect(_shift.preparation.model.draft(&"board_1").is_empty(), "Старое отпускание сработало после паузы")
+	await LavashDrag.drag(_shift, &"plain_lavash", 1)
+	CameraLookSteps.drag(rig, (rig._overview_drag - initial_angle) * KitchenCameraRig.DRAG_PIXELS)
+	await _settle()
+	_expect(_shift.economy.expenses == 8.0 and not preview.visible and not _shift.preparation.model.draft(&"board_1").is_empty(), "Перенос не положил оплаченный лист")
 	_send_button(_board_point(Vector2(0.5, 0.5)), true)
 	_send_button(_board_point(Vector2(0.5, 0.5)), false)
 	_expect(_shift.economy.expenses == 8.0, "Повторный клик второй раз оплатил лист")
@@ -300,12 +322,14 @@ func _settle() -> void:
 
 
 func _capture(name: String) -> void:
-	if "--capture" not in OS.get_cmdline_user_args():
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if "--capture" not in args and "--capture-lavash" not in args:
 		return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/test_reports/t09"))
+	var folder: String = "user://lavash-drag" if "--capture-lavash" in args else "res://docs/test_reports/t09"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	await process_frame
 	await RenderingServer.frame_post_draw
-	_expect(root.get_texture().get_image().save_png("res://docs/test_reports/t09/%s.png" % name) == OK, "Не сохранён снимок %s" % name)
+	_expect(root.get_texture().get_image().save_png(folder.path_join(name + ".png")) == OK, "Не сохранён снимок %s" % name)
 
 
 func _near(actual: float, expected: float, message: String) -> void:

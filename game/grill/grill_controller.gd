@@ -41,6 +41,11 @@ func configure(shift: ShiftController) -> void:
 	_indicators.offset_left = -378.0
 	_indicators.offset_right = -50.0
 	_indicators.offset_top = 74.0
+	var indicator_style := StyleBoxFlat.new()
+	indicator_style.bg_color = Color(0.07, 0.10, 0.13, 0.96)
+	indicator_style.set_corner_radius_all(4)
+	indicator_style.set_content_margin_all(3.0)
+	indicator_style.content_margin_left = 7.0
 	for index: int in range(2):
 		var label := Label.new()
 		label.custom_minimum_size.x = 318
@@ -70,7 +75,8 @@ func configure(shift: ShiftController) -> void:
 		_indicators.add_child(compact)
 		var caption := Label.new()
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		caption.add_theme_font_size_override("font_size", 14)
+		caption.add_theme_font_size_override("font_size", 15)
+		caption.add_theme_stylebox_override("normal", indicator_style)
 		compact.add_child(caption)
 		_indicator_labels.append(caption)
 		var status := ProgressBar.new()
