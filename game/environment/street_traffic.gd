@@ -14,6 +14,7 @@ var _elapsed: float = 0.0
 var _cars: Array[Node3D] = []
 var _car_start: Array[float] = []
 var _car_speed: Array[float] = []
+var _wheels: Dictionary[Node3D, Dictionary] = {}
 
 @onready var _bus: Node3D = $Bus
 @onready var _stop: Marker3D = $BusStop
@@ -22,6 +23,7 @@ var _car_speed: Array[float] = []
 func _ready() -> void:
 	_add_lane($Eastbound, traffic_speed)
 	_add_lane($Westbound, -traffic_speed * 1.13)
+	_register_wheels(_bus)
 	_bus.position = _stop.position
 	_update_bus()
 
@@ -31,13 +33,35 @@ func _add_lane(lane: Node3D, speed: float) -> void:
 		_cars.append(car)
 		_car_start.append(car.position.x)
 		_car_speed.append(speed)
+		_register_wheels(car)
+
+
+func _register_wheels(vehicle: Node3D) -> void:
+	var radii: Dictionary[MeshInstance3D, float] = {}
+	for wheel: MeshInstance3D in vehicle.find_children("Wheel*", "MeshInstance3D", true, false):
+		var radius := wheel.get_aabb().size.y * 0.5
+		if radius > 0.0:
+			radii[wheel] = radius
+	_wheels[vehicle] = radii
+
+
+func _roll_wheels(vehicle: Node3D, distance: float) -> void:
+	var radii: Dictionary[MeshInstance3D, float] = _wheels[vehicle]
+	for wheel: MeshInstance3D in radii:
+		wheel.rotation.x = fposmod(distance / radii[wheel], TAU)
 
 
 func _process(delta: float) -> void:
 	_elapsed += delta
 	for index: int in _cars.size():
-		_cars[index].position.x = wrapf(_car_start[index] + _elapsed * _car_speed[index], -ROAD_END, ROAD_END)
+		var car: Node3D = _cars[index]
+		var travel: float = _elapsed * _car_speed[index]
+		car.position.x = wrapf(_car_start[index] + travel, -ROAD_END, ROAD_END)
+		# Measure from the unwrapped path so cycling a lane does not jump the wheels.
+		_roll_wheels(car, absf(travel))
 	_update_bus()
+	if _bus.visible:
+		_roll_wheels(_bus, _bus.position.x + ROAD_END)
 
 
 func _update_bus() -> void:

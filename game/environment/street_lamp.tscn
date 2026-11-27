@@ -1,89 +1,17 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="Concrete"]
-albedo_color = Color(0.41, 0.45, 0.48, 1)
-roughness = 0.76
-
-[sub_resource type="StandardMaterial3D" id="Steel"]
-albedo_color = Color(0.24, 0.3, 0.35, 1)
-roughness = 0.76
-
-[sub_resource type="StandardMaterial3D" id="Amber"]
-albedo_color = Color(1, 0.66, 0.28, 1)
-roughness = 0.76
-emission_enabled = true
-emission = Color(1, 0.66, 0.28, 1)
-emission_energy_multiplier = 3.0
-
-[sub_resource type="CylinderMesh" id="Shaft"]
-material = SubResource("Concrete")
-top_radius = 0.09
-bottom_radius = 0.18
-height = 5.42
-radial_segments = 8
-
-[sub_resource type="CylinderMesh" id="Arm"]
-material = SubResource("Steel")
-top_radius = 0.043
-bottom_radius = 0.055
-height = 1.42
-radial_segments = 10
-
-[sub_resource type="BoxMesh" id="Footing"]
-material = SubResource("Concrete")
-size = Vector3(0.48, 0.32, 0.48)
-
-[sub_resource type="BoxMesh" id="ServicePanel"]
-material = SubResource("Steel")
-size = Vector3(0.15, 0.23, 0.03)
-
-[sub_resource type="BoxMesh" id="Housing"]
-material = SubResource("Steel")
-size = Vector3(0.27, 0.1, 0.55)
-
-[sub_resource type="BoxMesh" id="Lens"]
-material = SubResource("Amber")
-size = Vector3(0.2, 0.04, 0.42)
+[ext_resource type="PackedScene" path="res://assets/models/street/curved_street_lamp.glb" id="lamp"]
 
 [node name="StreetLamp" type="Node3D"]
 
-[node name="Pole" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.71, 0)
-mesh = SubResource("Shaft")
-layers = 2
-
-[node name="Footing" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.1, 0)
-mesh = SubResource("Footing")
-layers = 2
-
-[node name="ServicePanel" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.18, 0.16)
-mesh = SubResource("ServicePanel")
-layers = 2
-
-[node name="Bracket" type="MeshInstance3D" parent="."]
-position = Vector3(0, 5.63, -0.51)
-rotation = Vector3(-1.1, 0, 0)
-mesh = SubResource("Arm")
-layers = 2
-
-[node name="Housing" type="MeshInstance3D" parent="."]
-position = Vector3(0, 5.88, -1.15)
-mesh = SubResource("Housing")
-layers = 2
-
-[node name="Lens" type="MeshInstance3D" parent="."]
-position = Vector3(0, 5.81, -1.15)
-mesh = SubResource("Lens")
-layers = 2
+[node name="GalvanizedPole" parent="." instance=ExtResource("lamp")]
 
 [node name="StreetLight" type="SpotLight3D" parent="."]
-position = Vector3(0, 5.78, -1.15)
+position = Vector3(0, 5.993, -2.32)
 rotation = Vector3(-1.570796, 0, 0)
-light_color = Color(1, 0.76, 0.43, 1)
+light_color = Color(1, 0.82, 0.58, 1)
 light_energy = 2.0
 light_cull_mask = 2
 spot_range = 12.0
 spot_attenuation = 0.81
-spot_angle = 61.0
+spot_angle = 53.0

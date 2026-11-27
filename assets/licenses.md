@@ -102,3 +102,7 @@ T17: короткий тон готовности процедурно синт�
 ## Зимние деревья CosmoTreeGen
 
 Ресурсы `assets/models/street/trees/spruce.res` и `ash.res` сгенерированы для проекта в Godot с помощью CosmoTreeGen © 2026 CosmonautFrog, [MIT](../addons/cosmo_tree_gen/LICENSE.md). Ясень основан на пресете `ash.tres`. Модели используют кору `bark.png` из аддона. Ели используют шейдер `leaves.gdshader` из аддона и текстуру `spruce_bough.png`, нарисованную для проекта.
+
+## Транспорт и фонарь, 28 ноября 2026
+
+Переданные модели Toyota Camry, Volkswagen Golf GTI, Volkswagen Polo и ЛАЗ-699 подготовлены в Blender. Авторы, ссылки, лицензии и изменения указаны в [атрибуции уличных моделей](models/street/LICENSES.md). Модель изогнутого фонаря построена в Blender для проекта по предоставленному чертежу.
