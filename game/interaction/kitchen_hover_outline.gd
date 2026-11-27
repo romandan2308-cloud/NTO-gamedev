@@ -2,6 +2,8 @@ class_name KitchenHoverOutline
 extends ColorRect
 
 const OUTLINE_SHADER: Shader = preload("res://assets/materials/kitchen_hover_outline.gdshader")
+const HINT_OFFSET := Vector2(10, 18)
+const VIEWPORT_PADDING: float = 6.0
 
 var _interaction: InteractionController
 var _rig: KitchenCameraRig
@@ -11,6 +13,7 @@ var _mask_material := StandardMaterial3D.new()
 var _target: KitchenFocusArea
 var _proxies: Dictionary[GeometryInstance3D, GeometryInstance3D] = {}
 var _pointer := Vector2.INF
+var _hint := Label.new()
 
 
 func configure(interaction: InteractionController, rig: KitchenCameraRig) -> void:
@@ -21,6 +24,14 @@ func configure(interaction: InteractionController, rig: KitchenCameraRig) -> voi
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_hint.name = "ZoomHint"
+	_hint.text = "Приблизить"
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.add_theme_font_size_override("font_size", 16)
+	_hint.add_theme_color_override("font_color", Color(1.0, 0.97, 0.91))
+	_hint.add_theme_color_override("font_outline_color", Color(0.06, 0.08, 0.1, 0.92))
+	_hint.add_theme_constant_override("outline_size", 3)
+	add_child(_hint)
 
 	_mask.own_world_3d = true
 	_mask.transparent_bg = true
@@ -63,6 +74,7 @@ func _physics_process(_delta: float) -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+	_position_hint()
 	var camera: Camera3D = _rig.camera
 	_mask_camera.global_transform = camera.global_transform
 	_mask_camera.keep_aspect = camera.keep_aspect
@@ -72,6 +84,15 @@ func _process(_delta: float) -> void:
 		proxy.visible = is_instance_valid(source) and source.is_visible_in_tree()
 		if proxy.visible:
 			proxy.global_transform = source.global_transform
+
+
+func _position_hint() -> void:
+	var bounds: Rect2 = get_viewport_rect().grow(-VIEWPORT_PADDING)
+	var hint_size: Vector2 = _hint.get_combined_minimum_size()
+	var point: Vector2 = _pointer + HINT_OFFSET
+	if point.y + hint_size.y > bounds.end.y:
+		point.y = _pointer.y - hint_size.y - HINT_OFFSET.y * 0.5
+	_hint.position = point.clamp(bounds.position, (bounds.end - hint_size).max(bounds.position)).round()
 
 
 func _set_target(target: KitchenFocusArea) -> void:
