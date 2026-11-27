@@ -51,6 +51,8 @@ func _run() -> void:
 			if not _check(_camera_below_ceiling(menu_camera, ceiling_bottom), "Камера меню пересекает потолок на пути к кухне"):
 				return
 			await process_frame
+			if not _check(root.get_camera_3d() != null, "При переходе на кухню пропала активная камера"):
+				return
 		if not _check(approached, "Камера меню не приближается к общему виду"):
 			return
 		await process_frame
