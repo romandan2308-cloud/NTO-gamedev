@@ -53,20 +53,14 @@ func run() -> void:
 	var board: Node3D = shift.get_node("World/Kitchen/Stations/Board1")
 	camera_steps.aim(rig, board.global_position)
 	await settle()
-	var badge_layer: Control = shift.get_node("Overlay/StationLabels")
-	var board_badge: PanelContainer = badge_layer.get_node("Board1")
-	expect(board_badge.is_visible_in_tree() and fits(board_badge) and (board_badge.get_child(0) as Label).text == "Доска 1 · №1",
-		"Подпись доски не показывает привязанный заказ целиком")
-	var placed: Array[Rect2] = [shift.preparation._hud.get_global_rect(), shift.grill._indicators.get_global_rect()]
-	for badge: PanelContainer in badge_layer.get_children():
-		if not badge.is_visible_in_tree():
-			continue
-		var rect: Rect2 = badge.get_global_rect()
-		var clear: bool = fits(badge) and badge.mouse_filter == Control.MOUSE_FILTER_IGNORE
-		for occupied: Rect2 in placed:
-			clear = clear and not rect.intersects(occupied)
-		expect(clear, "Подпись %s перекрывает UI или соседнюю подпись" % badge.name)
-		placed.append(rect)
+	var board_label: Label3D = board.get_node("Label")
+	expect(board_label.is_visible_in_tree() and rig.camera.is_position_in_frustum(board_label.global_position)
+		and board_label.text == "Доска 1\nЗаказ №1", "3D-подпись доски не показывает привязанный заказ")
+	expect(not shift.has_node("Overlay/StationLabels"), "Поверх 3D-подписей остались экранные плашки")
+	for station: Node in shift.get_node("World/Kitchen/Stations").get_children():
+		var label := station.get_node_or_null("Label") as Label3D
+		if label != null:
+			expect(label.is_visible_in_tree(), "Скрыта 3D-подпись станции " + str(station.name))
 	await capture("station-labels")
 	camera_steps.drag(rig, (rig._overview_drag - original_look) * KitchenCameraRig.DRAG_PIXELS)
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")

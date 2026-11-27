@@ -14,6 +14,15 @@ func _run() -> void:
 	var shift := current_scene as ShiftController
 	shift.set_process(false)
 	var street: Node3D = shift.get_node("World/Kitchen/WinterStreet")
+	var trees := street.get_node("WinterTrees")
+	var spruce: MeshInstance3D = trees.get_node("Spruce3")
+	var ash: MeshInstance3D = trees.get_node("Ash4")
+	_expect(trees.get_child_count() == 12 and spruce.mesh.get_surface_count() == 2 and ash.mesh.get_surface_count() == 1,
+		"На улице должны быть заснеженные ели и голые лиственные деревья")
+	for tree: MeshInstance3D in trees.get_children():
+		var bounds: AABB = tree.transform * tree.get_aabb()
+		_expect(tree.layers == 2 and bounds.position.y < -0.22 and bounds.end.y > 3.0,
+			"Дерево %s не на снегу или не освещено как уличный объект" % tree.name)
 	var traffic: Node3D = street.get_node("Traffic")
 	traffic.set_process(false)
 	var bus: Node3D = traffic.get_node("Bus")

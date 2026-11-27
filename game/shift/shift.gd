@@ -156,11 +156,6 @@ func _ready() -> void:
 	audio.configure(self)
 	_refresh_order_boards()
 	_sync_interaction_state()
-	var station_labels := preload("res://game/ui/kitchen_station_labels.gd").new()
-	station_labels.name = "StationLabels"
-	$Overlay.add_child(station_labels)
-	$Overlay.move_child(station_labels, 0)
-	station_labels.configure(self)
 
 
 func _process(delta: float) -> void:
