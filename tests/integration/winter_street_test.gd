@@ -27,24 +27,47 @@ func _run() -> void:
 	traffic.set_process(false)
 	var bus: Node3D = traffic.get_node("Bus")
 	var stop: Marker3D = traffic.get_node("BusStop")
-	var east: Node3D = traffic.get_node("Eastbound/GreySedan")
-	var west: Node3D = traffic.get_node("Westbound/DarkSUV")
+	var east: Node3D = traffic.get_node("Eastbound/EastCamry")
+	var west: Node3D = traffic.get_node("Westbound/Golf")
+	var polo: Node3D = traffic.get_node("Eastbound/Polo")
+	var west_camry: Node3D = traffic.get_node("Westbound/WestCamry")
+	for vehicle: Node3D in [east, west, polo, west_camry, bus]:
+		_expect(vehicle.find_children("Wheel*", "MeshInstance3D", true, false).size() == 4,
+			"У %s нет четырёх отдельных колёс" % vehicle.name)
+	var east_wheel := _first_wheel(east)
+	var west_wheel := _first_wheel(west)
+	var bus_wheel := _first_wheel(bus)
+	var lamp: Node3D = street.get_node("StreetLamps/Lamp5")
+	var light: SpotLight3D = lamp.get_node("StreetLight")
+	var lamp_mesh := lamp.get_node("GalvanizedPole").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	_expect(lamp_mesh.get_aabb().size.z > 2.5 and light.position.z < -2.0 and light.light_cull_mask == 2,
+		"Кронштейн фонаря или свет не вынесен над проезжей частью")
 	var initial_east: Vector3 = east.global_position
 	var initial_west: Vector3 = west.global_position
 	_expect(not bus.visible and street.get_node("PanelHouses").get_child_count() >= 2, "Дома не собраны или автобус появился до начала рейса")
 	traffic._process(1.0)
 	_expect(east.global_position.x > initial_east.x and west.global_position.x < initial_west.x, "Машины не движутся в противоположных направлениях")
 	_expect(is_equal_approx(east.global_position.z, initial_east.z) and is_equal_approx(west.global_position.z, initial_west.z), "Машины съехали с полос")
+	_expect(_roll_matches(east_wheel, east.global_position.x - initial_east.x)
+		and _roll_matches(west_wheel, initial_west.x - west.global_position.x),
+		"Колёса должны вращаться по пройденному расстоянию в обоих направлениях")
 	traffic._process(4.0)
 	var approach_x: float = bus.position.x
 	_expect(bus.visible and approach_x < stop.position.x - 10.0, "Автобус не появился на подъезде")
 	traffic._process(4.0)
 	_expect(bus.visible and bus.position.is_equal_approx(stop.position), "Автобус не остановился по маркеру напротив окна")
 	var east_at_stop: float = east.global_position.x
+	var bus_angle_at_stop: float = bus_wheel.rotation.x
+	_expect(_roll_matches(bus_wheel, bus.position.x + 35.0), "Колёса автобуса не следуют за торможением")
 	traffic._process(3.0)
 	_expect(bus.position.is_equal_approx(stop.position) and east.global_position.x != east_at_stop, "Остановка автобуса заморозила движение")
+	_expect(is_equal_approx(bus_wheel.rotation.x, bus_angle_at_stop), "Колёса автобуса движутся на остановке")
 	traffic._process(3.5)
 	_expect(bus.visible and bus.position.x > stop.position.x and is_equal_approx(bus.position.z, stop.position.z), "Автобус не выехал с остановки")
+	_expect(not is_equal_approx(bus_wheel.rotation.x, bus_angle_at_stop)
+		and _roll_matches(bus_wheel, bus.position.x + 35.0), "Колёса автобуса не возобновили вращение при отъезде")
+	_expect(_roll_matches(east_wheel, 15.5 * traffic.traffic_speed),
+		"Перенос машины на начало полосы нарушил вращение колёс")
 	traffic._process(10.0)
 	_expect(not bus.visible, "Автобус остался на улице между рейсами")
 	traffic._process(18.0)
@@ -69,6 +92,15 @@ func _run() -> void:
 	if _failures == 0:
 		print("PASS: зимняя улица, снег и рейс автобуса")
 	await AudioTestCleanup.finish(self, int(_failures > 0))
+
+
+func _first_wheel(vehicle: Node3D) -> MeshInstance3D:
+	return vehicle.find_children("WheelFrontLeft", "MeshInstance3D", true, false)[0] as MeshInstance3D
+
+
+func _roll_matches(wheel: MeshInstance3D, distance: float) -> bool:
+	var radius: float = wheel.get_aabb().size.y * 0.5
+	return is_zero_approx(angle_difference(wheel.rotation.x, fposmod(distance / radius, TAU)))
 
 
 func _expect(condition: bool, message: String) -> void:
