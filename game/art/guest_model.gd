@@ -20,7 +20,7 @@ static func create(profile: StringName, sequence: int) -> Node3D:
 	var look: int = NAMED.get(profile, EVERYDAY[posmod(sequence, EVERYDAY.size())])
 	var style: Dictionary = STYLES[look]
 	var person := Node3D.new()
-	person.scale = style.scale
+	person.scale = Vector3(style.scale) * 1.2
 	person.set_meta(&"look", look)
 	var coat := ArtShapes.material(Color(style.coat))
 	var accent := ArtShapes.material(Color(style.accent))

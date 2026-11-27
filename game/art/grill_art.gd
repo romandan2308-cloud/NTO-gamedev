@@ -6,8 +6,7 @@ var _lamps: Array[StandardMaterial3D] = []
 
 
 func _ready() -> void:
-	var steel := ShaderMaterial.new()
-	steel.shader = preload("res://assets/materials/steel.gdshader")
+	var steel: ShaderMaterial = preload("res://assets/materials/textured_steel.tres")
 	var graphite := ArtShapes.material(Color("#242729"), 0.45, 0.69)
 	var trim := ArtShapes.material(Color("#313a40"), 0.72, 0.46)
 	var ivory := ArtShapes.material(Color("#f0c596"), 0.0, 0.72)

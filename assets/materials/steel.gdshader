@@ -1,5 +1,6 @@
 shader_type spatial;
 
+uniform sampler2D wear_roughness : filter_linear_mipmap, repeat_enable;
 varying vec3 local_position;
 
 void vertex() {
@@ -18,5 +19,6 @@ void fragment() {
 	float haze = sin(cross_grain * 15.0 + p.x * 3.0) * sin(p.x * 6.7 + p.z * 11.0);
 	ALBEDO = vec3(0.44, 0.48, 0.51) + brush * 0.008 + scuffs * 0.024 + haze * 0.006;
 	METALLIC = 0.67;
-	ROUGHNESS = 0.43 + brush * 0.018 - scuffs * 0.07;
+	float wear = texture(wear_roughness, UV * 3.0).r;
+	ROUGHNESS = mix(0.31, 0.55, wear) + brush * 0.018 - scuffs * 0.07;
 }
