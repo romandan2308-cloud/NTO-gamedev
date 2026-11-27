@@ -1,0 +1,5 @@
+# Street models
+
+- **Russian panel house (asset)** by Yury Misiyuk ([Tim0](https://sketchfab.com/Tim0)). [Source](https://sketchfab.com/3d-models/russian-panel-house-asset-d537595db4bf4a60b955b31cde198432) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game uses one section of the submitted modular building. The section was aligned, merged, scaled and re-exported with smaller textures, simplified materials and a cool evening tint.
+- **Free Low Poly Vehicles Pack** by Raphael Gonçalves (rgsdev). [Source](https://opengameart.org/content/free-low-poly-vehicles-pack) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Bus, Sedan, Hatchback and SUV were converted from FBX to GLB, recentered at road height and fitted with emissive materials for their lights. The bus was recolored.
+- **Holiday Kit** by Kenney. [Source](https://kenney.nl/assets/holiday-kit) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Tree Snow A/B/C and Snow Pile are used with their shared color atlas and a cool evening tint.
