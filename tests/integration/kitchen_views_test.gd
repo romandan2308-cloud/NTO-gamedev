@@ -62,15 +62,15 @@ func _run() -> void:
 	if loaded.is_valid():
 		for ingredient: IngredientDefinition in loaded.catalog.ingredients:
 			_expect(areas.has(ingredient.id), "У продукта нет контейнера: %s" % ingredient.id)
-	_expect(rig.view_ids().size() == 6 and rig.current_view == &"overview", "Нет шести ракурсов или общего вида по умолчанию")
+	_expect(rig.view_ids().size() == 5 and not rig.has_view(&"preparation") and rig.current_view == &"overview", "Нет пяти ракурсов или общего вида по умолчанию")
 	var return_button: Button = shift.get_node("Overlay/Navigation/ReturnToOverview")
 	var outline: KitchenHoverOutline = shift.get_node("KitchenHoverOutline")
-	var board: KitchenFocusArea = areas[&"board_1"]
-	var board_position: Vector2 = rig.camera.unproject_position(board.global_position)
-	_send_motion(board_position)
+	var grill: KitchenFocusArea = areas[&"grill_1"]
+	LookSteps.aim(rig, grill.global_position)
+	_send_motion(rig.camera.unproject_position(grill.global_position))
 	await physics_frame
 	await physics_frame
-	_expect(outline.visible and outline._target == board and not outline._proxies.is_empty(), "Доска не подсвечена в общем виде")
+	_expect(outline.visible and outline._target == grill and not outline._proxies.is_empty(), "Гриль не подсвечен в общем виде")
 	_expect(rig.current_view == &"overview", "Наведение само переключило ракурс")
 	var help: Button = shift.get_node("Overlay/Margin/Controls/StartShiftButton")
 	_send_motion(help.get_global_rect().get_center())
@@ -87,11 +87,6 @@ func _run() -> void:
 		for station_id: StringName in areas:
 			_expect(areas[station_id].get_instance_id() == ids[station_id] and areas[station_id].global_transform == transforms[station_id], "Переключение меняет объект %s" % station_id)
 		_expect(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0, "Камера изменила состояние смены")
-		if id == &"board_1":
-			_send_motion(rig.camera.unproject_position(board.global_position))
-			await physics_frame
-			await physics_frame
-			_expect(not outline.visible and shift.interaction.camera_hover_target(rig.camera.unproject_position(board.global_position), rig) == null, "Контур остался на доске в её ракурсе")
 		if id == &"receipts":
 			_expect(shift.receipt.is_open(), "Бумажный чек не открывается нажатием")
 			await _click(shift.receipt.get_node("Modal/CenterContainer/Content/Close"))

@@ -184,7 +184,7 @@ func _test_ui() -> void:
 	_shift.set_process(false)
 	_shift.set_shortcuts_visible(true)
 	_shift.interaction.world_pressed.connect(func(_area: KitchenFocusArea, _point: Vector3) -> void: _world_presses += 1)
-	_shift._camera_rig.select_view(&"preparation")
+	_shift._camera_rig.select_view(&"overview")
 	await process_frame
 	await process_frame
 	await _click(_shift.receipt.get_node("ReceiptButton"))

@@ -37,6 +37,8 @@ func _run() -> void:
 	_expect(not root.physics_object_picking, "Остался второй обработчик object picking")
 	await _check_product_selection()
 	_expect(not _shift.has_node("Overlay/Margin/Controls/InspectButton"), "Кнопка осмотра осталась на панели")
+	_rig.select_view(&"grill")
+	await _settle()
 	await _click_button("Overlay/Navigation/ReturnToOverview")
 	_expect(_rig.current_view == &"overview" and _router.selected_ingredient_id.is_empty()
 		and _router.selected_station_id.is_empty(), "Общий вид не сбросил выбор")
@@ -184,7 +186,7 @@ func _check_product_selection() -> void:
 		_expect(_router.tool_mode == expected and _router.selected_ingredient() == ingredient, "Контейнер не выбрал соответствующий инструмент: %s" % ingredient.id)
 		_expect((_shift.get_node("Overlay/Navigation/ViewName") as Label).text.contains(ingredient.display_name), "Выбор продукта не отражён в UI")
 	var selected: StringName = _router.selected_ingredient_id
-	_rig.select_view(&"preparation")
+	_rig.select_view(&"overview")
 	await _click_at(_rig.camera.unproject_position(areas[&"board_1"].global_position))
 	_expect(_router.selected_station_id == &"board_1" and _router.selected_ingredient_id == selected, "Выбор доски потерял выбранный продукт")
 	var mode: InteractionController.ToolMode = _router.tool_mode

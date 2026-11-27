@@ -20,7 +20,7 @@ func run() -> void:
 				var uv := Vector2(0.25+0.1*(index%5),0.3+0.2*floorf(index/5.0))
 				shift.preparation.model.apply_ingredient(StringName("art:%d:%s:%d" % [number,line.id,index]),board,line.id,uv,line.amount/shift.preparation.model.source(line.id).rate/15.0)
 	shift.preparation.sync_views()
-	await capture(shift,&"preparation","assembly")
+	await capture(shift,&"overview","assembly")
 	for number: int in [1,2]:
 		var id := StringName(str(number))
 		for edge: StringName in OrderFulfillmentService.FOLD_EDGES:

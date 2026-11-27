@@ -34,9 +34,7 @@ func part1() -> void:
 	await lesson()
 	await ingredient(&"receipts", false)
 	await click(kitchen.receipt.get_node("Modal/CenterContainer/Content/Close"))
-	kitchen._camera_rig.select_view(&"preparation")
-	await process_frame
-	await process_frame
+	await click(kitchen.get_node("Overlay/Navigation/ReturnToOverview"))
 	await ingredient(&"plain_lavash")
 	tap(board_point(Vector2(0.5, 0.5)))
 	kitchen.observe()
@@ -66,7 +64,7 @@ func part1() -> void:
 		kitchen.set_process(false)
 		expect(kitchen.step == 6 and kitchen.economy.expenses < 50.0 and kitchen.preparation.model.dirt.has_residue and kitchen.fulfillment.all_dishes().size() == 1 and kitchen.orders.snapshots().size() == 1, "Восстановление дублирует ресурсы/расходы")
 	await lesson()
-	kitchen._camera_rig.select_view(&"preparation")
+	kitchen._camera_rig.select_view(&"overview")
 	await process_frame
 	await process_frame
 	await ingredient(&"mystery_filling")

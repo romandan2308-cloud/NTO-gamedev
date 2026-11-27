@@ -625,7 +625,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"board_1"
-view_id = &"preparation"
 display_name = "Доска 1"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Board1" unique_id=472926067]
@@ -652,7 +651,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"board_2"
-view_id = &"preparation"
 display_name = "Доска 2"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Board2" unique_id=55843686]
@@ -909,7 +907,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"chicken"
-view_id = &"preparation"
 display_name = "Курица"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_chicken" unique_id=512716091]
@@ -981,7 +978,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"beef"
-view_id = &"preparation"
 display_name = "Говядина"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_beef" unique_id=945568038]
@@ -1053,7 +1049,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"cucumber"
-view_id = &"preparation"
 display_name = "Огурцы"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_cucumber" unique_id=1746931718]
@@ -1125,7 +1120,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"pickled_cucumber"
-view_id = &"preparation"
 display_name = "Сол. огурцы"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=747600655]
@@ -1197,7 +1191,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"carrot"
-view_id = &"preparation"
 display_name = "Морковь"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_carrot" unique_id=905629057]
@@ -1269,7 +1262,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"fries"
-view_id = &"preparation"
 display_name = "Фри"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Ingredient_fries" unique_id=1258038299]
@@ -1341,7 +1333,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"basic_sauce"
-view_id = &"preparation"
 display_name = "Базовый соус"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce0" unique_id=206681285]
@@ -1377,7 +1368,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"cheese_sauce"
-view_id = &"preparation"
 display_name = "Сырный соус"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce1" unique_id=818047664]
@@ -1413,7 +1403,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"garlic_sauce"
-view_id = &"preparation"
 display_name = "Чесночный соус"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Sauce2" unique_id=902648843]
@@ -1449,7 +1438,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"plain_lavash"
-view_id = &"preparation"
 display_name = "Обычный лаваш"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Lavash0" unique_id=169113993]
@@ -1489,7 +1477,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"cheese_lavash"
-view_id = &"preparation"
 display_name = "Сырный лаваш"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Lavash1" unique_id=259361499]
@@ -1736,7 +1723,6 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"mystery_filling"
-view_id = &"preparation"
 display_name = "Таинственная начинка"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Mystery" unique_id=133245650]
@@ -1841,17 +1827,6 @@ script = ExtResource("3_view_marker")
 metadata/target = Vector3(0, 0.92, -0.32)
 metadata/display_name = "Общий вид"
 metadata/fov = 70.0
-
-[node name="preparation" type="Marker3D" parent="CameraRig/Views" unique_id=1062765172]
-position = Vector3(-0.69, 3.33, 3.77)
-script = ExtResource("3_view_marker")
-look_left_degrees = 2.2
-look_right_degrees = 2.2
-look_up_degrees = 0.8
-look_down_degrees = 1.3
-metadata/target = Vector3(-0.69, 1.05, 0.53)
-metadata/display_name = "Сборка"
-metadata/fov = 69.0
 
 [node name="grill" type="Marker3D" parent="CameraRig/Views" unique_id=815505314]
 position = Vector3(1.79, 2.5, 2.63)
