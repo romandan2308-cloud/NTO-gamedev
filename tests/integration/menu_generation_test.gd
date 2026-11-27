@@ -27,6 +27,9 @@ func _test_generator(catalog: GameDataCatalog) -> void:
 		for line: Dictionary in order.lines:
 			expect(not ids.has(line.id), "Повтор ингредиента")
 			ids[line.id] = true
+		expect(int(ids.has(&"chicken")) + int(ids.has(&"beef")) + int(ids.has(&"mystery_filling")) == 1, "Нужна одна основная начинка")
+		expect(ids.has(&"cucumber") != ids.has(&"pickled_cucumber"), "Нужен один вид огурца")
+		expect(ids.has(&"fries") != ids.has(&"carrot"), "Нужна одна хрустяшка")
 	var first: Dictionary = orders.snapshot(&"1")
 	for stock: Dictionary in inventory.stocks():
 		if not stock.unlimited:

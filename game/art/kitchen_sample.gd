@@ -2,8 +2,7 @@ class_name KitchenArtSample
 extends Node3D
 
 func configure(kitchen: Node3D) -> void:
-	var steel := ShaderMaterial.new()
-	steel.shader = preload("res://assets/materials/steel.gdshader")
+	var steel: ShaderMaterial = preload("res://assets/materials/textured_steel.tres")
 	kitchen.get_node("MainCounter/Surface").material_override = steel
 	# Законченный образец продукта в первой гастроёмкости.
 	var container: Node3D = kitchen.get_node("Stations/Ingredient_chicken")

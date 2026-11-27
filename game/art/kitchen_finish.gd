@@ -6,8 +6,7 @@ const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palett
 static func apply(kitchen: Node3D) -> void:
 	var wood := ShaderMaterial.new()
 	wood.shader = preload("res://assets/materials/wood.gdshader")
-	var steel := ShaderMaterial.new()
-	steel.shader = preload("res://assets/materials/steel.gdshader")
+	var steel: ShaderMaterial = preload("res://assets/materials/textured_steel.tres")
 	var dark := ArtShapes.material(Color("#212529"), 0.56, 0.69)
 	var cabinet := ArtShapes.material(Color(0.075,0.15,0.16),0.1,0.65)
 	var counter: MeshInstance3D = kitchen.get_node("MainCounter/Surface")

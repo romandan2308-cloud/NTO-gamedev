@@ -34,11 +34,10 @@ func generate(roast_override: StringName = &"") -> Dictionary:
 			weights.append(rules.meat_weights[id] if category == &"meat" else rules.cheese_lavash_weight if id == &"cheese_lavash" else 1.0 - rules.cheese_lavash_weight if category == &"lavash" else 1.0)
 		ingredients.append(_weighted(choices, weights))
 	var addons: Array[StringName] = _menu.category(&"addon")
-	var count: int = mini(_rng.randi_range(rules.min_addons, rules.max_addons), addons.size())
-	for index: int in range(count):
-		var picked: int = _rng.randi_range(0, addons.size() - 1)
-		ingredients.append(addons[picked])
-		addons.remove_at(picked)
+	for group: Array in [[&"cucumber", &"pickled_cucumber"], [&"fries", &"carrot"]]:
+		var choices := addons.filter(func(ingredient: StringName) -> bool: return ingredient in group)
+		if not choices.is_empty():
+			ingredients.append(choices[_rng.randi_range(0, choices.size() - 1)])
 	var id := StringName(str(_next_id))
 	var roast: StringName = &"normal" if _rng.randi_range(0, 1) == 0 else &"crispy"
 	if roast_override in [&"normal", &"crispy"]: roast = roast_override
