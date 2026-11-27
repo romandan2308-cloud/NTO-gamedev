@@ -38,7 +38,10 @@ func run() -> void:
 		ordinary.free()
 	expect(ordinary_shapes == [GuestModel.Look.HOODIE, GuestModel.Look.COMMUTER, GuestModel.Look.BEANIE, GuestModel.Look.WORKER],
 		"У обычных гостей повторяется модель")
-	var camera: Camera3D = shift.get_node("World/Kitchen/CameraRig").camera
+	var rig: KitchenCameraRig = shift._camera_rig
+	var queue_center: Vector3 = (shift.guests._queue_spot(1) + shift.guests._queue_spot(3)) * 0.5 + Vector3.UP * 1.6
+	preload("res://tests/support/kitchen_look_steps.gd").aim(rig, shift.guests.to_global(queue_center))
+	var camera: Camera3D = rig.camera
 	for guest: Node3D in shift.guests._guests.values():
 		expect(root.get_visible_rect().has_point(camera.unproject_position(guest.global_position + Vector3.UP*1.6)), "Голова гостя за кадром")
 	if "--capture" in OS.get_cmdline_user_args():

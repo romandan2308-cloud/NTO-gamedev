@@ -10,6 +10,10 @@ var _liquids: Dictionary[StringName, bool] = {}
 
 const TOP_GAP: float = 0.002
 const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
+const COUNTERS: Array[SurfaceDirt.Surface] = [
+	SurfaceDirt.Surface.COUNTER, SurfaceDirt.Surface.LAVASH_COUNTER,
+	SurfaceDirt.Surface.GRILL_COUNTER, SurfaceDirt.Surface.SERVICE_COUNTER,
+]
 
 
 func configure(shift: ShiftController) -> void:
@@ -18,9 +22,20 @@ func configure(shift: ShiftController) -> void:
 	_marks.name = "SurfaceDirt"
 	shift.get_node("World").add_child(_marks)
 	var kitchen: Node = shift.get_node("World/Kitchen")
-	_supports = [kitchen.get_node("MainCounter/Surface"), kitchen.get_node("Stations/Board1/Board"), kitchen.get_node("Stations/Board2/Board"), shift.get_node("World/Floor/Mesh")]
+	_supports = [
+		kitchen.get_node("MainCounter/Surface"), kitchen.get_node("Stations/Board1/Board"),
+		kitchen.get_node("Stations/Board2/Board"), shift.get_node("World/Floor/Mesh"),
+		kitchen.get_node("LavashCounter/Surface"), kitchen.get_node("GrillCounter/Surface"),
+		kitchen.get_node("ServiceCounter/Surface"),
+	]
 	for support: MeshInstance3D in _supports:
 		_outlines.append(_top_outline(support.mesh))
+	for surface_id: SurfaceDirt.Surface in COUNTERS:
+		_add_counter_area(_supports[surface_id])
+	shift.preparation.model.dirt.spilled.connect(_draw_spill)
+
+
+func _add_counter_area(counter: MeshInstance3D) -> void:
 	var area := KitchenFocusArea.new()
 	area.name = "WorkSurface"
 	area.station_id = &"work_surface"
@@ -28,14 +43,16 @@ func configure(shift: ShiftController) -> void:
 	area.collision_layer = 2
 	area.collision_mask = 0
 	area.monitoring = false
-	area.position = Vector3(0, 1.02, 0.4)
+	var bounds: AABB = counter.mesh.get_aabb()
+	var top: Vector3 = bounds.get_center()
+	top.y = bounds.end.y - 0.01
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(7.8, 0.02, 1.9)
+	shape.size = Vector3(bounds.size.x, 0.02, bounds.size.z)
 	collision.shape = shape
 	area.add_child(collision)
-	shift.get_node("World").add_child(area)
-	shift.preparation.model.dirt.spilled.connect(_draw_spill)
+	_shift.get_node("World").add_child(area)
+	area.global_transform = counter.global_transform.translated_local(top)
 
 
 func aim_at(station_id: StringName) -> Dictionary:
@@ -43,11 +60,15 @@ func aim_at(station_id: StringName) -> Dictionary:
 	match station_id:
 		&"board_1": surface_id = SurfaceDirt.Surface.BOARD_1
 		&"board_2": surface_id = SurfaceDirt.Surface.BOARD_2
-	var point: Variant = _project_to_top(surface_id)
-	if point == null and surface_id != SurfaceDirt.Surface.COUNTER:
-		surface_id = SurfaceDirt.Surface.COUNTER
-		point = _project_to_top(surface_id)
-	return {} if point == null else {"position": point, "surface_id": surface_id}
+	if surface_id != SurfaceDirt.Surface.COUNTER:
+		var board_point: Variant = _project_to_top(surface_id)
+		if board_point != null:
+			return {"position": board_point, "surface_id": surface_id}
+	for counter_id: SurfaceDirt.Surface in COUNTERS:
+		var point: Variant = _project_to_top(counter_id)
+		if point != null:
+			return {"position": point, "surface_id": counter_id}
+	return {}
 
 
 func _project_to_top(surface_id: SurfaceDirt.Surface) -> Variant:
@@ -76,14 +97,19 @@ func scatter(lost: Dictionary, source: Vector3, direction: Vector3) -> void:
 
 
 func _landing_under(at: Vector3) -> Dictionary:
-	for index: int in [SurfaceDirt.Surface.BOARD_1, SurfaceDirt.Surface.BOARD_2, SurfaceDirt.Surface.COUNTER]:
+	for index: int in [SurfaceDirt.Surface.BOARD_1, SurfaceDirt.Surface.BOARD_2] + COUNTERS:
 		var support: MeshInstance3D = _supports[index]
 		var local: Vector3 = support.to_local(at)
 		if Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _outlines[index]):
 			local.y = support.mesh.get_aabb().end.y
 			return {"position": support.to_global(local), "surface": index}
-	var point := Vector3(clampf(at.x, -4.92, 4.92), 0, clampf(at.z, -4.92, 4.92))
-	return {"position": point, "surface": SurfaceDirt.Surface.FLOOR}
+	var floor_mesh: MeshInstance3D = _supports[SurfaceDirt.Surface.FLOOR]
+	var floor_bounds: AABB = floor_mesh.mesh.get_aabb()
+	var point: Vector3 = floor_mesh.to_local(at)
+	point.x = clampf(point.x, floor_bounds.position.x + 0.08, floor_bounds.end.x - 0.08)
+	point.y = floor_bounds.end.y
+	point.z = clampf(point.z, floor_bounds.position.z + 0.08, floor_bounds.end.z - 0.08)
+	return {"position": floor_mesh.to_global(point), "surface": SurfaceDirt.Surface.FLOOR}
 
 
 func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer: int, launch_from: Vector3) -> void:

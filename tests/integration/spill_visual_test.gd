@@ -18,7 +18,7 @@ func _run() -> void:
 func _test_marks() -> void:
 	var support: MeshInstance3D = _shift.get_node("World/Kitchen/MainCounter/Surface")
 	var marks: Node3D = _shift.get_node("World/SurfaceDirt")
-	var counter_point := Vector3(0, 1.031, 1.08)
+	var counter_point := Vector3(0.25, 1.031, 1.08)
 	var cursor: Vector2 = _shift._camera_rig.camera.unproject_position(counter_point)
 	_send_button(cursor, true)
 	_shift.session.advance(0.3)

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const LookSteps = preload("res://tests/support/kitchen_look_steps.gd")
+
 var _checks: int = 0
 var _failures: int = 0
 
@@ -24,6 +26,7 @@ func _run() -> void:
 	_expect(rig.scene_file_path.is_empty() and rig.owner == kitchen and rig.camera.owner == kitchen, "Камера должна редактироваться в сцене кухни")
 	for marker: Node in rig.get_node("Views").get_children():
 		_expect(marker is KitchenViewMarker and marker.owner == kitchen, "Маркер должен редактироваться в сцене кухни")
+	_check_overview_drag(rig)
 	var camera_id: int = rig.camera.get_instance_id()
 	var kitchen_id: int = kitchen.get_instance_id()
 	var node_count: int = kitchen.find_children("*", "", true, false).size()
@@ -123,7 +126,7 @@ func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
 	var trash: KitchenFocusArea = kitchen.get_node("Stations/Trash")
 	var bin: AABB = _mesh_bounds(trash.get_node("Bin"))
 	var cabinet: AABB = _mesh_bounds(kitchen.get_node("MainCounter/Cabinet"))
-	_expect(bin.position.x >= cabinet.end.x, "Мусорка закрывает правый шкафчик")
+	_expect(bin.position.z >= cabinet.end.z, "Мусорка закрывает правый шкафчик")
 	var hood: AABB = _mesh_bounds(kitchen.get_node("Hood"))
 	var duct: AABB = _mesh_bounds(kitchen.get_node("HoodDuct"))
 	var flange: AABB = _mesh_bounds(kitchen.get_node("HoodDuct/CeilingPlate"))
@@ -141,7 +144,7 @@ func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
 			"Крепление рейки не соединяет её с кирпичной стеной: %s" % side)
 	var left: Node3D = shift.get_node("World/ArtSample/LeftPendant")
 	var right: Node3D = shift.get_node("World/ArtSample/RightPendant")
-	_expect(left.position.is_equal_approx(right.position * Vector3(-1, 1, 1)), "Лампы не висят симметрично")
+	_expect(is_equal_approx(left.position.x, kitchen.get_node("Stations/Board1").position.x) and is_equal_approx(right.position.x, kitchen.get_node("Stations/Board2").position.x), "Лампы не находятся над досками")
 	_expect(left.get_node("WorkLight") is SpotLight3D and right.get_node("WorkLight") is SpotLight3D, "Одна из ламп не освещает стол")
 
 
@@ -162,6 +165,7 @@ func _check_surface_materials(shift: ShiftController, room: Node3D) -> void:
 
 
 func _click_station(rig: KitchenCameraRig, area: KitchenFocusArea) -> void:
+	LookSteps.aim(rig, area.global_position)
 	var position: Vector2 = rig.camera.unproject_position(area.global_position)
 	_expect(not rig.camera.is_position_behind(area.global_position) and root.get_visible_rect().has_point(position), "Рабочая зона вне общего кадра: %s" % area.station_id)
 	_send_click(position)
@@ -170,9 +174,47 @@ func _click_station(rig: KitchenCameraRig, area: KitchenFocusArea) -> void:
 	await process_frame
 
 
+func _check_overview_drag(rig: KitchenCameraRig) -> void:
+	var base: Basis = rig.camera.basis
+	var position: Vector3 = rig.camera.position
+	LookSteps.motion(rig, Vector2(120, 85))
+	rig._process(1.0)
+	_expect(rig.camera.basis == base, "Общий вид вращается без ПКМ")
+	LookSteps.drag(rig, Vector2(35, 30))
+	var first_yaw: float = absf(rig._current_angles.y)
+	_expect(first_yaw > 0.0 and rig.camera.position == position, "ПКМ не вращает камеру вокруг маркера")
+	LookSteps.drag(rig, Vector2(420, 220))
+	var near_edge: Vector2 = rig._current_angles
+	LookSteps.drag(rig, Vector2(35, 30))
+	_expect(absf(rig._current_angles.y - near_edge.y) < first_yaw * 0.25, "Горизонтальная чувствительность не уменьшается у края")
+	_expect(absf(rig._current_angles.x - near_edge.x) < deg_to_rad(3.0), "Вертикальная чувствительность не уменьшается у края")
+	LookSteps.drag(rig, Vector2(2000, 2000))
+	_expect(is_equal_approx(rig._current_angles.y, -PI / 2.0), "Горизонтальный предел не равен 90°")
+	_expect(is_equal_approx(asin(-rig.camera.basis.z.y), -deg_to_rad(rig.overview_down_degrees)), "Нижний предел не соблюдён")
+	var held: Basis = rig.camera.basis
+	LookSteps.motion(rig, Vector2(-90, -90))
+	rig._process(1.0)
+	_expect(rig.camera.basis == held, "Ракурс сдвинулся после отпускания ПКМ")
+	LookSteps.drag(rig, Vector2(-2000, -2000))
+	_expect(is_equal_approx(rig._current_angles.y, PI / 2.0) and is_equal_approx(asin(-rig.camera.basis.z.y), deg_to_rad(rig.overview_up_degrees)), "Левый или верхний предел не соблюдён")
+	rig.select_view(&"phone")
+	var focus: Basis = rig.camera.basis
+	LookSteps.button(rig, true)
+	_expect(not rig.overview_dragging and rig.camera.basis == focus, "ПКМ включает свободное вращение в ракурсе предмета")
+	LookSteps.button(rig, false)
+	rig.select_view(&"overview")
+	_expect(is_equal_approx(rig._current_angles.y, PI / 2.0), "Переход к предмету сбросил выбранный угол общего вида")
+	LookSteps.button(rig, true)
+	_expect(rig.overview_dragging, "ПКМ не включил вращение после возврата")
+	rig.set_cursor_look_enabled(false)
+	_expect(not rig.overview_dragging, "Блокировка UI не отпустила указатель")
+	rig.set_cursor_look_enabled(true)
+	LookSteps.aim(rig, rig.to_global(rig.get_node("Views/overview").get_meta("target")))
+
+
 func _check_cursor_look(rig: KitchenCameraRig) -> void:
 	var marker: KitchenViewMarker = rig.get_node("Views/grill")
-	var base: Basis = rig.camera.basis
+	var base: Basis = rig._base_basis
 	var position: Vector3 = rig.camera.position
 	var size: Vector2 = root.get_visible_rect().size
 	for cursor: Vector2 in [Vector2.ZERO, size]:

@@ -1,7 +1,7 @@
 class_name SurfaceDirt
 extends RefCounted
 
-enum Surface { COUNTER, BOARD_1, BOARD_2, FLOOR }
+enum Surface { COUNTER, BOARD_1, BOARD_2, FLOOR, LAVASH_COUNTER, GRILL_COUNTER, SERVICE_COUNTER }
 signal spilled(ingredient: StringName, position: Vector3, key: Vector3i, layer: int, launch_from: Vector3)
 
 const CELL_SIZE: float = 0.08

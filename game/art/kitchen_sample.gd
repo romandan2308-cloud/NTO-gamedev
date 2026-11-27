@@ -28,24 +28,27 @@ func configure(kitchen: Node3D) -> void:
 		multimesh.set_instance_transform(index, Transform3D(basis, Vector3(rng.randf_range(-0.25,0.25),rng.randf_range(-0.02,0.04),rng.randf_range(-0.18,0.18))))
 	pieces.multimesh = multimesh
 	container.add_child(pieces)
-	_add_pendant_lights()
+	_add_pendant_lights(kitchen)
 	var guest: Node3D = GuestModel.create(&"normal", 0)
 	guest.name = "SampleGuest"
-	guest.position = Vector3(-2.4,0,-2.8)
+	guest.position = kitchen.get_node("Room/GuestQueueStart").position
 	add_child(guest)
 	guest.hide() # Образец показывается только в художественной проверке.
 
 
-func _add_pendant_lights() -> void:
+func _add_pendant_lights(kitchen: Node3D) -> void:
 	var shade := ArtShapes.material(Color(0.075, 0.095, 0.11), 0.3)
 	var glow := ArtShapes.material(Color(1.0, 0.65, 0.24))
 	glow.emission_enabled = true
 	glow.emission = Color(1.0, 0.55, 0.15)
 	glow.emission_energy_multiplier = 1.5
-	for x: float in [-1.7, 1.7]:
+	var ceiling: MeshInstance3D = kitchen.get_node("Room/Ceiling")
+	var ceiling_height: float = ceiling.position.y + ceiling.get_aabb().position.y
+	for index: int in [1, 2]:
+		var board: Node3D = kitchen.get_node("Stations/Board%d" % index)
 		var pendant := Node3D.new()
-		pendant.name = "LeftPendant" if x < 0.0 else "RightPendant"
-		pendant.position = Vector3(x, 3.55, 0.0)
+		pendant.name = "LeftPendant" if index == 1 else "RightPendant"
+		pendant.position = Vector3(board.position.x, ceiling_height - 0.45, 0.50)
 		add_child(pendant)
 		var lamp := ArtShapes.cylinder(pendant, "Shade", 0.28, 0.18, Vector3.ZERO, shade)
 		(lamp.mesh as CylinderMesh).top_radius = 0.13
