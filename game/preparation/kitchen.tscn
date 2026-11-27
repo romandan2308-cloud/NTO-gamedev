@@ -1769,7 +1769,7 @@ metadata/display_name = "Общий вид"
 metadata/fov = 66.0
 
 [node name="preparation" type="Marker3D" parent="CameraRig/Views" unique_id=1062765172]
-transform = Transform3D(1, 0, 0, 0, 0.91633475, 0.40041304, 0, -0.40041304, 0.91633475, 0, 2.5139403, 2.3758843)
+transform = Transform3D(1, 0, 0, 0, 0.99493885, 0.10048336, 0, -0.10048336, 0.99493885, 0, 2.5139403, 3.030852)
 script = ExtResource("3_view_marker")
 look_left_degrees = 5.0
 look_right_degrees = 5.0
@@ -1821,3 +1821,954 @@ look_down_degrees = 0.8
 metadata/target = Vector3(-4.05, 1.8, -0.9)
 metadata/display_name = "Телефон"
 metadata/fov = 52.0
+
+[node name="example" type="Node3D" parent="." unique_id=1010698465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.96634, 0, 0)
+
+[node name="стол лаваша с соусами" type="CSGBox3D" parent="example" unique_id=28729384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.3497934)
+size = Vector3(2, 1, 3)
+
+[node name="стол готовки и основных ингрединетов" type="CSGBox3D" parent="example" unique_id=107996118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.567132, 0, 0.5452018)
+size = Vector3(6.1467896, 1, 1.5)
+
+[node name="Lavash0" type="Area3D" parent="example" unique_id=1862268342]
+transform = Transform3D(0.011641077, 0, 0.9999322, 0, 1, 0, -0.9999322, 0, 0.011641077, -0.30011177, 1.0336902, 2.2806096)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"plain_lavash"
+view_id = &"preparation"
+display_name = "Обычный лаваш"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Lavash0" unique_id=1579698399]
+shape = SubResource("R69")
+
+[node name="Shelf" type="MeshInstance3D" parent="example/Lavash0" unique_id=1680432583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("R70")
+
+[node name="Sheet0" type="MeshInstance3D" parent="example/Lavash0" unique_id=1612569152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("R71")
+
+[node name="Sheet1" type="MeshInstance3D" parent="example/Lavash0" unique_id=1256242040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.042, 0)
+mesh = SubResource("R71")
+
+[node name="Sheet2" type="MeshInstance3D" parent="example/Lavash0" unique_id=1903816183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("R71")
+
+[node name="Label" type="Label3D" parent="example/Lavash0" unique_id=759218410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Обычный лаваш"
+font = ExtResource("8_font")
+font_size = 34
+outline_size = 8
+
+[node name="Lavash1" type="Area3D" parent="example" unique_id=424221098]
+transform = Transform3D(0.011641077, 0, 0.9999322, 0, 1, 0, -0.9999322, 0, 0.011641077, 0.31984615, 0.6436902, 2.287827)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"cheese_lavash"
+view_id = &"preparation"
+display_name = "Сырный лаваш"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Lavash1" unique_id=942571807]
+shape = SubResource("R69")
+
+[node name="Shelf" type="MeshInstance3D" parent="example/Lavash1" unique_id=1851242178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
+mesh = SubResource("R70")
+
+[node name="Sheet0" type="MeshInstance3D" parent="example/Lavash1" unique_id=2125828704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("R72")
+
+[node name="Sheet1" type="MeshInstance3D" parent="example/Lavash1" unique_id=394532984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.042, 0)
+mesh = SubResource("R72")
+
+[node name="Sheet2" type="MeshInstance3D" parent="example/Lavash1" unique_id=834952059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
+mesh = SubResource("R72")
+
+[node name="Label" type="Label3D" parent="example/Lavash1" unique_id=552022629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Сырный лаваш"
+font = ExtResource("8_font")
+font_size = 34
+outline_size = 8
+
+[node name="Sauce0" type="Area3D" parent="example" unique_id=1379239962]
+transform = Transform3D(0.56111586, 0, 0.8277373, 0, 1, 0, -0.8277373, 0, 0.56111586, -0.053186417, 0.8875241, 1.4542941)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"basic_sauce"
+view_id = &"preparation"
+display_name = "Базовый соус"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Sauce0" unique_id=287041628]
+shape = SubResource("R61")
+
+[node name="Bottle" type="MeshInstance3D" parent="example/Sauce0" unique_id=658340590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+mesh = SubResource("R62")
+
+[node name="Cap" type="MeshInstance3D" parent="example/Sauce0" unique_id=1739313184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("R63")
+
+[node name="Nozzle" type="MeshInstance3D" parent="example/Sauce0" unique_id=583703604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("R64")
+
+[node name="Label" type="Label3D" parent="example/Sauce0" unique_id=2091865662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Базовый"
+font = ExtResource("8_font")
+font_size = 30
+outline_size = 8
+
+[node name="Sauce1" type="Area3D" parent="example" unique_id=865388256]
+transform = Transform3D(0.56111586, 0, 0.8277373, 0, 1, 0, -0.8277373, 0, 0.56111586, 0.19931602, 0.8875241, 1.0818125)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"cheese_sauce"
+view_id = &"preparation"
+display_name = "Сырный соус"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Sauce1" unique_id=2076781983]
+shape = SubResource("R61")
+
+[node name="Bottle" type="MeshInstance3D" parent="example/Sauce1" unique_id=508800377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+mesh = SubResource("R65")
+
+[node name="Cap" type="MeshInstance3D" parent="example/Sauce1" unique_id=1842548151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("R66")
+
+[node name="Nozzle" type="MeshInstance3D" parent="example/Sauce1" unique_id=2124863556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("R64")
+
+[node name="Label" type="Label3D" parent="example/Sauce1" unique_id=1879115215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Сырный"
+font = ExtResource("8_font")
+font_size = 30
+outline_size = 8
+
+[node name="Sauce2" type="Area3D" parent="example" unique_id=1165013721]
+transform = Transform3D(0.56111586, 0, 0.8277373, 0, 1, 0, -0.8277373, 0, 0.56111586, 0.4518175, 0.8875241, 0.7093309)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"garlic_sauce"
+view_id = &"preparation"
+display_name = "Чесночный соус"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Sauce2" unique_id=1398860335]
+shape = SubResource("R61")
+
+[node name="Bottle" type="MeshInstance3D" parent="example/Sauce2" unique_id=237972687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+mesh = SubResource("R67")
+
+[node name="Cap" type="MeshInstance3D" parent="example/Sauce2" unique_id=1681177995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("R68")
+
+[node name="Nozzle" type="MeshInstance3D" parent="example/Sauce2" unique_id=1587444454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("R64")
+
+[node name="Label" type="Label3D" parent="example/Sauce2" unique_id=1257859974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Чесн."
+font = ExtResource("8_font")
+font_size = 30
+outline_size = 8
+
+[node name="Ingredient_chicken" type="Area3D" parent="example" unique_id=1006724845]
+transform = Transform3D(0.91350996, 0, 0.40681636, 0, 1, 0, -0.40681636, 0, 0.91350996, 0.8297863, 0.60570073, 0.26812306)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"chicken"
+view_id = &"preparation"
+display_name = "Курица"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Ingredient_chicken" unique_id=1915832771]
+shape = SubResource("R45")
+
+[node name="Bottom" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=1618235723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("R46")
+
+[node name="Front" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=413941314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
+mesh = SubResource("R47")
+
+[node name="Back" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=1453079647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
+mesh = SubResource("R47")
+
+[node name="Left" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=436854203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Right" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=1127399691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Contents" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=763088087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
+mesh = SubResource("R49")
+
+[node name="Portion0" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=420427497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
+mesh = SubResource("R50")
+
+[node name="Portion1" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=105790444]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
+mesh = SubResource("R50")
+
+[node name="Portion2" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=812528069]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
+mesh = SubResource("R50")
+
+[node name="Portion3" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=772753856]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
+mesh = SubResource("R50")
+
+[node name="Portion4" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=1028858113]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
+mesh = SubResource("R50")
+
+[node name="Portion5" type="MeshInstance3D" parent="example/Ingredient_chicken" unique_id=203250240]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
+mesh = SubResource("R50")
+
+[node name="Label" type="Label3D" parent="example/Ingredient_chicken" unique_id=1040128975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Курица"
+font = ExtResource("8_font")
+font_size = 40
+outline_size = 8
+
+[node name="Ingredient_beef" type="Area3D" parent="example" unique_id=27323897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5397863, 0.60570073, 0.09282687)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"beef"
+view_id = &"preparation"
+display_name = "Говядина"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Ingredient_beef" unique_id=1774706222]
+shape = SubResource("R45")
+
+[node name="Bottom" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=2104137985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("R46")
+
+[node name="Front" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=1229236170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
+mesh = SubResource("R47")
+
+[node name="Back" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=701824625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
+mesh = SubResource("R47")
+
+[node name="Left" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=904102803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Right" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=522449932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Contents" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=491499685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
+mesh = SubResource("R51")
+
+[node name="Portion0" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=458833065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
+mesh = SubResource("R52")
+
+[node name="Portion1" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=786590759]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
+mesh = SubResource("R52")
+
+[node name="Portion2" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=508295299]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
+mesh = SubResource("R52")
+
+[node name="Portion3" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=1246150936]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
+mesh = SubResource("R52")
+
+[node name="Portion4" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=1178007933]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
+mesh = SubResource("R52")
+
+[node name="Portion5" type="MeshInstance3D" parent="example/Ingredient_beef" unique_id=614399607]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
+mesh = SubResource("R52")
+
+[node name="Label" type="Label3D" parent="example/Ingredient_beef" unique_id=1898813105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Говядина"
+font = ExtResource("8_font")
+font_size = 40
+outline_size = 8
+
+[node name="Ingredient_cucumber" type="Area3D" parent="example" unique_id=1902076691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2497864, 0.60570073, 0.09282687)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"cucumber"
+view_id = &"preparation"
+display_name = "Огурцы"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Ingredient_cucumber" unique_id=2016171317]
+shape = SubResource("R45")
+
+[node name="Bottom" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=1720207674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("R46")
+
+[node name="Front" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=905195601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
+mesh = SubResource("R47")
+
+[node name="Back" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=1306117523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
+mesh = SubResource("R47")
+
+[node name="Left" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=1853686311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Right" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=181617010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Contents" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=1952099549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
+mesh = SubResource("R53")
+
+[node name="Portion0" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=1676708464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
+mesh = SubResource("R54")
+
+[node name="Portion1" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=635202617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.13)
+mesh = SubResource("R54")
+
+[node name="Portion2" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=1888582022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, -0.13)
+mesh = SubResource("R54")
+
+[node name="Portion3" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=1952988645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, 0.12)
+mesh = SubResource("R54")
+
+[node name="Portion4" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=2014481212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0.12)
+mesh = SubResource("R54")
+
+[node name="Portion5" type="MeshInstance3D" parent="example/Ingredient_cucumber" unique_id=589844351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
+mesh = SubResource("R54")
+
+[node name="Label" type="Label3D" parent="example/Ingredient_cucumber" unique_id=1627782330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Огурцы"
+font = ExtResource("8_font")
+font_size = 40
+outline_size = 8
+
+[node name="Ingredient_pickled_cucumber" type="Area3D" parent="example" unique_id=1234541913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9597864, 0.60570073, 0.09282687)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"pickled_cucumber"
+view_id = &"preparation"
+display_name = "Сол. огурцы"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Ingredient_pickled_cucumber" unique_id=6992706]
+shape = SubResource("R45")
+
+[node name="Bottom" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1052674733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("R46")
+
+[node name="Front" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1966654183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
+mesh = SubResource("R47")
+
+[node name="Back" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1069830838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
+mesh = SubResource("R47")
+
+[node name="Left" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1617300165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Right" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=840961255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Contents" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1031697298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
+mesh = SubResource("R55")
+
+[node name="Portion0" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1788157590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
+mesh = SubResource("R56")
+
+[node name="Portion1" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1371086028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -0.13)
+mesh = SubResource("R56")
+
+[node name="Portion2" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=818573157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, -0.13)
+mesh = SubResource("R56")
+
+[node name="Portion3" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=573247537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, 0.12)
+mesh = SubResource("R56")
+
+[node name="Portion4" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1935265637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0.12)
+mesh = SubResource("R56")
+
+[node name="Portion5" type="MeshInstance3D" parent="example/Ingredient_pickled_cucumber" unique_id=1505187292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
+mesh = SubResource("R56")
+
+[node name="Label" type="Label3D" parent="example/Ingredient_pickled_cucumber" unique_id=178738148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Сол. огурцы"
+font = ExtResource("8_font")
+font_size = 40
+outline_size = 8
+
+[node name="Ingredient_carrot" type="Area3D" parent="example" unique_id=660185150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6697865, 0.60570073, 0.09282687)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"carrot"
+view_id = &"preparation"
+display_name = "Морковь"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Ingredient_carrot" unique_id=862687941]
+shape = SubResource("R45")
+
+[node name="Bottom" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=1310249654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("R46")
+
+[node name="Front" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=1857305405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
+mesh = SubResource("R47")
+
+[node name="Back" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=1427774854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
+mesh = SubResource("R47")
+
+[node name="Left" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=1555707734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Right" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=129638673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Contents" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=3686720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
+mesh = SubResource("R57")
+
+[node name="Portion0" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=1752420492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
+mesh = SubResource("R58")
+
+[node name="Portion1" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=622869845]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
+mesh = SubResource("R58")
+
+[node name="Portion2" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=592102381]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
+mesh = SubResource("R58")
+
+[node name="Portion3" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=1970036571]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
+mesh = SubResource("R58")
+
+[node name="Portion4" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=2089026438]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
+mesh = SubResource("R58")
+
+[node name="Portion5" type="MeshInstance3D" parent="example/Ingredient_carrot" unique_id=1743136022]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
+mesh = SubResource("R58")
+
+[node name="Label" type="Label3D" parent="example/Ingredient_carrot" unique_id=665482160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Морковь"
+font = ExtResource("8_font")
+font_size = 40
+outline_size = 8
+
+[node name="Ingredient_fries" type="Area3D" parent="example" unique_id=1183846363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3797865, 0.60570073, 0.09282687)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"fries"
+view_id = &"preparation"
+display_name = "Фри"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Ingredient_fries" unique_id=723642580]
+shape = SubResource("R45")
+
+[node name="Bottom" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=799062214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("R46")
+
+[node name="Front" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=117819529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
+mesh = SubResource("R47")
+
+[node name="Back" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=1790784596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.275)
+mesh = SubResource("R47")
+
+[node name="Left" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=2065409798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Right" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=332916417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.335, 0, 0)
+mesh = SubResource("R48")
+
+[node name="Contents" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=1601793691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
+mesh = SubResource("R59")
+
+[node name="Portion0" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=756862909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.035, -0.13)
+mesh = SubResource("R60")
+
+[node name="Portion1" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=787993697]
+transform = Transform3D(0.97437006, 0, 0.22495104, 0, 1, 0, -0.22495104, 0, 0.97437006, 0, 0.035, -0.13)
+mesh = SubResource("R60")
+
+[node name="Portion2" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=700373967]
+transform = Transform3D(0.89879405, 0, 0.43837115, 0, 1, 0, -0.43837115, 0, 0.89879405, 0.2, 0.035, -0.13)
+mesh = SubResource("R60")
+
+[node name="Portion3" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=1267561646]
+transform = Transform3D(0.7771459, 0, 0.6293204, 0, 1, 0, -0.6293204, 0, 0.7771459, -0.2, 0.035, 0.12)
+mesh = SubResource("R60")
+
+[node name="Portion4" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=338862298]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, 0, 0.035, 0.12)
+mesh = SubResource("R60")
+
+[node name="Portion5" type="MeshInstance3D" parent="example/Ingredient_fries" unique_id=2129099729]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 0.2, 0.035, 0.12)
+mesh = SubResource("R60")
+
+[node name="Label" type="Label3D" parent="example/Ingredient_fries" unique_id=782612187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Фри"
+font = ExtResource("8_font")
+font_size = 40
+outline_size = 8
+
+[node name="Delivery1" type="Area3D" parent="example" unique_id=3588653]
+transform = Transform3D(0.86905485, 0, -0.49471557, 0, 1, 0, 0.49471557, 0, 0.86905485, 5.3827133, 0.6089301, 0.10629809)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"delivery_1"
+view_id = &"delivery"
+display_name = "Выдача 1"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Delivery1" unique_id=1648193795]
+shape = SubResource("R41")
+
+[node name="Bottom" type="MeshInstance3D" parent="example/Delivery1" unique_id=738392414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11, 0)
+mesh = SubResource("R42")
+
+[node name="Front" type="MeshInstance3D" parent="example/Delivery1" unique_id=610508439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.31)
+mesh = SubResource("R43")
+
+[node name="Back" type="MeshInstance3D" parent="example/Delivery1" unique_id=714585720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.31)
+mesh = SubResource("R43")
+
+[node name="Left" type="MeshInstance3D" parent="example/Delivery1" unique_id=1605729488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0, 0)
+mesh = SubResource("R44")
+
+[node name="Right" type="MeshInstance3D" parent="example/Delivery1" unique_id=1103181363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
+mesh = SubResource("R44")
+
+[node name="Label" type="Label3D" parent="example/Delivery1" unique_id=1495336825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Выдача 1"
+font = ExtResource("8_font")
+font_size = 48
+outline_size = 8
+
+[node name="CashRegister" type="Area3D" parent="example" unique_id=923623166]
+transform = Transform3D(0.5691791, 0, -0.8222137, 0, 1, 0, 0.8222137, 0, 0.5691791, 6.294939, 0.796049, 0.6164485)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"cash_register"
+view_id = &"delivery"
+display_name = "Касса"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/CashRegister" unique_id=1752458463]
+shape = SubResource("R74")
+
+[node name="Base" type="MeshInstance3D" parent="example/CashRegister" unique_id=1826382571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
+mesh = SubResource("R75")
+
+[node name="Stand" type="MeshInstance3D" parent="example/CashRegister" unique_id=1586859368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.08)
+mesh = SubResource("R76")
+
+[node name="Frame" type="MeshInstance3D" parent="example/CashRegister" unique_id=1943885915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("R77")
+
+[node name="Screen" type="MeshInstance3D" parent="example/CashRegister" unique_id=166045886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.075)
+mesh = SubResource("R78")
+
+[node name="Label" type="Label3D" parent="example/CashRegister" unique_id=507407258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.12)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Касса"
+font = ExtResource("8_font")
+font_size = 52
+outline_size = 8
+
+[node name="grill components" type="Node3D" parent="example" unique_id=1524777664]
+transform = Transform3D(0.08879003, 0, -0.99605036, 0, 1, 0, 0.99605036, 0, 0.08879003, 6.1734314, 0.23492742, -2.426216)
+
+[node name="Grill1" type="Area3D" parent="example/grill components" unique_id=1872315181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.272087, 0.70696986, 0.72841007)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"grill_1"
+view_id = &"grill"
+display_name = "Гриль 1"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/grill components/Grill1" unique_id=786058164]
+shape = SubResource("R33")
+
+[node name="Plate" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=938592456]
+mesh = SubResource("R34")
+
+[node name="Ridge0" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=1126756539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.43)
+mesh = SubResource("R35")
+
+[node name="Ridge1" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=1745504656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.344)
+mesh = SubResource("R35")
+
+[node name="Ridge2" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=733108172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.258)
+mesh = SubResource("R35")
+
+[node name="Ridge3" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=921293992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.172)
+mesh = SubResource("R35")
+
+[node name="Ridge4" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=1601858655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.086)
+mesh = SubResource("R35")
+
+[node name="Ridge5" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=1825556476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -5.551115e-17)
+mesh = SubResource("R35")
+
+[node name="Ridge6" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=11116692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.086)
+mesh = SubResource("R35")
+
+[node name="Ridge7" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=1784399322]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.172)
+mesh = SubResource("R35")
+
+[node name="Ridge8" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=1163291006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.258)
+mesh = SubResource("R35")
+
+[node name="Ridge9" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=507303696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.344)
+mesh = SubResource("R35")
+
+[node name="Ridge10" type="MeshInstance3D" parent="example/grill components/Grill1" unique_id=675260826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
+mesh = SubResource("R35")
+
+[node name="Label" type="Label3D" parent="example/grill components/Grill1" unique_id=1434411627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Гриль 1"
+font = ExtResource("8_font")
+font_size = 48
+outline_size = 8
+
+[node name="Grill2" type="Area3D" parent="example/grill components" unique_id=1295458534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.192087, 0.70696986, 0.72841007)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"grill_2"
+view_id = &"grill"
+display_name = "Гриль 2"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/grill components/Grill2" unique_id=158586794]
+shape = SubResource("R33")
+
+[node name="Plate" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=1667272514]
+mesh = SubResource("R34")
+
+[node name="Ridge0" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=881457807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.43)
+mesh = SubResource("R35")
+
+[node name="Ridge1" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=380353054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.344)
+mesh = SubResource("R35")
+
+[node name="Ridge2" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=1522608377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.258)
+mesh = SubResource("R35")
+
+[node name="Ridge3" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=827789762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.172)
+mesh = SubResource("R35")
+
+[node name="Ridge4" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=1430852975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.086)
+mesh = SubResource("R35")
+
+[node name="Ridge5" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=604059077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -5.551115e-17)
+mesh = SubResource("R35")
+
+[node name="Ridge6" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=463068491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.086)
+mesh = SubResource("R35")
+
+[node name="Ridge7" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=376910345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.172)
+mesh = SubResource("R35")
+
+[node name="Ridge8" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=232996964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.258)
+mesh = SubResource("R35")
+
+[node name="Ridge9" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=1973637491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.344)
+mesh = SubResource("R35")
+
+[node name="Ridge10" type="MeshInstance3D" parent="example/grill components/Grill2" unique_id=1434360124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
+mesh = SubResource("R35")
+
+[node name="Label" type="Label3D" parent="example/grill components/Grill2" unique_id=1462595231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Гриль 2"
+font = ExtResource("8_font")
+font_size = 48
+outline_size = 8
+
+[node name="GrillBase" type="MeshInstance3D" parent="example/grill components" unique_id=793213207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7420864, 0.47696996, 0.72841007)
+mesh = SubResource("R36")
+
+[node name="Details" type="Node3D" parent="example/grill components/GrillBase" unique_id=119364894]
+script = ExtResource("10_grill")
+
+[node name="Rotisserie" type="Node3D" parent="example/grill components" unique_id=897469925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.062087, 0.3019699, 0.66341007)
+script = ExtResource("4_rotisserie")
+
+[node name="Hood" type="MeshInstance3D" parent="example/grill components" unique_id=1727470630]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7420864, 1.92697, 0.67841005)
+mesh = SubResource("R39")
+
+[node name="HoodDuct" type="MeshInstance3D" parent="example/grill components" unique_id=1762813412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7420864, 2.67697, 0.45841005)
+mesh = SubResource("R40")
+
+[node name="CeilingPlate" type="MeshInstance3D" parent="example/grill components/HoodDuct" unique_id=748880280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("HoodCeilingPlate")
+
+[node name="GrillLight" type="OmniLight3D" parent="example/grill components" unique_id=487040905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.692087, 1.5769699, 0.87841004)
+light_color = Color(1, 0.73, 0.4, 1)
+omni_range = 2.5
+
+[node name="CSGBox3D" type="CSGBox3D" parent="example" unique_id=32389144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8231506, 0.096541405, 2.4417036)
+size = Vector3(1.7475586, 1, 2.6000977)
+
+[node name="Board2" type="Area3D" parent="example" unique_id=1750483065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.902254, 0.47819984, 0.8)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"board_2"
+view_id = &"preparation"
+display_name = "Доска 2"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Board2" unique_id=991872986]
+shape = SubResource("R31")
+
+[node name="Board" type="MeshInstance3D" parent="example/Board2" unique_id=1362475259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28930187, 0, 0)
+mesh = SubResource("R32")
+
+[node name="Label" type="Label3D" parent="example/Board2" unique_id=1668232827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Доска 2"
+font = ExtResource("8_font")
+font_size = 48
+outline_size = 8
+
+[node name="Board1" type="Area3D" parent="example" unique_id=790369697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.030489, 0.47446918, 0.8984919)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_focus")
+station_id = &"board_1"
+view_id = &"preparation"
+display_name = "Доска 1"
+
+[node name="FocusShape" type="CollisionShape3D" parent="example/Board1" unique_id=182341728]
+shape = SubResource("R31")
+
+[node name="Board" type="MeshInstance3D" parent="example/Board1" unique_id=1741808085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.09451473)
+mesh = SubResource("R32")
+
+[node name="Label" type="Label3D" parent="example/Board1" unique_id=1103833139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(1, 0.94, 0.81, 1)
+outline_modulate = Color(0.025, 0.03, 0.04, 1)
+text = "Доска 1"
+font = ExtResource("8_font")
+font_size = 48
+outline_size = 8
+
+[node name="Marker3D" type="Marker3D" parent="example" unique_id=626221425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.721593, 1.8883046, 2.2783306)
