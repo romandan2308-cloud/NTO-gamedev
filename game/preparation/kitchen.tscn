@@ -2,30 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dtnp8txnrt1s4" path="res://game/interaction/kitchen_focus_area.gd" id="1_focus"]
 [ext_resource type="Script" uid="uid://cfuqocncf52uk" path="res://game/interaction/kitchen_camera_rig.gd" id="1_rig"]
-[ext_resource type="Script" path="res://game/interaction/kitchen_view_marker.gd" id="3_view_marker"]
-[ext_resource type="Script" path="res://game/art/rotisserie_display.gd" id="4_rotisserie"]
+[ext_resource type="Script" uid="uid://dbnodkntm2xm" path="res://game/interaction/kitchen_view_marker.gd" id="3_view_marker"]
+[ext_resource type="Script" uid="uid://cpfnlao46iy4c" path="res://game/art/rotisserie_display.gd" id="4_rotisserie"]
 [ext_resource type="Material" path="res://assets/materials/kitchen_brick.tres" id="5_brick"]
-
-[ext_resource type="Texture2D" path="res://assets/textures/environment/kiosk_neon.png" id="6_neon"]
-
-[ext_resource type="Script" path="res://game/customers/guest_door.gd" id="7_door"]
-
-[ext_resource type="FontFile" path="res://assets/fonts/fredoka-one-cyrillic.ttf" id="8_font"]
-[ext_resource type="Script" path="res://game/shift/wall_clock.gd" id="9_clock"]
-
-[ext_resource type="Script" path="res://game/art/grill_art.gd" id="10_grill"]
-
-[sub_resource type="BoxMesh" id="RightWallFrontMesh"]
-material = ExtResource("5_brick")
-size = Vector3(0.16, 4, 7.02)
-
-[sub_resource type="BoxMesh" id="RightWallRearMesh"]
-material = ExtResource("5_brick")
-size = Vector3(0.16, 4, 0.66)
-
-[sub_resource type="BoxMesh" id="RightWallLintelMesh"]
-material = ExtResource("5_brick")
-size = Vector3(0.16, 1.43, 1.22)
+[ext_resource type="Texture2D" uid="uid://bksbobxhjhgo6" path="res://assets/textures/environment/kiosk_neon.png" id="6_neon"]
+[ext_resource type="Script" uid="uid://bdf2dycgk50qe" path="res://game/customers/guest_door.gd" id="7_door"]
+[ext_resource type="FontFile" uid="uid://bjyxgm3j40gbp" path="res://assets/fonts/fredoka-one-cyrillic.ttf" id="8_font"]
+[ext_resource type="Script" uid="uid://dkqy6mobgf1cc" path="res://game/shift/wall_clock.gd" id="9_clock"]
+[ext_resource type="Script" uid="uid://bsplm76phdk3f" path="res://game/art/grill_art.gd" id="10_grill"]
 
 [sub_resource type="BoxMesh" id="R20"]
 material = ExtResource("5_brick")
@@ -43,6 +27,18 @@ size = Vector3(0.8, 4, 0.16)
 material = ExtResource("5_brick")
 size = Vector3(0.16, 4, 8.9)
 
+[sub_resource type="BoxMesh" id="RightWallFrontMesh"]
+material = ExtResource("5_brick")
+size = Vector3(0.16, 4, 7.02)
+
+[sub_resource type="BoxMesh" id="RightWallRearMesh"]
+material = ExtResource("5_brick")
+size = Vector3(0.16, 4, 0.66)
+
+[sub_resource type="BoxMesh" id="RightWallLintelMesh"]
+material = ExtResource("5_brick")
+size = Vector3(0.16, 1.43, 1.22)
+
 [sub_resource type="StandardMaterial3D" id="CeilingMaterial"]
 albedo_color = Color(0.25, 0.22, 0.19, 1)
 roughness = 0.94
@@ -50,11 +46,6 @@ roughness = 0.94
 [sub_resource type="BoxMesh" id="CeilingMesh"]
 material = SubResource("CeilingMaterial")
 size = Vector3(9.45, 0.12, 8.9)
-
-[sub_resource type="StandardMaterial3D" id="R6"]
-albedo_color = Color(0.035, 0.075, 0.15, 1)
-metallic = 0.15
-roughness = 0.8
 
 [sub_resource type="StandardMaterial3D" id="WindowGlass"]
 transparency = 1
@@ -348,6 +339,11 @@ size = Vector3(0.13, 0.35, 0.14)
 material = SubResource("R2")
 size = Vector3(0.7, 0.5, 0.13)
 
+[sub_resource type="StandardMaterial3D" id="R6"]
+albedo_color = Color(0.035, 0.075, 0.15, 1)
+metallic = 0.15
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="R78"]
 material = SubResource("R6")
 size = Vector3(0.59, 0.39, 0.025)
@@ -430,7 +426,7 @@ size = Vector3(2.15, 0.32, 1.4)
 
 [sub_resource type="BoxMesh" id="R40"]
 material = SubResource("R9")
-size = Vector3(0.7, 1.20, 0.6)
+size = Vector3(0.7, 1.2, 0.6)
 
 [sub_resource type="BoxMesh" id="HoodCeilingPlate"]
 material = SubResource("R9")
@@ -448,47 +444,57 @@ size = Vector3(0.055, 0.6, 1.07)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -3.7)
 mesh = SubResource("R20")
 
-[node name="BackWallTop" type="MeshInstance3D" parent="Room"]
-position = Vector3(0, 3.65, -3.7)
+[node name="BackWallTop" type="MeshInstance3D" parent="Room" unique_id=1321001406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, -3.7)
 mesh = SubResource("BackWallTopMesh")
 
-[node name="BackWallLeft" type="MeshInstance3D" parent="Room"]
-position = Vector3(-4.3, 2, -3.7)
+[node name="BackWallLeft" type="MeshInstance3D" parent="Room" unique_id=205599591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 2, -3.7)
 mesh = SubResource("BackWallSideMesh")
 
-[node name="BackWallRight" type="MeshInstance3D" parent="Room"]
-position = Vector3(4.3, 2, -3.7)
+[node name="BackWallRight" type="MeshInstance3D" parent="Room" unique_id=1918744426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 2, -3.7)
 mesh = SubResource("BackWallSideMesh")
 
 [node name="LeftWall" type="MeshInstance3D" parent="Room" unique_id=1917284435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 2, 0.7)
 mesh = SubResource("R21")
 
+[node name="WallNeon" type="Sprite3D" parent="Room/LeftWall" unique_id=1533378308]
+transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, 0.11, 0.77, -1.78)
+cast_shadow = 0
+pixel_size = 0.00255
+texture_filter = 5
+texture = ExtResource("6_neon")
+
+[node name="BrickGlow" type="OmniLight3D" parent="Room/LeftWall/WallNeon" unique_id=1760763059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.38)
+light_color = Color(1, 0.27, 0.07, 1)
+light_energy = 0.65
+omni_range = 1.8
+
 [node name="RightWall" type="MeshInstance3D" parent="Room" unique_id=1151084603]
-position = Vector3(4.65, 2.0, 1.64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2, 1.64)
 mesh = SubResource("RightWallFrontMesh")
 
-[node name="RightWallRear" type="MeshInstance3D" parent="Room"]
-position = Vector3(4.65, 2.0, -3.42)
+[node name="RightWallRear" type="MeshInstance3D" parent="Room" unique_id=2017308930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2, -3.42)
 mesh = SubResource("RightWallRearMesh")
 
-[node name="RightWallLintel" type="MeshInstance3D" parent="Room"]
-position = Vector3(4.65, 3.285, -2.48)
+[node name="RightWallLintel" type="MeshInstance3D" parent="Room" unique_id=1874005839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 3.285, -2.48)
 mesh = SubResource("RightWallLintelMesh")
 
-[node name="WallClock" type="Node3D" parent="Room"]
-position = Vector3(4.497, 3.18, 0.12)
-rotation = Vector3(0, -1.5707963, 0)
-scale = Vector3(0.91, 0.91, 0.91)
+[node name="WallClock" type="Node3D" parent="Room" unique_id=711123336]
+transform = Transform3D(6.8703095e-08, 0, -0.91, 0, 0.91, 0, 0.91, 0, 6.8703095e-08, 4.497, 3.18, 0.12)
 script = ExtResource("9_clock")
 
-[node name="GuestDoor" type="Node3D" parent="Room"]
-position = Vector3(4.65, 0, -2.48)
-rotation = Vector3(0, -1.5707963, 0)
+[node name="GuestDoor" type="Node3D" parent="Room" unique_id=127464265]
+transform = Transform3D(7.54979e-08, 0, -1, 0, 1, 0, 1, 0, 7.54979e-08, 4.65, 0, -2.48)
 script = ExtResource("7_door")
 
-[node name="Ceiling" type="MeshInstance3D" parent="Room"]
-position = Vector3(0, 4.06, 0.7)
+[node name="Ceiling" type="MeshInstance3D" parent="Room" unique_id=610866651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.06, 0.7)
 cast_shadow = 0
 mesh = SubResource("CeilingMesh")
 
@@ -516,20 +522,6 @@ mesh = SubResource("R24")
 [node name="WindowFrameTop" type="MeshInstance3D" parent="Room" unique_id=56110128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -3.54)
 mesh = SubResource("R24")
-
-[node name="WallNeon" type="Sprite3D" parent="Room/LeftWall"]
-position = Vector3(0.11, 0.77, -1.78)
-rotation = Vector3(0, 1.5707963, 0)
-texture = ExtResource("6_neon")
-pixel_size = 0.00255
-texture_filter = 5
-cast_shadow = 0
-
-[node name="BrickGlow" type="OmniLight3D" parent="Room/LeftWall/WallNeon"]
-position = Vector3(0, 0, 0.38)
-light_color = Color(1, 0.27, 0.07, 1)
-light_energy = 0.65
-omni_range = 1.8
 
 [node name="MainCounter" type="StaticBody3D" parent="." unique_id=1063574284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.3)
@@ -576,13 +568,13 @@ shape = SubResource("R31")
 mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board1" unique_id=181484115]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Доска 1"
+font = ExtResource("8_font")
 font_size = 48
 outline_size = 8
 
@@ -603,13 +595,13 @@ shape = SubResource("R31")
 mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board2" unique_id=2042291019]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Доска 2"
+font = ExtResource("8_font")
 font_size = 48
 outline_size = 8
 
@@ -674,13 +666,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill1" unique_id=295966625]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Гриль 1"
+font = ExtResource("8_font")
 font_size = 48
 outline_size = 8
 
@@ -745,13 +737,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.43)
 mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill2" unique_id=1804771470]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Гриль 2"
+font = ExtResource("8_font")
 font_size = 48
 outline_size = 8
 
@@ -789,13 +781,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery1" unique_id=306837650]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Выдача 1"
+font = ExtResource("8_font")
 font_size = 48
 outline_size = 8
 
@@ -833,13 +825,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0, 0)
 mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery2" unique_id=1268334310]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Выдача 2"
+font = ExtResource("8_font")
 font_size = 48
 outline_size = 8
 
@@ -905,13 +897,13 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R50")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_chicken" unique_id=458595005]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Курица"
+font = ExtResource("8_font")
 font_size = 40
 outline_size = 8
 
@@ -977,13 +969,13 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R52")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_beef" unique_id=1208162539]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Говядина"
+font = ExtResource("8_font")
 font_size = 40
 outline_size = 8
 
@@ -1049,13 +1041,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R54")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_cucumber" unique_id=446738022]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Огурцы"
+font = ExtResource("8_font")
 font_size = 40
 outline_size = 8
 
@@ -1121,13 +1113,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.035, 0.12)
 mesh = SubResource("R56")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=844554981]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Сол. огурцы"
+font = ExtResource("8_font")
 font_size = 40
 outline_size = 8
 
@@ -1193,13 +1185,13 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R58")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_carrot" unique_id=72662926]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Морковь"
+font = ExtResource("8_font")
 font_size = 40
 outline_size = 8
 
@@ -1265,13 +1257,13 @@ transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.4226
 mesh = SubResource("R60")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_fries" unique_id=827958184]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Фри"
+font = ExtResource("8_font")
 font_size = 40
 outline_size = 8
 
@@ -1301,13 +1293,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce0" unique_id=539531350]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Базовый"
+font = ExtResource("8_font")
 font_size = 30
 outline_size = 8
 
@@ -1337,13 +1329,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce1" unique_id=1343223966]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Сырный"
+font = ExtResource("8_font")
 font_size = 30
 outline_size = 8
 
@@ -1373,13 +1365,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce2" unique_id=894761139]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Чесн."
+font = ExtResource("8_font")
 font_size = 30
 outline_size = 8
 
@@ -1413,13 +1405,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R71")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash0" unique_id=1856235831]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Обычный лаваш"
+font = ExtResource("8_font")
 font_size = 34
 outline_size = 8
 
@@ -1453,13 +1445,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.014, 0)
 mesh = SubResource("R72")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash1" unique_id=1987860857]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Сырный лаваш"
+font = ExtResource("8_font")
 font_size = 34
 outline_size = 8
 
@@ -1493,13 +1485,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.075)
 mesh = SubResource("R78")
 
 [node name="Label" type="Label3D" parent="Stations/CashRegister" unique_id=12065647]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.12)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Касса"
+font = ExtResource("8_font")
 font_size = 52
 outline_size = 8
 
@@ -1514,37 +1506,37 @@ view_id = &"orders"
 display_name = "Рейка чеков"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Receipts" unique_id=1884567699]
-position = Vector3(0, -0.06, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
 shape = SubResource("R79")
 
 [node name="Rail" type="MeshInstance3D" parent="Stations/Receipts" unique_id=1202550493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 mesh = SubResource("R80")
 
-[node name="Mount" type="Node3D" parent="Stations/Receipts"]
+[node name="Mount" type="Node3D" parent="Stations/Receipts" unique_id=2047746558]
 
-[node name="LeftPlate" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
-position = Vector3(-0.58, 0.60, -1.25)
+[node name="LeftPlate" type="MeshInstance3D" parent="Stations/Receipts/Mount" unique_id=1971195006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.6, -1.25)
 mesh = SubResource("ReceiptMountPlate")
 
-[node name="LeftArm" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
-position = Vector3(-0.58, 0.60, -0.625)
+[node name="LeftArm" type="MeshInstance3D" parent="Stations/Receipts/Mount" unique_id=1670870059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.6, -0.625)
 mesh = SubResource("ReceiptMountArm")
 
-[node name="LeftHanger" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
-position = Vector3(-0.58, 0.50, 0)
+[node name="LeftHanger" type="MeshInstance3D" parent="Stations/Receipts/Mount" unique_id=356608797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.5, 0)
 mesh = SubResource("ReceiptMountHanger")
 
-[node name="RightPlate" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
-position = Vector3(0.58, 0.60, -1.25)
+[node name="RightPlate" type="MeshInstance3D" parent="Stations/Receipts/Mount" unique_id=1859835942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.6, -1.25)
 mesh = SubResource("ReceiptMountPlate")
 
-[node name="RightArm" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
-position = Vector3(0.58, 0.60, -0.625)
+[node name="RightArm" type="MeshInstance3D" parent="Stations/Receipts/Mount" unique_id=691009322]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.6, -0.625)
 mesh = SubResource("ReceiptMountArm")
 
-[node name="RightHanger" type="MeshInstance3D" parent="Stations/Receipts/Mount"]
-position = Vector3(0.58, 0.50, 0)
+[node name="RightHanger" type="MeshInstance3D" parent="Stations/Receipts/Mount" unique_id=1268006120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.5, 0)
 mesh = SubResource("ReceiptMountHanger")
 
 [node name="Paper0" type="MeshInstance3D" parent="Stations/Receipts" unique_id=2124287215]
@@ -1624,24 +1616,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.22, 0.13)
 mesh = SubResource("R87")
 
 [node name="Label" type="Label3D" parent="Stations/Phone" unique_id=1461445210]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0.15)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Телефон"
+font = ExtResource("8_font")
 font_size = 46
 outline_size = 8
 
 [node name="Trash" type="Area3D" parent="Stations" unique_id=809502803]
-transform = Transform3D(0.64, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0.58, 1.30)
+transform = Transform3D(0.64, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0.58, 1.3)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
 script = ExtResource("1_focus")
 station_id = &"trash"
-view_id = &"overview"
 display_name = "Мусор"
 
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Trash" unique_id=569024920]
@@ -1659,18 +1650,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.615, 0)
 mesh = SubResource("R91")
 
 [node name="Label" type="Label3D" parent="Stations/Trash" unique_id=393285970]
-font = ExtResource("8_font")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.46)
 pixel_size = 0.003
 billboard = 1
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "МУСОР"
+font = ExtResource("8_font")
 font_size = 46
 outline_size = 8
 
 [node name="Mystery" type="Area3D" parent="Stations" unique_id=754928270]
-position = Vector3(1.44, 1.17, -0.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 1.17, -0.48)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -1682,52 +1673,46 @@ display_name = "Таинственная начинка"
 [node name="FocusShape" type="CollisionShape3D" parent="Stations/Mystery" unique_id=133245650]
 shape = SubResource("R92")
 
-[node name="Bottom" type="MeshInstance3D" parent="Stations/Mystery"]
-position = Vector3(0, -0.11, 0)
-scale = Vector3(0.9, 1, 0.84)
+[node name="Bottom" type="MeshInstance3D" parent="Stations/Mystery" unique_id=506841859]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.84, 0, -0.11, 0)
 mesh = SubResource("R46")
 
-[node name="Front" type="MeshInstance3D" parent="Stations/Mystery"]
-position = Vector3(0, -0.01, 0.229)
-scale = Vector3(0.9, 1, 1)
+[node name="Front" type="MeshInstance3D" parent="Stations/Mystery" unique_id=896594075]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.229)
 mesh = SubResource("R47")
 
-[node name="Back" type="MeshInstance3D" parent="Stations/Mystery"]
-position = Vector3(0, -0.01, -0.229)
-scale = Vector3(0.9, 1, 1)
+[node name="Back" type="MeshInstance3D" parent="Stations/Mystery" unique_id=258872647]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.229)
 mesh = SubResource("R47")
 
-[node name="Left" type="MeshInstance3D" parent="Stations/Mystery"]
-position = Vector3(-0.30, -0.01, 0)
-scale = Vector3(1, 1, 0.84)
+[node name="Left" type="MeshInstance3D" parent="Stations/Mystery" unique_id=699005020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.84, -0.3, -0.01, 0)
 mesh = SubResource("R48")
 
-[node name="Right" type="MeshInstance3D" parent="Stations/Mystery"]
-position = Vector3(0.30, -0.01, 0)
-scale = Vector3(1, 1, 0.84)
+[node name="Right" type="MeshInstance3D" parent="Stations/Mystery" unique_id=1342099199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.84, 0.3, -0.01, 0)
 mesh = SubResource("R48")
 
 [node name="Label" type="Label3D" parent="Stations/Mystery" unique_id=1797166562]
-font = ExtResource("8_font")
-position = Vector3(0, 0.09, 0.282)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.282)
 pixel_size = 0.0025
 billboard = 1
 modulate = Color(0.88, 0.72, 1, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Таинственная
 начинка"
-font_size = 32
+font = ExtResource("8_font")
 outline_size = 8
 
 [node name="GrillBase" type="MeshInstance3D" parent="." unique_id=1591592657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.2, 0.05)
 mesh = SubResource("R36")
 
-[node name="Details" type="Node3D" parent="GrillBase"]
+[node name="Details" type="Node3D" parent="GrillBase" unique_id=636733617]
 script = ExtResource("10_grill")
 
-[node name="Rotisserie" type="Node3D" parent="."]
-position = Vector3(4.17, 1.025, -0.015)
+[node name="Rotisserie" type="Node3D" parent="." unique_id=1405316103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.17, 1.025, -0.015)
 script = ExtResource("4_rotisserie")
 
 [node name="Hood" type="MeshInstance3D" parent="." unique_id=1838410740]
@@ -1735,11 +1720,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.65, 0)
 mesh = SubResource("R39")
 
 [node name="HoodDuct" type="MeshInstance3D" parent="." unique_id=761597186]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.40, -0.22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.4, -0.22)
 mesh = SubResource("R40")
 
-[node name="CeilingPlate" type="MeshInstance3D" parent="HoodDuct"]
-position = Vector3(0, 0.58, 0)
+[node name="CeilingPlate" type="MeshInstance3D" parent="HoodDuct" unique_id=314490857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
 mesh = SubResource("HoodCeilingPlate")
 
 [node name="RackLeg-4.02" type="MeshInstance3D" parent="." unique_id=717363987]
@@ -1776,24 +1761,21 @@ far = 80.0
 [node name="Views" type="Node3D" parent="CameraRig" unique_id=2143336789]
 
 [node name="overview" type="Marker3D" parent="CameraRig/Views" unique_id=328232301]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.631011, 3.2802324)
 script = ExtResource("3_view_marker")
-look_left_degrees = 2.0
-look_right_degrees = 2.0
-look_up_degrees = 1.0
 look_down_degrees = 1.5
 metadata/target = Vector3(0, 1.3, -0.4)
 metadata/display_name = "Общий вид"
 metadata/fov = 66.0
 
 [node name="preparation" type="Marker3D" parent="CameraRig/Views" unique_id=1062765172]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 3.92)
+transform = Transform3D(1, 0, 0, 0, 0.91633475, 0.40041304, 0, -0.40041304, 0.91633475, 0, 2.5139403, 2.3758843)
 script = ExtResource("3_view_marker")
-look_left_degrees = 2.2
-look_right_degrees = 2.2
+look_left_degrees = 5.0
+look_right_degrees = 5.0
 look_up_degrees = 0.8
-look_down_degrees = 1.3
-metadata/target = Vector3(0, 1.60, 0.2)
+look_down_degrees = 5.0
+metadata/target = Vector3(0, 1.6, 0.2)
 metadata/display_name = "Сборка"
 metadata/fov = 62.0
 
@@ -1813,9 +1795,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.51, 1.43)
 script = ExtResource("3_view_marker")
 look_left_degrees = 1.8
 look_right_degrees = 2.4
-look_up_degrees = 1.0
 look_down_degrees = 1.2
-metadata/target = Vector3(0.59, 1.50, -1.7)
+metadata/target = Vector3(0.59, 1.5, -1.7)
 metadata/display_name = "Выдача"
 metadata/fov = 65.0
 
@@ -1826,7 +1807,7 @@ look_left_degrees = 1.2
 look_right_degrees = 1.8
 look_up_degrees = 0.7
 look_down_degrees = 0.8
-metadata/target = Vector3(-0.90, 2.99, -2.35)
+metadata/target = Vector3(-0.9, 2.99, -2.35)
 metadata/display_name = "Чеки"
 metadata/fov = 52.0
 

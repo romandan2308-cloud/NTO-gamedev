@@ -1,9 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bpjg0wsp0a31n"]
 
-[ext_resource type="Script" path="res://game/shift/kitchen_world.gd" id="world_script"]
 [ext_resource type="PackedScene" uid="uid://cb2oj1lm8b47t" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
-[ext_resource type="Shader" path="res://assets/materials/rain_city.gdshader" id="4_city"]
 [ext_resource type="Material" path="res://assets/materials/kitchen_floor.tres" id="5_floor"]
+[ext_resource type="Script" uid="uid://c3cniuaf73i6l" path="res://game/shift/kitchen_world.gd" id="world_script"]
 
 [sub_resource type="Environment" id="Environment_kitchen"]
 background_mode = 1
@@ -12,13 +11,6 @@ ambient_light_source = 2
 ambient_light_color = Color(1, 0.88, 0.72, 1)
 ambient_light_energy = 0.45
 tonemap_mode = 2
-
-[sub_resource type="ShaderMaterial" id="CityMaterial"]
-shader = ExtResource("4_city")
-
-[sub_resource type="QuadMesh" id="CityMesh"]
-material = SubResource("CityMaterial")
-size = Vector2(24, 9)
 
 [sub_resource type="PlaneMesh" id="Mesh_floor"]
 material = ExtResource("5_floor")
@@ -49,8 +41,3 @@ mesh = SubResource("Mesh_floor")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1044123294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("Shape_floor")
-
-[node name="RainyDistrict" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.5, -11)
-cast_shadow = 0
-mesh = SubResource("CityMesh")
