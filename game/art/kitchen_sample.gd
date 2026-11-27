@@ -14,10 +14,8 @@ func configure(kitchen: Node3D) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	var chunk := PrismMesh.new()
 	chunk.size = Vector3(0.10,0.055,0.045)
-	var chicken := ArtShapes.material(Color.WHITE)
 	var palette: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
-	palette.tint(chicken, &"chicken")
-	chunk.material = chicken
+	chunk.material = palette.food_material(&"chicken")
 	multimesh.mesh = chunk
 	multimesh.instance_count = 42
 	var rng := RandomNumberGenerator.new()
@@ -36,11 +34,6 @@ func configure(kitchen: Node3D) -> void:
 
 
 func _add_pendant_lights(kitchen: Node3D) -> void:
-	var shade := ArtShapes.material(Color(0.075, 0.095, 0.11), 0.3)
-	var glow := ArtShapes.material(Color(1.0, 0.65, 0.24))
-	glow.emission_enabled = true
-	glow.emission = Color(1.0, 0.55, 0.15)
-	glow.emission_energy_multiplier = 1.5
 	var ceiling: MeshInstance3D = kitchen.get_node("Room/Ceiling")
 	var ceiling_height: float = ceiling.position.y + ceiling.get_aabb().position.y
 	for index: int in [1, 2]:
@@ -49,15 +42,12 @@ func _add_pendant_lights(kitchen: Node3D) -> void:
 		pendant.name = "LeftPendant" if index == 1 else "RightPendant"
 		pendant.position = Vector3(board.position.x, ceiling_height - 0.45, 0.50)
 		add_child(pendant)
-		var lamp := ArtShapes.cylinder(pendant, "Shade", 0.28, 0.18, Vector3.ZERO, shade)
-		(lamp.mesh as CylinderMesh).top_radius = 0.13
-		ArtShapes.cylinder(pendant, "Glow", 0.24, 0.025, Vector3(0, -0.10, 0), glow)
-		ArtShapes.cylinder(pendant, "Cord", 0.012, 0.36, Vector3(0, 0.27, 0), shade)
+		pendant.add_child(preload("res://assets/models/kitchen/enamel_pendant.glb").instantiate())
 		var light := SpotLight3D.new()
 		light.name = "WorkLight"
 		light.position.y = -0.13
 		light.rotation_degrees.x = -90.0
-		light.light_color = Color(1.0, 0.75, 0.46)
+		light.light_color = Color(1.0, 0.89, 0.75)
 		light.light_energy = 0.38
 		light.spot_range = 3.2
 		light.spot_angle = 48.0

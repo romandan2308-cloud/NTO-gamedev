@@ -6,11 +6,19 @@ const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palett
 static func apply(kitchen: Node3D) -> void:
 	var wood := ShaderMaterial.new()
 	wood.shader = preload("res://assets/materials/wood.gdshader")
+	wood.set_shader_parameter("beech", preload("res://assets/textures/kitchen/beech.jpg"))
 	var steel: ShaderMaterial = preload("res://assets/materials/textured_steel.tres")
 	var dark := ArtShapes.material(Color("#212529"), 0.56, 0.69)
 	var cabinet := ArtShapes.material(Color(0.075,0.15,0.16),0.1,0.65)
 	var counter: MeshInstance3D = kitchen.get_node("MainCounter/Surface")
 	var steel_edge := ArtShapes.material(Color("#556067"), 0.68, 0.4)
+	var hood: MeshInstance3D = kitchen.get_node("Hood")
+	var bottom: float = hood.get_aabb().position.y
+	ArtShapes.box(hood, "FilterRecess", Vector3(1.92, 0.025, 1.04), Vector3(0, bottom, 0), dark)
+	for i: int in 14:
+		var baffle := ArtShapes.box(hood, "FilterBlade%d" % i, Vector3(0.09, 0.033, 0.98),
+			Vector3((i - 6.5) * 0.132, bottom - 0.021, 0), steel)
+		baffle.rotation.z = 0.22
 	var top_size: Vector3 = counter.get_aabb().size
 	ArtShapes.box(counter, "RolledFrontEdge", Vector3(top_size.x - 0.08, 0.031, 0.042), Vector3(0, 0.056, top_size.z * 0.5 - 0.006), steel_edge)
 	ArtShapes.box(counter, "FrontSeam", Vector3(top_size.x - 0.09, 0.012, 0.016), Vector3(0, -0.057, top_size.z * 0.5 + 0.001), steel_edge)
@@ -35,7 +43,13 @@ static func apply(kitchen: Node3D) -> void:
 	for station: Node in kitchen.get_node("Stations").get_children():
 		if not station is KitchenFocusArea: continue
 		var id: StringName = station.station_id
-		if String(id).begins_with("grill_"):
+		if id in [&"plain_lavash", &"cheese_lavash"]:
+			var bread := ArtShapes.material(Color.WHITE if id == &"plain_lavash" else Color("#efc17e"))
+			bread.albedo_texture = preload("res://assets/textures/kitchen/flatbread.jpg")
+			for sheet: Node in station.get_children():
+				if sheet is MeshInstance3D and String(sheet.name).begins_with("Sheet"):
+					sheet.material_override = bread
+		elif String(id).begins_with("grill_"):
 			for child: Node in station.get_children():
 				if child is MeshInstance3D: child.material_override = dark
 		elif String(id).begins_with("delivery_"):
@@ -44,6 +58,15 @@ static func apply(kitchen: Node3D) -> void:
 		elif id in [&"chicken",&"beef",&"cucumber",&"pickled_cucumber",&"carrot",&"fries", IngredientPalette.MYSTERY]:
 			for child: Node in station.get_children():
 				if child is MeshInstance3D and child.name in [&"Bottom",&"Front",&"Back",&"Left",&"Right"]: child.material_override = steel
+			for edge_name: String in ["Front", "Back", "Left", "Right"]:
+				var wall: MeshInstance3D = station.get_node(edge_name)
+				var wall_size := wall.get_aabb().size
+				var rim := ArtShapes.cylinder(wall, "RolledLip", 0.013, maxf(wall_size.x, wall_size.z),
+					Vector3.UP * wall_size.y * 0.5, steel_edge, 12)
+				if wall_size.x > wall_size.z:
+					rim.rotation.z = PI / 2
+				else:
+					rim.rotation.x = PI / 2
 			if id != &"chicken": _food(station, id)
 
 static func _food(station: Node3D, id: StringName) -> void:
@@ -65,7 +88,8 @@ static func _food(station: Node3D, id: StringName) -> void:
 		slice.top_radius = 0.055
 		slice.bottom_radius = 0.055
 		slice.height = 0.018
-		slice.radial_segments = 10
+		slice.radial_segments = 24
+		slice.rings = 0
 		mesh = slice
 	elif id in [&"carrot",&"beef"]:
 		var chunk := PrismMesh.new()
@@ -75,9 +99,7 @@ static func _food(station: Node3D, id: StringName) -> void:
 		var stick := BoxMesh.new()
 		stick.size = Vector3(0.032,0.03,0.19)
 		mesh = stick
-	var material := ArtShapes.material(Color.WHITE)
-	PALETTE.tint(material, id)
-	mesh.material = material
+	mesh.material = PALETTE.food_material(id)
 	var pieces := MultiMeshInstance3D.new()
 	pieces.name = "StyledFood"
 	var mm := MultiMesh.new()
@@ -87,7 +109,8 @@ static func _food(station: Node3D, id: StringName) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = String(id).hash()
 	for index: int in range(38):
-		var basis := Basis(Vector3.UP,rng.randf_range(-PI,PI))
+		var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).rotated(Vector3.RIGHT, rng.randf_range(-0.21, 0.21))
+		basis = basis.scaled(Vector3.ONE * rng.randf_range(0.81, 1.08))
 		mm.set_instance_transform(index,Transform3D(basis,Vector3(rng.randf_range(-0.24,0.24),rng.randf_range(-0.025,0.025),rng.randf_range(-0.17,0.17))))
 	pieces.multimesh = mm
 	station.add_child(pieces)

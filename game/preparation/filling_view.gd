@@ -393,9 +393,9 @@ func _piece_size(ingredient: StringName) -> Vector3:
 
 
 func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:
-	var material := StandardMaterial3D.new()
-	PALETTE.tint(material, ingredient)
-	material.roughness = 0.22 if sauce else 0.85
+	var material := PALETTE.food_material(ingredient)
+	if sauce:
+		material.roughness = 0.22
 	var mesh: Mesh
 	if sauce:
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -405,7 +405,8 @@ func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:
 		slice.top_radius = 0.5
 		slice.bottom_radius = 0.5
 		slice.height = 1.0
-		slice.radial_segments = 10
+		slice.radial_segments = 24
+		slice.rings = 0
 		mesh = slice
 	elif ingredient in [&"chicken", &"beef", &"mystery_filling"]:
 		var nugget := SphereMesh.new()
