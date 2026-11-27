@@ -14,6 +14,7 @@ const STEP_SAMPLES: Array[AudioStream] = [
 ]
 enum ExitStage { REACTION, BACK_LANE, DOORWAY, TURN, OPENING, OUTSIDE, CLOSING }
 var _door: GuestDoor
+var _queue_start: Marker3D
 var _exit_order: StringName
 var _door_motion: float = 0.0
 var _approaching: Node3D
@@ -27,6 +28,7 @@ var _footsteps := AudioStreamRandomizer.new()
 func configure(shift: ShiftController) -> void:
 	_shift = shift
 	_door = shift.get_node("World/Kitchen/Room/GuestDoor")
+	_queue_start = shift.get_node("World/Kitchen/Room/GuestQueueStart")
 	_footsteps.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
 	_footsteps.random_pitch = 1.06
 	for sample: AudioStream in STEP_SAMPLES:
@@ -120,7 +122,8 @@ func blocks_admission() -> bool:
 
 
 func _queue_spot(slot: int) -> Vector3:
-	return Vector3(-2.4 + slot * 1.2, 0, _door.inside().z)
+	var offset: int = slot if slot < 2 else 1 - slot
+	return to_local(_queue_start.global_position) + Vector3.RIGHT * (offset * 1.2)
 
 
 func _sync_approach(walk: Dictionary) -> void:

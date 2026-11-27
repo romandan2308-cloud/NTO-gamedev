@@ -62,7 +62,10 @@ func _test_physics_and_pickup() -> void:
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect(_shift.fulfillment.held_order == &"1", "UI вызвал физическое отпускание")
 	# Настоящее мировое нажатие вне Area3D, не команда модели.
-	var release_point: Vector2 = rig.camera.unproject_position(Vector3(0, 1.7, 2.95))
+	var release_target := Vector3(0, 1.70, 1.91)
+	var look_steps = preload("res://tests/support/kitchen_look_steps.gd")
+	look_steps.aim(rig, release_target)
+	var release_point: Vector2 = rig.camera.unproject_position(release_target)
 	var navigation: Control = _shift.get_node("Overlay/Navigation")
 	_expect(not navigation.get_global_rect().has_point(release_point), "Точка отпускания попала на панель ракурсов")
 	_expect(_shift.interaction._pick(release_point).is_empty(), "Тест свободного падения попал в рабочую зону")
@@ -102,15 +105,17 @@ func _test_physics_and_pickup() -> void:
 	body.sleeping = false
 	for frame: int in range(4):
 		await physics_frame
-	_expect(FallingDishBody.RULES.reachable.has_point(body.global_position) and body.global_position.z > 2.0, "Объект вне области не возвращён на доступный пол")
+	_expect(FallingDishBody.RULES.reachable.has_point(body.global_position) and is_equal_approx(body.global_position.z, FallingDishBody.RULES.recovery_position.z), "Объект вне области не возвращён на доступный пол")
 	_expect(_shift.fulfillment.dish(&"1").falls == 1 and _shift.fulfillment.dish(&"1").id == dish_id and _shift.economy.expenses == 43.0, "Восстановление изменило ID, штраф или расходы")
 	body.global_position = Vector3(0, 0.05, 0)
 	body.sleeping = false
 	for frame: int in range(4):
 		await physics_frame
-	_expect(body.global_position.z > 2.0 and _shift.fulfillment.dish(&"1").falls == 1, "Блюдо под шкафом осталось недоступным/получило второй штраф")
+	_expect(is_equal_approx(body.global_position.z, FallingDishBody.RULES.recovery_position.z) and _shift.fulfillment.dish(&"1").falls == 1, "Блюдо под шкафом осталось недоступным/получило второй штраф")
 	await _capture_floor("recovered")
-	var point: Vector2 = rig.camera.unproject_position(body.global_position + Vector3(0, 0.18, 0))
+	var pickup_target: Vector3 = body.global_position + Vector3(0, 0.18, 0)
+	look_steps.aim(rig, pickup_target)
+	var point: Vector2 = rig.camera.unproject_position(pickup_target)
 	_send_button(point, true)
 	_send_button(point, false)
 	await _settle()

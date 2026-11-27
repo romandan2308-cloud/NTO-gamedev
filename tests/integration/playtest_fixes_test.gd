@@ -50,7 +50,7 @@ func _run() -> void:
 	_shift.fulfillment.pickup(&"1")
 	_shift.interaction.select_tool(InteractionController.ToolMode.CARRY)
 	_shift.preparation.sync_views()
-	var point: Vector2 = rig.camera.unproject_position(Vector3(0, 1.03, 1.15))
+	var point: Vector2 = rig.camera.unproject_position(Vector3(0.25, 1.03, 1.15))
 	var hit: Dictionary = _shift.interaction._pick(point)
 	_expect(not hit.is_empty() and hit.collider.station_id == &"work_surface", "Не выбрана свободная столешница для отпускания")
 	var camera_pose: Transform3D = rig.camera.global_transform

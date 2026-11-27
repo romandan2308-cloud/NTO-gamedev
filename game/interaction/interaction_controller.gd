@@ -151,7 +151,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func camera_hover_target(position: Vector2, rig: KitchenCameraRig) -> KitchenFocusArea:
-	if not _enabled or _ui_blocked or _world_gesture or carrying_dish:
+	if not _enabled or _ui_blocked or _world_gesture or carrying_dish or rig.overview_dragging:
 		return null
 	var target := _pick(position).get("collider") as KitchenFocusArea
 	if target == null or not _can_request_view(target) or target.view_id == rig.current_view:

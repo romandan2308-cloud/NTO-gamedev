@@ -7,6 +7,7 @@ var _shift: ShiftController
 var _tracked: StringName
 var _shake_distance: float = 0.0
 var _last_point: Vector3 = Vector3.ZERO
+var _last_camera_basis: Basis = Basis.IDENTITY
 var _cooldown: float = 0.0
 
 
@@ -25,13 +26,18 @@ func _process(delta: float) -> void:
 		return
 	var camera: Camera3D = _shift._camera_rig.camera
 	var cursor: Vector2 = _shift.interaction.pointer_position
+	var origin: Vector3 = camera.project_ray_origin(cursor)
+	var direction_to_cursor: Vector3 = camera.project_ray_normal(cursor)
 	var plane := Plane(Vector3.UP, 1.7)
-	var point: Variant = plane.intersects_ray(camera.project_ray_origin(cursor), camera.project_ray_normal(cursor))
-	if point == null:
-		return
+	var hit: Variant = plane.intersects_ray(origin, direction_to_cursor)
+	var point: Vector3 = origin + direction_to_cursor * 3.0
+	if hit != null and origin.distance_squared_to(hit) < 9.0:
+		point = hit
 	var host: Node3D = _shift.get_node("World/CarriedDish")
 	host.global_position = point
-	if _tracked != order or delta <= 0.0:
+	var rotating_view: bool = not _last_camera_basis.is_equal_approx(camera.global_basis)
+	_last_camera_basis = camera.global_basis
+	if _tracked != order or delta <= 0.0 or rotating_view or _shift._camera_rig.overview_dragging:
 		_tracked = order
 		_last_point = point
 		_shake_distance = 0.0

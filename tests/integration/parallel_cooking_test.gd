@@ -1,5 +1,7 @@
 extends "res://tests/integration/preparation_test.gd"
 
+const LookSteps = preload("res://tests/support/kitchen_look_steps.gd")
+
 
 func _run() -> void:
 	create_timer(90.0 if "--capture" in OS.get_cmdline_user_args() else 25.0).timeout.connect(func() -> void:
@@ -131,7 +133,10 @@ func _move(from: StringName, to: StringName) -> void:
 	for slot: StringName in [from, to]:
 		for area: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 			if area is KitchenFocusArea and area.station_id == slot:
-				var point: Vector2 = rig.camera.unproject_position(area.to_global(Vector3(0, 0.22 if slot == from else 0, 0)))
+				var target: Vector3 = area.to_global(Vector3(0, 0.22 if slot == from else 0, 0))
+				if rig.current_view == &"overview":
+					LookSteps.aim(rig, target)
+				var point: Vector2 = rig.camera.unproject_position(target)
 				_send_button(point, true)
 				_send_button(point, false)
 				await _settle()
@@ -146,9 +151,10 @@ func _test_whole_dish_trash() -> void:
 	_shift._camera_rig.select_view(&"overview")
 	await process_frame
 	await process_frame
-	var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
+	var rig: KitchenCameraRig = _shift._camera_rig
 	var trash: Node3D = _shift.get_node("World/Kitchen/Stations/Trash")
-	var point: Vector2 = camera.unproject_position(trash.global_position)
+	LookSteps.aim(rig, trash.global_position)
+	var point: Vector2 = rig.camera.unproject_position(trash.global_position)
 	_send_button(point, true)
 	_send_button(point, false)
 	_expect(_shift.fulfillment.dish(&"1").is_empty() and _shift.fulfillment.held_order.is_empty(), "Перенос в мусор не удалил блюдо")

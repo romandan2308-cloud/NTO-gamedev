@@ -112,8 +112,10 @@ func board_point(uv: Vector2) -> Vector2:
 func ingredient(id: StringName, check_selected: bool = true) -> void:
 	for node: Node in kitchen.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == id:
-			var camera: Camera3D = kitchen.get_node("World/Kitchen/CameraRig").camera
-			tap(camera.unproject_position(node.global_position))
+			var rig: KitchenCameraRig = kitchen._camera_rig
+			if rig.current_view == &"overview":
+				preload("res://tests/support/kitchen_look_steps.gd").aim(rig, node.global_position)
+			tap(rig.camera.unproject_position(node.global_position))
 			await settle()
 			if check_selected: expect(kitchen.interaction.selected_ingredient_id == id, "Не выбран продукт %s" % id)
 			return

@@ -3,29 +3,36 @@ extends RefCounted
 
 const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
 
-static func apply(kitchen: Node3D, art: Node3D) -> void:
+static func apply(kitchen: Node3D) -> void:
 	var wood := ShaderMaterial.new()
 	wood.shader = preload("res://assets/materials/wood.gdshader")
 	var steel := ShaderMaterial.new()
 	steel.shader = preload("res://assets/materials/steel.gdshader")
 	var dark := ArtShapes.material(Color("#212529"), 0.56, 0.69)
 	var cabinet := ArtShapes.material(Color(0.075,0.15,0.16),0.1,0.65)
-	for path: String in ["MainCounter/Cabinet", "ServiceCounter/Cabinet"]: kitchen.get_node(path).material_override = cabinet
-	for path: String in ["ServiceCounter/Surface", "Hood", "HoodDuct", "GrillBase"]: kitchen.get_node(path).material_override = steel
 	var counter: MeshInstance3D = kitchen.get_node("MainCounter/Surface")
 	var steel_edge := ArtShapes.material(Color("#556067"), 0.68, 0.4)
-	ArtShapes.box(counter, "RolledFrontEdge", Vector3(7.92, 0.031, 0.042), Vector3(0, 0.056, 1.294), steel_edge)
-	ArtShapes.box(counter, "FrontSeam", Vector3(7.91, 0.012, 0.016), Vector3(0, -0.057, 1.301), steel_edge)
+	var top_size: Vector3 = counter.get_aabb().size
+	ArtShapes.box(counter, "RolledFrontEdge", Vector3(top_size.x - 0.08, 0.031, 0.042), Vector3(0, 0.056, top_size.z * 0.5 - 0.006), steel_edge)
+	ArtShapes.box(counter, "FrontSeam", Vector3(top_size.x - 0.09, 0.012, 0.016), Vector3(0, -0.057, top_size.z * 0.5 + 0.001), steel_edge)
+	for name: String in ["MainCounter", "ServiceCounter", "LavashCounter", "GrillCounter"]:
+		kitchen.get_node(name + "/Cabinet").material_override = cabinet
+		kitchen.get_node(name + "/Surface").material_override = steel
+	for path: String in ["Hood", "HoodDuct", "GrillBase"]:
+		kitchen.get_node(path).material_override = steel
 	for index: int in [1, 2]:
 		var board: MeshInstance3D = kitchen.get_node("Stations/Board%d/Board" % index)
 		board.mesh = ArtShapes.bevel_board(Vector3(1.45, 0.08, 1.0))
 		board.material_override = wood
 		for side: float in [-1.0, 1.0]:
 			ArtShapes.box(board, "Rivet", Vector3(0.020, 0.006, 0.024), Vector3(0.669 * side, 0.042, 0.36), dark)
-	for side: int in range(4):
-		var x: float = -3.0 + 2.0*side
-		ArtShapes.box(art,"CabinetPanel%d" % side,Vector3(1.92,0.69,0.035),Vector3(x,0.48,1.57),cabinet)
-		ArtShapes.box(art,"Handle%d" % side,Vector3(0.32,0.045,0.055),Vector3(x,0.71,1.61),steel)
+	var cabinet_mesh: MeshInstance3D = kitchen.get_node("MainCounter/Cabinet")
+	var cabinet_size: Vector3 = cabinet_mesh.get_aabb().size
+	var panel_width: float = cabinet_size.x / 3.0
+	for index: int in range(3):
+		var x: float = panel_width * (index - 1)
+		ArtShapes.box(cabinet_mesh, "CabinetPanel%d" % index, Vector3(panel_width - 0.08, 0.69, 0.035), Vector3(x, 0.03, cabinet_size.z * 0.5), cabinet)
+		ArtShapes.box(cabinet_mesh, "Handle%d" % index, Vector3(0.32, 0.045, 0.055), Vector3(x, 0.26, cabinet_size.z * 0.5 + 0.04), steel)
 	for station: Node in kitchen.get_node("Stations").get_children():
 		if not station is KitchenFocusArea: continue
 		var id: StringName = station.station_id

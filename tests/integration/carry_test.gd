@@ -75,7 +75,7 @@ func _test_mouse_carry() -> void:
 	_expect(_shift.fulfillment.held_order == &"1" and rig.current_view == &"overview", "Захват не перевёл камеру в общий вид")
 	_expect(view.get_parent() == _shift.get_node("World/CarriedDish") and view.get_instance_id() == instance, "В руках создана копия визуального узла")
 	var before: Vector3 = view.global_position
-	_motion(rig.camera.unproject_position(Vector3(0.0, 1.7, 2.4)))
+	_motion(rig.camera.unproject_position(Vector3(0.0, 1.7, 1.55)))
 	await _settle()
 	_expect(not view.global_position.is_equal_approx(before), "Блюдо не следует за мышью")
 	await _capture_carry("held")
@@ -146,8 +146,10 @@ func _click_dish_at(slot: StringName) -> void:
 func _click_slot(slot: StringName) -> void:
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == slot:
-			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
-			var point: Vector2 = camera.unproject_position(node.global_position)
+			var rig: KitchenCameraRig = _shift._camera_rig
+			if rig.current_view == &"overview":
+				preload("res://tests/support/kitchen_look_steps.gd").aim(rig, node.global_position)
+			var point: Vector2 = rig.camera.unproject_position(node.global_position)
 			_send_button(point, true)
 			_send_button(point, false)
 			await _settle()
