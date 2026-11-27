@@ -42,8 +42,14 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift.get_node("World").add_child(held_host)
 	_lavash_preview = MeshInstance3D.new()
 	_lavash_preview.name = "CarriedLavash"
-	var size: Vector2 = PreparationService.LAVASH_SIZE
-	_lavash_preview.mesh = ArtShapes.bevel_board(Vector3(size.x, 0.024, size.y), 0.07)
+	# Радиус как у листов в стопке, более гладкий край для ближнего плана.
+	var sheet := CylinderMesh.new()
+	sheet.top_radius = 0.43
+	sheet.bottom_radius = 0.43
+	sheet.height = 0.018
+	sheet.radial_segments = 48
+	sheet.rings = 0
+	_lavash_preview.mesh = sheet
 	_lavash_preview.material_override = _lavash_material
 	_lavash_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_lavash_preview.hide()
