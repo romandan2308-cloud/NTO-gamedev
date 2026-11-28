@@ -10,6 +10,7 @@
 [ext_resource type="FontFile" uid="uid://bjyxgm3j40gbp" path="res://assets/fonts/fredoka-one-cyrillic.ttf" id="8_font"]
 [ext_resource type="Script" uid="uid://dkqy6mobgf1cc" path="res://game/shift/wall_clock.gd" id="9_clock"]
 [ext_resource type="Script" uid="uid://bsplm76phdk3f" path="res://game/art/grill_art.gd" id="10_grill"]
+[ext_resource type="Script" path="res://game/art/christmas_tree.gd" id="christmas_tree"]
 
 [ext_resource type="PackedScene" path="res://game/environment/winter_street.tscn" id="winter_street"]
 
@@ -471,6 +472,10 @@ size = Vector3(0.055, 0.6, 1.07)
 [node name="Kitchen" type="Node3D" unique_id=587102460]
 
 [node name="Room" type="Node3D" parent="." unique_id=24166632]
+
+[node name="ChristmasTree" type="Node3D" parent="Room"]
+position = Vector3(-3.30, 0, -2.88)
+script = ExtResource("christmas_tree")
 
 [node name="FrontWall" type="MeshInstance3D" parent="Room" unique_id=715102959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 1.9, 4.55)

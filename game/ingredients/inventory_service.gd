@@ -1,6 +1,8 @@
 class_name InventoryService
 extends RefCounted
 
+signal stock_changed(ingredient_id: StringName, remaining: float)
+
 class SetupResult extends RefCounted:
 	var inventory: InventoryService
 	var errors: PackedStringArray = PackedStringArray()
@@ -95,4 +97,5 @@ func consume(operation_id: StringName, ingredient_id: StringName, requested_amou
 	var result: EconomyService.Result = _economy._commit(operation_id, request, details, expense, 0.0)
 	if result.status == EconomyService.Status.APPLIED and not source["unlimited"]:
 		_remaining[ingredient_id] = details["remaining_after"]
+		stock_changed.emit(ingredient_id, _remaining[ingredient_id])
 	return result

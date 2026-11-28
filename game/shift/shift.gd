@@ -73,6 +73,7 @@ func _ready() -> void:
 		_start_button.disabled = true
 		_pause_button.disabled = true
 		return
+	$World.bind_inventory(inventory)
 	interaction.configure(_camera_rig.camera, loaded.catalog)
 	_camera_rig.interaction = interaction
 	var hover_outline := KitchenHoverOutline.new()

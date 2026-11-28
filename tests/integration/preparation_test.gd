@@ -116,6 +116,9 @@ func _test_depletion_and_snapshots() -> void:
 func _test_ui() -> void:
 	await _open_working_scene()
 	var rig: KitchenCameraRig = _shift._camera_rig
+	var chicken_tray: MultiMeshInstance3D = _shift.get_node("World/Kitchen/Stations/Ingredient_chicken/StyledFood")
+	var tray: MultiMesh = chicken_tray.multimesh
+	_expect(tray.visible_instance_count == tray.instance_count and tray.instance_count > 40, "Контейнер курицы выглядит пустым в начале смены")
 	var board: Node3D = _shift.get_node("World/Kitchen/Stations/Board1")
 	var camera_start: Transform3D = rig.camera.global_transform
 	CameraLookSteps.aim(rig, board.global_position)
@@ -130,6 +133,7 @@ func _test_ui() -> void:
 	_send_button(point, false)
 	_expect(rig.camera.global_transform.is_equal_approx(aimed) and rig.current_view == &"overview", "Клик по доске изменил ракурс")
 	_near(_mass(), 100.0, "Удержание мыши в сцене не добавило мясо")
+	_expect(tray.visible_instance_count < tray.instance_count and tray.visible_instance_count > 0, "Нанесение не уменьшило видимое количество курицы")
 	var bar: ProgressBar = _shift.preparation._portion_bars[&"board_1"]
 	_expect(bar.visible and not bar.show_percentage and is_equal_approx(bar.value, bar.max_value)
 		and not _shift.preparation._portion_bars[&"board_2"].visible, "Шкала порции скрыта, содержит проценты или показана для пустой доски")
@@ -137,6 +141,7 @@ func _test_ui() -> void:
 	await _capture("stationary")
 	# Последний остаток в реальной сцене: даже длительное удержание не создаёт лишнего мяса.
 	_shift.inventory.consume(&"test:used-elsewhere", &"chicken", 599.75)
+	_expect(tray.visible_instance_count == 1, "Последний остаток пропал из контейнера до расхода")
 	_send_button(point, true)
 	_shift.session.advance(1.0)
 	_near(_mass(), 100.25, "В сцене выдано больше последнего остатка")
@@ -144,11 +149,14 @@ func _test_ui() -> void:
 	_shift.session.advance(1.0)
 	_send_button(point, false)
 	_expect(_shift.inventory.stock(&"chicken").remaining == 0.0 and _shift.economy.entries().size() == entries, "Пустой контейнер продолжил расход в сцене")
+	_expect(tray.visible_instance_count == 0, "Исчерпанный контейнер показывает продукты")
 	_near(_shift.economy.expenses, 253.0, "Конечный расход сцены неверен")
 	_expect((_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text.contains("Продукт закончился."), "HUD не показывает исчерпание")
 	await _capture("depleted")
 	# Повторный вход и такой же объём с движением — сравнение с чистого листа.
 	await _open_working_scene()
+	var fresh: MultiMeshInstance3D = _shift.get_node("World/Kitchen/Stations/Ingredient_chicken/StyledFood")
+	_expect(fresh.multimesh.visible_instance_count == fresh.multimesh.instance_count, "Новая смена сохранила пустой контейнер")
 	_send_button(_board_point(Vector2(0.1, 0.35)), true)
 	for step: int in range(9):
 		_motion(_board_point(Vector2((step + 0.5) / 9.0, 0.35)))
