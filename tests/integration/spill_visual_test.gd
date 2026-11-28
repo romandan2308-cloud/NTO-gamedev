@@ -75,7 +75,10 @@ func _test_marks() -> void:
 			var local: Vector3 = mark._landing + point
 			_expect(Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _shift.surface._outlines[1]), "Контур вышел за край доски")
 
-	await _click(_shift.get_node("Overlay/PreparationStatus/Tools/Spatula"))
+	var move_filling := InputEventKey.new()
+	move_filling.physical_keycode = KEY_S
+	move_filling.pressed = true
+	root.push_input(move_filling, true)
 	_send_button(cursor, true)
 	_shift.session.advance(1.0)
 	_send_button(cursor, false)

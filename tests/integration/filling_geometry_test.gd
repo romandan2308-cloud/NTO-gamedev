@@ -43,7 +43,11 @@ func _run() -> void:
 	_send_button(center, false)
 	await _test_drop()
 	await _capture_geometry("pile")
-	await _click(_shift.get_node("Overlay/PreparationStatus/Tools/Spatula"))
+	_expect(not _shift.has_node("Overlay/PreparationStatus/Tools/Spatula"), "Кнопка лопатки осталась в панели сборки")
+	var move_filling := InputEventKey.new()
+	move_filling.physical_keycode = KEY_S
+	move_filling.pressed = true
+	root.push_input(move_filling, true)
 	_send_button(center, true)
 	_motion(_board_point(Vector2(0.3, 0.5)))
 	_shift.session.advance(0.5)

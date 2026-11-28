@@ -15,7 +15,7 @@ var _pouring: SauceBottle
 var _played_fill_sound: bool = false
 var _step: int = 0
 var _spatula_source := Vector2(-1, -1)
-var _remove_mode: bool = false
+var _remove_button: CheckButton
 var _hud: PanelContainer
 var _portion_bars: Dictionary[StringName, ProgressBar] = {}
 var _portion_labels: Dictionary[StringName, Label] = {}
@@ -82,15 +82,6 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 		progress.add_theme_stylebox_override("fill", fill)
 		tools.add_child(progress)
 		_portion_bars[id] = progress
-	var spatula := Button.new()
-	spatula.name = "Spatula"
-	spatula.text = "Лопатка"
-	spatula.custom_minimum_size.y = 40
-	spatula.pressed.connect(func() -> void:
-		_shift.interaction.select_tool(InteractionController.ToolMode.SPATULA)
-		_message = "Зажмите ЛКМ над начинкой на лаваше и проведите лопаткой в нужную точку."
-		refresh())
-	tools.add_child(spatula)
 	var carry := Button.new()
 	carry.name = "Carry"
 	carry.text = "Перенос"
@@ -115,14 +106,12 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 		next.hide()
 		tools.add_child(next)
 		_fold_buttons[board_id] = next
-	var remove := CheckButton.new()
-	remove.name = "RemoveMode"
-	remove.text = "Убрать начинку в отходы"
-	remove.toggled.connect(func(enabled: bool) -> void:
-		_remove_mode = enabled
-		_shift.interaction.cancel_gesture()
+	_remove_button = CheckButton.new()
+	_remove_button.name = "RemoveMode"
+	_remove_button.text = "Убрать начинку в отходы"
+	_remove_button.toggled.connect(func(_enabled: bool) -> void:
 		_shift.interaction.select_tool(InteractionController.ToolMode.SPATULA))
-	tools.add_child(remove)
+	tools.add_child(_remove_button)
 	_hud.add_child(tools)
 	shift.get_node("Overlay").add_child(_hud)
 	_hud.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -139,6 +128,19 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift._camera_rig.view_changed.connect(func(_view: StringName) -> void: refresh())
 	shift.session.simulation_advanced.connect(_advance)
 	refresh()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode != KEY_S and event.physical_keycode != KEY_S:
+		return
+	if _hud == null or not _hud.is_visible_in_tree() or not _held_lavash.is_empty():
+		return
+	_remove_button.set_pressed_no_signal(false)
+	_shift.interaction.select_tool(InteractionController.ToolMode.SPATULA)
+	show_message("Зажмите ЛКМ над начинкой и переместите её по лавашу.")
+	get_viewport().set_input_as_handled()
 
 
 func refresh() -> void:
@@ -304,7 +306,7 @@ func _advance(delta: float, _elapsed: float) -> void:
 				var amount: float = 0.0
 				if _shift.interaction.tool_mode == InteractionController.ToolMode.SPATULA:
 					var limit: float = DishModel.GEOMETRY.spatula_units_per_second * delta
-					if _remove_mode:
+					if _remove_button.button_pressed:
 						amount = model.remove_filling(_painting_board, uv, limit)
 					else:
 						amount = model.move_filling(_painting_board, _spatula_source, uv, limit)
