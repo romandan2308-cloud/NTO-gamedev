@@ -1,4 +1,8 @@
 extends "res://tests/integration/menu_generation_test.gd"
+
+const FoldingSteps = preload("res://tests/support/folding_steps.gd")
+
+
 func run() -> void:
 	change_scene_to_file("res://game/shift/shift.tscn")
 	await process_frame
@@ -58,7 +62,7 @@ func run() -> void:
 	expect(thanks != null and thanks.is_visible_in_tree() and thanks.text == "Спасибо, я побежал!"
 		and thanks.position.y > courier.get_node("Head").position.y, "Благодарность не появилась над гостем")
 	var neighbour_thanks := neighbour.get_node_or_null("Thanks") as Label3D
-	expect(neighbour_thanks != null and neighbour_thanks.text == "Спасибо внучек", "У соседки неверная реплика после выдачи")
+	expect(neighbour_thanks != null and neighbour_thanks.text == "Внучек, в этот раз не очень.", "У соседки неверная реплика при плохой оценке без причины")
 	expect(not shift.guests._departing[&"1"].node.has_node("Thanks")
 		and not crispy.has_node("Thanks"), "Благодарность зависит от оценки или появляется без выдачи")
 	var start_height: float = thanks.position.y if thanks != null else 0.0
@@ -99,9 +103,49 @@ func run() -> void:
 		expect(shift.orders.create_order(id, catalog, &"medium", [&"plain_lavash", &"chicken"]), "Не создан заказ обычного гостя")
 		shift.guests.refresh()
 		var guest: Node3D = shift.guests._guests[id]
-		expect(shift.orders.complete(id, 70.0), "Не завершился заказ обычного гостя")
+		expect(shift.orders.complete(id, 60.0), "Не завершился заказ обычного гостя")
 		shift.guests.refresh()
 		var ordinary_thanks := guest.get_node_or_null("Thanks") as Label3D
 		expect(ordinary_thanks != null and ordinary_thanks.text == ordinary_lines[index], "Перепутана реплика обычного гостя №" + String(id))
+	_check_served_reactions(shift, catalog)
 	if failures == 0: print("PASS: персонажи и визуальные состояния (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
+
+
+func _check_served_reactions(shift: ShiftController, catalog: GameDataCatalog) -> void:
+	var cases: Array[Dictionary] = [
+		{"profile": &"courier", "lavash": &"plain_lavash", "meat": &"chicken", "cook": true, "wait": 90.0,
+			"cool": 0.0, "line": "Эх, я уже опаздываю.", "reason": &"waiting"},
+		{"profile": &"neighbour", "lavash": &"cheese_lavash", "meat": &"beef", "cook": true, "wait": 0.0,
+			"cool": 0.0, "line": "Внучек, я другое просила.", "reason": &"composition"},
+		{"profile": &"crispy", "lavash": &"plain_lavash", "meat": &"chicken", "cook": false, "wait": 0.0,
+			"cool": 0.0, "line": "Брат, с корочкой не вышло.", "reason": &"heat"},
+		{"profile": &"crispy", "lavash": &"plain_lavash", "meat": &"chicken", "cook": true, "wait": 0.0,
+			"cool": 65.0, "line": "Брат, она уже остыла.", "reason": &"cooling"},
+	]
+	var flow: OrderFulfillmentService = shift.fulfillment
+	for index: int in cases.size():
+		var sample: Dictionary = cases[index]
+		var id := StringName(str(9 + index))
+		expect(shift.orders.create_order(id, catalog, &"medium", [&"plain_lavash", &"chicken", &"cucumber"]), "Не создан заказ для проверки реплики")
+		expect(shift.orders.configure_guest(id, flow.elapsed, 90.0 if sample.profile == &"courier" else 120.0, sample.profile), "Не назначен постоянный гость")
+		shift.guests.refresh()
+		var guest: Node3D = shift.guests._guests[id]
+		var board: StringName = shift.orders.snapshot(id).board_id
+		expect(shift.preparation.model.place_lavash(board, sample.lavash), "Лаваш для проверки реплики не положен")
+		expect(shift.preparation.model.apply_ingredient(StringName("guest-line:" + String(id)), board, sample.meat, Vector2(0.5, 0.5), 3.0) > 0.0, "Начинка не нанесена")
+		expect(FoldingSteps.complete(flow, id), "Блюдо для проверки реплики не свёрнуто")
+		flow.advance(sample.wait, flow.elapsed + sample.wait)
+		expect(flow.pickup(id), "Блюдо для проверки реплики не поднято")
+		if sample.cook:
+			expect(flow.drop(&"grill_1"), "Блюдо не попало на гриль")
+			var heat: float = flow.dish(id).heat_target
+			flow.advance(heat, flow.elapsed + heat)
+			expect(flow.pickup(id), "Блюдо не снято с гриля")
+		flow.advance(sample.cool, flow.elapsed + sample.cool)
+		expect(flow.deliver_held(&"delivery_1"), "Не сработала выдача в проверке реплики")
+		var outcome: Dictionary = flow.result(id)
+		var penalties: Dictionary = outcome.get("penalties", {})
+		expect(not outcome.get("success", true) and penalties.get(sample.reason, 0.0) > 0.0, "Блюдо не получило ожидаемый штраф")
+		var thanks := guest.get_node_or_null("Thanks") as Label3D
+		expect(thanks != null and thanks.text == sample.line, "Не появилась реплика о причине " + String(sample.reason))

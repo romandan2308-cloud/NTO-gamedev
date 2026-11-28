@@ -4,6 +4,7 @@ extends Node3D
 const REACTION_SECONDS: float = 0.72
 const THANKS_SECONDS: float = 1.4
 const THANKS_RISE: float = 0.18
+const THANKS_MAX_WIDTH: float = 0.90
 const THANKS_BY_LOOK: Dictionary[int, String] = {
 	GuestModel.Look.COURIER: "Спасибо, я побежал!",
 	GuestModel.Look.NEIGHBOUR: "Спасибо внучек",
@@ -12,6 +13,21 @@ const THANKS_BY_LOOK: Dictionary[int, String] = {
 	GuestModel.Look.COMMUTER: "Спасибо",
 	GuestModel.Look.BEANIE: "Ай спасибо друг",
 	GuestModel.Look.WORKER: "Спасибо мужик",
+}
+const DISAPPOINTED_BY_LOOK: Dictionary[int, Dictionary] = {
+	GuestModel.Look.COURIER: {
+		&"": "Эх, думал, будет вкуснее.",
+		&"waiting": "Эх, я уже опаздываю.",
+	},
+	GuestModel.Look.NEIGHBOUR: {
+		&"": "Внучек, в этот раз не очень.",
+		&"composition": "Внучек, я другое просила.",
+	},
+	GuestModel.Look.CRISPY: {
+		&"": "Брат, в этот раз мимо.",
+		&"heat": "Брат, с корочкой не вышло.",
+		&"cooling": "Брат, она уже остыла.",
+	},
 }
 const WALK_SPEED: float = 1.16
 const DOOR_SECONDS: float = 0.36
@@ -73,17 +89,19 @@ func refresh() -> void:
 		var waited: float = _shift.session.shift_elapsed_seconds - order.arrived_at
 		material.set_shader_parameter(&"remaining", 1.0 - SatisfactionModel.waiting_fraction(waited, order.patience_seconds))
 		patience.show()
+	var success_threshold: float = SatisfactionModel.DEFAULT_RULES.success_threshold.value
 	for id: StringName in _guests.keys():
 		if id not in ids:
 			var order: Dictionary = _shift.orders.snapshot(id)
-			var reaction: StringName = &"cancelled" if order.state == "cancelled" else &"happy" if order.get("rating",0.0) >= 70.0 else &"unhappy"
+			var reaction: StringName = &"cancelled" if order.state == "cancelled" else &"happy" if order.get("rating", 0.0) >= success_threshold else &"unhappy"
 			var guest: Node3D = _guests[id]
 			guest.get_node("Number").hide()
 			guest.get_node("Patience").hide()
 			var departure: Dictionary = {"node": guest, "time": 0.0, "reaction": reaction, "stage": ExitStage.REACTION}
 			if order.state == "served":
 				_add_takeaway(guest)
-				departure["thanks"] = _add_thanks(guest)
+				var look: int = guest.get_meta(&"look")
+				departure["thanks"] = _add_thanks(guest, _farewell_line(look, id, reaction))
 			_departing[id] = departure
 			_guests.erase(id)
 	_sync_approach(_shift.queue.approaching() if _shift.queue != null else {})
@@ -289,16 +307,34 @@ func _add_takeaway(guest: Node3D) -> void:
 	wrap.rotation.z = PI / 3.0
 
 
-func _add_thanks(guest: Node3D) -> Label3D:
+func _farewell_line(look: int, order_id: StringName, reaction: StringName) -> String:
+	if reaction != &"unhappy" or not DISAPPOINTED_BY_LOOK.has(look):
+		return THANKS_BY_LOOK.get(look, "спасибо!")
+	var lines: Dictionary = DISAPPOINTED_BY_LOOK[look]
+	var result: Dictionary = _shift.fulfillment.result(order_id)
+	var strongest_penalty: float = 0.0
+	var cause: StringName = &""
+	for reason: Dictionary in result.get("reasons", []):
+		var penalty: float = reason.penalty
+		if penalty > strongest_penalty:
+			strongest_penalty = penalty
+			cause = reason.category
+	if cause == &"patience":
+		cause = &"waiting"
+	return lines.get(cause, lines[&""])
+
+
+func _add_thanks(guest: Node3D, line: String) -> Label3D:
 	var order_number: Label3D = guest.get_node("Number")
 	var thanks := Label3D.new()
 	thanks.name = "Thanks"
-	thanks.text = THANKS_BY_LOOK.get(guest.get_meta(&"look"), "спасибо!")
+	thanks.text = line
 	thanks.position = order_number.position
 	thanks.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	thanks.font = order_number.font
 	thanks.font_size = 32
-	thanks.pixel_size = 0.00325
+	var text_width: float = thanks.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, thanks.font_size).x
+	thanks.pixel_size = minf(0.00325, THANKS_MAX_WIDTH / maxf(1.0, text_width))
 	thanks.modulate = Color("#fff0d3")
 	thanks.outline_modulate = Color("#151b20")
 	thanks.outline_size = 6
