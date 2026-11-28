@@ -128,7 +128,7 @@ func _play_order_voice(guest: Node3D, order: Dictionary) -> void:
 	voice.pitch_scale = speed
 	voice.unit_size = 5.5
 	voice.max_distance = 12.0
-	voice.volume_db = -9.0
+	voice.volume_db = -3.0
 	guest.add_child(voice)
 	voice.play(offset)
 
