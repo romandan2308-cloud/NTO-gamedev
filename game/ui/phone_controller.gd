@@ -53,7 +53,7 @@ func _advance(_delta: float, elapsed: float) -> void:
 	var served: int = 0
 	for order: Dictionary in _shift.orders.snapshots():
 		if order.state == "served": served += 1
-	model.advance(elapsed, served, _shift.session.phase != ShiftSession.Phase.TUTORIAL)
+	model.advance(elapsed, served)
 	if model.state == &"ringing" and not _rang:
 		_rang = true
 		_sound.play()
@@ -70,7 +70,7 @@ func refresh() -> void:
 	var visible: bool = _shift.preparation._can_work()
 	_button.visible = visible and _shift.shortcuts_visible
 	_button.text = "Телефон · звонок" if model.state == &"ringing" else "Телефон · запись"
-	_banner.visible = not _shift.tutorial_mode and visible and (model.state == &"talking" or _record)
+	_banner.visible = visible and (model.state == &"talking" or _record)
 	_label.text = PhoneService.RULES.supplier_line if model.state in [&"talking", &"complete"] else model.delivery_status
 
 func _exit_tree() -> void:

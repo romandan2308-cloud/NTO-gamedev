@@ -39,10 +39,6 @@ run_godot_check --headless --path . --script tests/integration/ui_readability_te
 grep -Eq '^PASS: читаемость интерфейса' "$check_log"
 run_godot_check --headless --path . --script tests/integration/guest_visual_test.gd
 grep -Eq '^PASS: персонажи и визуальные состояния' "$check_log"
-run_godot_check --headless --path . --script tests/integration/tutorial_full_test.gd
-grep -Eq '^PASS: полное обучение и чистая смена' "$check_log"
-run_godot_check --headless --path . --script tests/integration/tutorial_part1_test.gd
-grep -Eq '^PASS: обучение кухня и таинственная начинка' "$check_log"
 run_godot_check --headless --path . --script tests/integration/restart_test.gd
 grep -Eq '^PASS: повтор смены и настройки' "$check_log"
 run_godot_check --headless --path . --script tests/integration/report_test.gd

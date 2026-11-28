@@ -68,12 +68,6 @@ theme_type_variation = &"PrimaryAction"
 text = "Играть"
 alignment = 0
 
-[node name="TutorialButton" type="Button" parent="Center/Menu"]
-custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
-text = "С обучением"
-alignment = 0
-
 [node name="ExitButton" type="Button" parent="Center/Menu"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -96,6 +90,5 @@ max_value = 1.0
 step = 0.01
 
 [connection signal="pressed" from="Center/Menu/StartButton" to="." method="_on_start_pressed"]
-[connection signal="pressed" from="Center/Menu/TutorialButton" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="Center/Menu/ExitButton" to="." method="_on_exit_pressed"]
 [connection signal="value_changed" from="Center/Menu/Volume" to="." method="_on_volume_changed"]

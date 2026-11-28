@@ -21,6 +21,7 @@ var _portion_bars: Dictionary[StringName, ProgressBar] = {}
 var _portion_labels: Dictionary[StringName, Label] = {}
 var _readout: Label
 var _fold_buttons: Dictionary[StringName, Button] = {}
+var _unfold_buttons: Dictionary[StringName, Button] = {}
 var _message: String = "Зажмите ЛКМ на стопке лаваша и отпустите лист над доской с заказом."
 
 
@@ -106,6 +107,13 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 		next.hide()
 		tools.add_child(next)
 		_fold_buttons[board_id] = next
+		var unfold := Button.new()
+		unfold.name = "Unfold" + String(board_id).trim_prefix("board_")
+		unfold.custom_minimum_size.y = 40
+		unfold.pressed.connect(func() -> void: _shift.folding.unfold(board_id))
+		unfold.hide()
+		tools.add_child(unfold)
+		_unfold_buttons[board_id] = unfold
 	_remove_button = CheckButton.new()
 	_remove_button.name = "RemoveMode"
 	_remove_button.text = "Убрать начинку в отходы"
@@ -163,6 +171,11 @@ func refresh() -> void:
 			next.disabled = state.fold_remaining > 0.0
 			var step_label: String = "Сгиб выполняется…" if next.disabled else FoldingController.STEP_LABELS[state.fold_step]
 			next.text = "Доска %s · %s" % [String(id).trim_prefix("board_"), step_label]
+		var unfold: Button = _unfold_buttons[id]
+		unfold.visible = not state.is_empty() and state.can_unfold and _shift.orders.snapshot(state.order_id).state == "active"
+		if unfold.visible:
+			var action: String = "Развернуть" if state.fold_step > 0 or state.fold_remaining > 0.0 else "Расправить лаваш"
+			unfold.text = "Доска %s · %s" % [String(id).trim_prefix("board_"), action]
 		var show_portion: bool = not source.is_empty() and not state.is_empty() and state.readiness == DishModel.Readiness.ASSEMBLING
 		_portion_bars[id].visible = show_portion
 		_portion_labels[id].visible = show_portion
@@ -377,7 +390,7 @@ func _surface_uv(board: KitchenFocusArea) -> Vector2:
 
 
 func _can_work() -> bool:
-	return not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible and not (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open())
+	return not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING] and not (_shift.receipt != null and _shift.receipt.is_open()) and not (_shift.get_node("Overlay/HelpScreen") as Control).visible and not (_shift.fulfillment_panel != null and _shift.fulfillment_panel.is_open())
 
 
 func sync_views(pouring_board: StringName = &"", pour_from: Vector2 = Vector2.INF) -> void:

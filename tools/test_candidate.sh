@@ -27,4 +27,4 @@ if grep -Eq '^(SCRIPT )?ERROR:' "$candidate_log"; then
   exit 1
 fi
 grep -Fxq 'PASS: кандидат без playtest и встроенной QA, исправления T41 упакованы' "$candidate_log"
-grep -Fxq 'PASS: автономная сборка — обучение, выдача, отчёт, повтор' "$candidate_log"
+grep -Fxq 'PASS: автономная сборка — выдача, отчёт, повтор' "$candidate_log"

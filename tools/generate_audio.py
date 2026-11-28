@@ -34,10 +34,7 @@ def run(espeak=None):
         return sum(math.sin(math.tau*f*t)*.045 for f in chord)*envelope
     save('music',(music(i) for i in range(SR*12)))
     if espeak:
-        source=(ROOT/'game/tutorial/tutorial.gd').read_text()
-        lessons=source.split('const LESSONS: Array[String] = [',1)[1].split('\nvar step:',1)[0]
-        texts=[json.loads('"'+s+'"') for s in re.findall(r'"((?:[^"\\]|\\.)*)"',lessons)]
-        voices={f'lesson{idx:02}': text for idx,text in enumerate(texts) if idx}
+        voices = {}
         for filename in ['game/shift/phone_rules.gd','game/shift/report_rules.gd']:
             content=(ROOT/filename).read_text()
             if filename.endswith('phone_rules.gd'):

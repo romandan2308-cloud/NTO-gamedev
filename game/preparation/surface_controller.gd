@@ -83,13 +83,13 @@ func _project_to_top(surface_id: SurfaceDirt.Surface) -> Variant:
 	return support.to_global(hit)
 
 
-func scatter(lost: Dictionary, source: Vector3, direction: Vector3) -> void:
+func scatter(lost: Dictionary, source: Vector3, push: Vector3) -> void:
 	var random := RandomNumberGenerator.new()
 	for ingredient: StringName in lost:
 		# Limit particle counts per shake while representing every lost ingredient.
 		var count: int = clampi(ceili(lost[ingredient] / 4.0), 1, 6)
 		for index: int in count:
-			var horizontal: Vector3 = source + direction * random.randf_range(0.12, 0.53)
+			var horizontal: Vector3 = source + push * random.randf_range(0.12, 0.53)
 			horizontal += Vector3(random.randf_range(-0.17, 0.17), 0, random.randf_range(-0.17, 0.17))
 			var hit: Dictionary = _landing_under(horizontal)
 			_shift.preparation.model.dirt.deposit(ingredient, lost[ingredient] / count, hit.position, hit.surface, source)
@@ -99,8 +99,9 @@ func _landing_under(at: Vector3) -> Dictionary:
 	for index: int in [SurfaceDirt.Surface.BOARD_1, SurfaceDirt.Surface.BOARD_2] + COUNTERS:
 		var support: MeshInstance3D = _supports[index]
 		var local: Vector3 = support.to_local(at)
-		if Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _outlines[index]):
-			local.y = support.mesh.get_aabb().end.y
+		var top: float = support.mesh.get_aabb().end.y
+		if local.y >= top - 0.04 and Geometry2D.is_point_in_polygon(Vector2(local.x, local.z), _outlines[index]):
+			local.y = top
 			return {"position": support.to_global(local), "surface": index}
 	var floor_mesh: MeshInstance3D = _supports[SurfaceDirt.Surface.FLOOR]
 	var floor_bounds: AABB = floor_mesh.mesh.get_aabb()

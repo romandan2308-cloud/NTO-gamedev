@@ -27,13 +27,10 @@ func run() -> void:
 		expect(shift.economy.expenses > 0.0 and shift.preparation.model.dirt.has_residue and shift.phone.model.events().size() > 0, "Повтор проверен на чистой сцене вместо загрязнённой")
 		if cycle < 2:
 			await click(shift.report.get_node("ReplayButton"))
-			expect(shift.report.has_node("RunChoice"), "Повтор не предлагает режим")
-			await click(shift.report.get_node("RunChoice").find_child("Direct", true, false))
 		else:
 			await click(shift.report.get_node("MenuButton"))
 	var main: Control = current_scene
 	expect(main.scene_file_path == "res://game/ui/main_menu.tscn" and main.has_node("Center/Menu/Volume"), "Меню/настройки недоступны")
-	await click(main.get_node("Center/Menu/TutorialButton"))
-	expect(current_scene.scene_file_path == "res://game/tutorial/tutorial.tscn", "Выбор обучения не открывает временный экран")
+	expect(not main.has_node("Center/Menu/TutorialButton") and not ResourceLoader.exists("res://game/tutorial/tutorial.tscn"), "Режим обучения остался доступен")
 	if failures == 0: print("PASS: повтор смены и настройки (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

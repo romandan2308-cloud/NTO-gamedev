@@ -53,18 +53,6 @@ func run() -> void:
 	await process_frame
 	expect(shift.audio.players[&"closing"].playing and not shift.audio.players[&"music"].playing and shift.report.visible,"Сигнал закрытия или отчёт отсутствует")
 	await click(shift.report.get_node("MenuButton"))
-	TutorialController.checkpoint = 1
-	change_scene_to_file("res://game/tutorial/tutorial.tscn")
-	await process_frame
-	await process_frame
-	var tutorial := current_scene as TutorialController
-	tutorial.set_process(false)
-	expect(tutorial.explaining and paused and tutorial._lesson.is_visible_in_tree() and tutorial.audio.players[&"rain"].stream_paused,"Объяснение не показано при остановленной кухне")
-	await click(tutorial._continue)
-	expect(not tutorial._lesson.is_visible_in_tree() and not paused,"Текст объяснения остался поверх действия")
-	tutorial._on_back_pressed()
-	await process_frame
-	await process_frame
-	await create_timer(0.12).timeout
+	expect(current_scene.scene_file_path == "res://game/ui/main_menu.tscn" and not paused, "Возврат из отчёта оставил игру на паузе")
 	if failures == 0: print("PASS: звук субтитры и пауза (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

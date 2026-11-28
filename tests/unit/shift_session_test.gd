@@ -15,7 +15,7 @@ func _run() -> void:
 	_test_explicit_start()
 	_test_boundaries()
 	_test_large_step_and_frame_rates()
-	_test_tutorial_and_return()
+	_test_return_to_menu()
 	_test_timing_data()
 	if _failures == 0:
 		print("PASS: время и состояния смены (%d проверок)" % _checks)
@@ -101,16 +101,10 @@ func _test_large_step_and_frame_rates() -> void:
 	_expect(is_equal_approx(first.shift_elapsed_seconds, second.shift_elapsed_seconds), "Время зависит от количества кадров")
 
 
-func _test_tutorial_and_return() -> void:
+func _test_return_to_menu() -> void:
 	var model := ShiftSession.new(TIMING)
-	_expect(model.begin_tutorial(), "Нельзя войти в состояние обучения")
-	model.advance(1000.0)
-	_expect(model.phase == ShiftSession.Phase.TUTORIAL and model.clock.elapsed_seconds == 1000.0, "Учебная симуляция остановилась на границе смены")
-	_expect(model.shift_elapsed_seconds == 0.0, "Обучение расходует время смены")
-	_expect(model.pause() and model.advance(10.0) == 0.0, "Учебная пауза не останавливает симуляцию")
-	model.resume()
-	_expect(model.finish_tutorial() and model.clock.elapsed_seconds == 0.0, "После обучения часы не сброшены")
-	_expect(model.start_shift(), "Обучение не передаёт управление началу смены")
+	model.prepare_shift()
+	model.start_shift()
 	model.advance(1.0)
 	model.pause()
 	model.return_to_menu()

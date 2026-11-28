@@ -8,6 +8,7 @@ func _run() -> void:
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_fall_events()
 	await _test_physics_and_pickup()
+	await _test_open_sheet_impact()
 	if _failures == 0:
 		print("PASS: падения, подбор и защита от потери (%d проверок)" % _checks)
 	await AudioTestCleanup.finish(self,0 if _failures == 0 else 1)
@@ -92,6 +93,8 @@ func _test_physics_and_pickup() -> void:
 	for frame: int in range(100):
 		await physics_frame
 	_expect(body.impact_notifications >= 1 and _shift.fulfillment.dish(&"1").falls == 1, "Физическое столкновение не зарегистрировано")
+	_expect(_shift.fulfillment.dish(&"1").impact_bend == Vector2.ZERO and not _shift.preparation.model.dirt.has_residue,
+		"Удар развернул готовый свёрток или выбросил из него начинку")
 	var contacts: int = body.impact_notifications
 	# Контролируемый физический отскок: ещё одно столкновение того же переноса.
 	body.sleeping = false
@@ -126,6 +129,47 @@ func _test_physics_and_pickup() -> void:
 	_expect(_shift.fulfillment.unfold(&"1") and _shift.fulfillment.dish(&"1").falls == 1, "Исправление отменило штраф падения")
 	_shift.preparation.sync_views()
 	await _capture_floor("returned")
+
+
+func _test_open_sheet_impact() -> void:
+	await _open_working_scene()
+	var flow: OrderFulfillmentService = _shift.fulfillment
+	_shift.preparation.model.apply_meat(&"impact:meat", &"board_1", Vector2(0.52, 0.54), 3.0)
+	_shift.preparation.model.apply_ingredient(&"impact:cucumber", &"board_1", &"cucumber", Vector2(0.39, 0.37), 2.0)
+	var before: Dictionary = flow.dish(&"1")
+	var expenses: float = _shift.economy.expenses
+	_expect(flow.fold_edge(&"1", &"left"), "Не начался частичный сгиб")
+	_shift.session.advance(DishModel.GEOMETRY.fold_seconds)
+	_expect(flow.pickup(&"1") and flow.release_held(Vector3(0, 1.7, 1.98)), "Частично свёрнутый лаваш нельзя уронить")
+	_shift.preparation.sync_views()
+	var body: FallingDishBody = _shift.falls._bodies.get(before.id)
+	if body == null:
+		_expect(false, "Нет физического тела мягкого лаваша")
+		return
+	for frame: int in range(70):
+		await physics_frame
+		if flow.dish(&"1").falls == 1:
+			break
+	var landed: Dictionary = flow.dish(&"1")
+	_expect(landed.impact_bend.length() > 0.2 and landed.fold_step == 1, "Удар углом не согнул лаваш или подменил ручной сгиб")
+	var dirt: Dictionary = _shift.preparation.model.dirt.snapshot()
+	var scattered: Dictionary = {}
+	for key: Vector3i in dirt:
+		_expect(key.y == SurfaceDirt.Surface.FLOOR, "Находясь под столом, кусочек приземлился на стол")
+		for ingredient: StringName in dirt[key].amounts:
+			scattered[ingredient] = scattered.get(ingredient, 0.0) + dirt[key].amounts[ingredient]
+	for ingredient: StringName in [&"chicken", &"cucumber"]:
+		var lost: float = scattered.get(ingredient, 0.0)
+		_expect(lost > 0.0, "После удара на полу нет " + ingredient)
+		_near(landed.actual.get(ingredient, 0.0) + lost, before.actual[ingredient], "Нарушен учёт рассыпанной начинки")
+	_expect(flow.register_impact(&"1", landed.fall_sequence, Vector2.ONE, 5.0).is_empty(), "Повторный отскок высыпал начинку")
+	_near(_shift.economy.expenses, expenses, "Удар повторно списал деньги")
+	_shift.preparation.sync_views()
+	await _capture_floor("soft-corner")
+	_expect(flow.pickup(&"1") and flow.drop(&"board_1") and flow.unfold(&"1"), "Нельзя подобрать и расправить лаваш")
+	var reopened: Dictionary = flow.dish(&"1")
+	_expect(reopened.impact_bend == Vector2.ZERO and reopened.fold_step == 0 and reopened.actual == landed.actual,
+		"Разворот не расправил лаваш или вернул рассыпанную начинку")
 
 
 func _capture_floor(id: String) -> void:

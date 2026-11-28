@@ -126,7 +126,7 @@ func refresh() -> void:
 	_status.text = text + "\nВыручка %.2f · расходы %.2f · прибыль %.2f" % [_shift.economy.revenue, _shift.economy.expenses, _shift.economy.profit]
 	var can_act: bool = _can_act() and not dish.is_empty()
 	_buttons[&"Fold"].disabled = not can_act or dish.location_id not in [&"board_1", &"board_2"] or dish.readiness != DishModel.Readiness.ASSEMBLING
-	_buttons[&"Unfold"].disabled = not can_act or dish.heat_seconds > 0.0 or dish.fold_remaining > 0.0 or (dish.fold_step == 0 and dish.readiness != DishModel.Readiness.FOLDED) or dish.location_id not in [&"board_1", &"board_2"]
+	_buttons[&"Unfold"].disabled = not can_act or not dish.can_unfold
 
 
 func _action(id: StringName) -> void:
@@ -151,7 +151,7 @@ func _action(id: StringName) -> void:
 
 
 func _can_open() -> bool:
-	return _shift.session != null and not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.READY, ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
+	return _shift.session != null and not _shift.session.clock.paused and _shift.session.phase in [ShiftSession.Phase.READY, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
 
 
 func _can_act() -> bool:

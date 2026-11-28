@@ -30,11 +30,6 @@ func _on_volume_changed(value: float) -> void:
 	$Center/Menu/VolumeLabel.text = "Громкость" if SoundSettings.save_volume(value) == OK else "Громкость не сохранена"
 
 
-func _on_tutorial_pressed() -> void:
-	TutorialController.checkpoint = 1
-	get_tree().change_scene_to_file("res://game/tutorial/tutorial.tscn")
-
-
 func _on_start_pressed() -> void:
 	if _starting:
 		return
