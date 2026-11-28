@@ -1,5 +1,8 @@
 class_name PhoneController
 extends Node
+
+const RING: AudioStream = preload("res://assets/audio/phone.wav")
+
 var model := PhoneService.new()
 var _shift: ShiftController
 var _button: Button
@@ -36,11 +39,11 @@ func configure(shift: ShiftController) -> void:
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sound = AudioStreamPlayer.new()
-	_sound.stream = preload("res://assets/audio/phone.wav")
 	_sound.volume_db = -5.0
 	add_child(_sound)
+	model.answered.connect(_play_supplier)
 	shift.session.simulation_advanced.connect(_advance)
-	shift.session.phase_changed.connect(func(_phase: ShiftSession.Phase) -> void: refresh())
+	shift.session.phase_changed.connect(_on_phase_changed)
 	shift.session.pause_changed.connect(func(_paused: bool) -> void: refresh())
 	shift.receipt.modal_changed.connect(refresh)
 	shift.fulfillment_panel.modal_changed.connect(refresh)
@@ -56,6 +59,7 @@ func _advance(_delta: float, elapsed: float) -> void:
 	model.advance(elapsed, served)
 	if model.state == &"ringing" and not _rang:
 		_rang = true
+		_sound.stream = RING
 		_sound.play()
 	refresh()
 
@@ -71,7 +75,18 @@ func refresh() -> void:
 	_button.visible = visible and _shift.shortcuts_visible
 	_button.text = "Телефон · звонок" if model.state == &"ringing" else "Телефон · запись"
 	_banner.visible = visible and (model.state == &"talking" or _record)
-	_label.text = PhoneService.RULES.supplier_line if model.state in [&"talking", &"complete"] else model.delivery_status
+	_label.text = model.delivery_status
+
+
+func _play_supplier() -> void:
+	_sound.stream = PhoneService.RULES.supplier_audio
+	_sound.play()
+
+
+func _on_phase_changed(phase: ShiftSession.Phase) -> void:
+	if phase == ShiftSession.Phase.REPORT:
+		_sound.stop()
+	refresh()
 
 func _exit_tree() -> void:
 	if is_instance_valid(_sound):

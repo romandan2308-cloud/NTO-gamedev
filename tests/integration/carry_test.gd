@@ -14,7 +14,7 @@ func _run() -> void:
 
 func _test_slots() -> void:
 	var f := _ready_fixture()
-	f.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 3.0)
+	f.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 4.5)
 	var flow := OrderFulfillmentService.new(f.orders, f.model, f.economy, _catalog)
 	var id: StringName = flow.dish(&"1").id
 	_expect(flow.pickup(&"1") and flow.at_slot(&"board_1").is_empty(), "Захват не освободил доску")
@@ -57,7 +57,7 @@ func _test_slots() -> void:
 func _test_mouse_carry() -> void:
 	await _open_working_scene()
 	_send_button(_board_point(Vector2(0.5, 0.5)), true)
-	_shift.session.advance(3.0)
+	_shift.session.advance(4.5)
 	_send_button(_board_point(Vector2(0.5, 0.5)), false)
 	await _click(_shift.fulfillment_panel.get_node("DishButton"))
 	await _click(_shift.fulfillment_panel.find_child("Fold", true, false))
@@ -107,7 +107,7 @@ func _test_mouse_carry() -> void:
 func _test_open_dish_shake() -> void:
 	await _open_working_scene()
 	var model: PreparationService = _shift.preparation.model
-	model.apply_meat(&"test:shake", &"board_1", Vector2(0.5, 0.5), 3.0)
+	model.apply_meat(&"test:shake", &"board_1", Vector2(0.5, 0.5), 4.5)
 	var expenses: float = _shift.economy.expenses
 	_expect(_shift.fulfillment.pickup(&"1"), "Не удалось взять открытую заготовку")
 	_shift.preparation.sync_views()

@@ -31,6 +31,8 @@ func _run() -> void:
 		if current_scene == null or current_scene.scene_file_path != MENU_PATH:
 			_fail("Не открыто главное меню в цикле %d" % cycle)
 			return
+		if not _check(_ingredient_labels_match(false), "В главном меню видны подписи продуктов"):
+			return
 		var start_button := current_scene.get_node_or_null("Center/Menu/StartButton") as Button
 		var menu_camera: Camera3D = root.get_camera_3d()
 		var overview: Vector3 = current_scene.get_node("World/Kitchen/CameraRig/Views/overview").global_position
@@ -60,6 +62,8 @@ func _run() -> void:
 		if current_scene == null or current_scene.scene_file_path != SHIFT_PATH:
 			_fail("Нажатие «Начать» не открывает 3D-сцену")
 			return
+		if not _check(_ingredient_labels_match(true), "Подписи продуктов не появились после «Играть»"):
+			return
 		var camera: Camera3D = current_scene.get_node("World/Kitchen/CameraRig/Camera3D")
 		if not camera.global_position.is_equal_approx(overview) or not camera.is_current() or current_scene.get_node_or_null("World/Floor/CollisionShape3D") == null:
 			_fail("В стартовой 3D-сцене отсутствует камера или коллизия пола")
@@ -78,7 +82,7 @@ func _run() -> void:
 			await process_frame
 			if not _check(shift.shortcuts_visible and shift.get_node("Overlay/Margin/Controls/BackButton").is_visible_in_tree(), "Клавиша M не показала меню"):
 				return
-		var back_button := shift.get_node("Overlay/ReportPanel/MenuButton" if shift.session.phase == ShiftSession.Phase.REPORT else "Overlay/Margin/Controls/BackButton") as Button
+		var back_button := shift.get_node("Overlay/ReportPanel/Frame/Layout/Footer/MenuButton" if shift.session.phase == ShiftSession.Phase.REPORT else "Overlay/Margin/Controls/BackButton") as Button
 		if cycle == 1:
 			if not await _click(shift.get_node("Overlay/Margin/Controls/StartShiftButton") as Button):
 				return
@@ -243,3 +247,15 @@ func _fail(message: String) -> void:
 	_failed = true
 	push_error(message)
 	await AudioTestCleanup.finish(self,1)
+
+
+func _ingredient_labels_match(expected: bool) -> bool:
+	var stations: Node = current_scene.get_node("World/Kitchen/Stations")
+	var count: int = 0
+	for label: Label3D in stations.find_children("Label", "Label3D"):
+		if not label.is_in_group(&"ingredient_label"):
+			continue
+		count += 1
+		if label.is_visible_in_tree() != expected:
+			return false
+	return count == 12

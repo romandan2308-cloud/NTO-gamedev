@@ -1,5 +1,7 @@
 extends Node3D
 
+@export var show_ingredient_labels: bool = true
+
 var _food_trays: Dictionary[StringName, MultiMesh] = {}
 var _starting_amounts: Dictionary[StringName, float] = {}
 
@@ -10,6 +12,10 @@ func _ready() -> void:
 	add_child(art)
 	art.configure($Kitchen)
 	_food_trays = KitchenArtFinish.apply($Kitchen)
+	if not show_ingredient_labels:
+		for label: Label3D in $Kitchen/Stations.find_children("Label", "Label3D"):
+			if label.is_in_group(&"ingredient_label"):
+				label.hide()
 	$Kitchen/WinterStreet.configure_sky($WorldEnvironment)
 	for light: Light3D in find_children("*", "Light3D", true, false):
 		if not $Kitchen/WinterStreet.is_ancestor_of(light):

@@ -34,13 +34,8 @@ def run(espeak=None):
         return sum(math.sin(math.tau*f*t)*.045 for f in chord)*envelope
     save('music',(music(i) for i in range(SR*12)))
     if espeak:
-        voices = {}
-        for filename in ['game/shift/phone_rules.gd','game/shift/report_rules.gd']:
-            content=(ROOT/filename).read_text()
-            if filename.endswith('phone_rules.gd'):
-                voices['supplier']=re.search(r'supplier_line: String = "([^"]+)"',content)[1]
-            else:
-                voices.update({'owner_'+k:v for k,v in re.findall(r'"((?:money|service)_[a-z]+)": "([^"]+)"',content)})
+        content=(ROOT/'game/shift/report_rules.gd').read_text()
+        voices={'owner_'+k:v for k,v in re.findall(r'"((?:money|service)_[a-z]+)": "([^"]+)"',content)}
         for name,text in voices.items():
             subprocess.run([espeak,'-v','ru','-s','170','-a','95','-w',str(OUT/(name+'.wav')),'--stdin'],input=text.encode(),check=True)
     manifest={}

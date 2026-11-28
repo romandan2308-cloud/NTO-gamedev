@@ -134,7 +134,7 @@ func _check_served_reactions(shift: ShiftController, catalog: GameDataCatalog) -
 		var guest: Node3D = shift.guests._guests[id]
 		var board: StringName = shift.orders.snapshot(id).board_id
 		expect(shift.preparation.model.place_lavash(board, sample.lavash), "Лаваш для проверки реплики не положен")
-		expect(shift.preparation.model.apply_ingredient(StringName("guest-line:" + String(id)), board, sample.meat, Vector2(0.5, 0.5), 3.0) > 0.0, "Начинка не нанесена")
+		expect(shift.preparation.model.apply_ingredient(StringName("guest-line:" + String(id)), board, sample.meat, Vector2(0.5, 0.5), 4.5) > 0.0, "Начинка не нанесена")
 		expect(FoldingSteps.complete(flow, id), "Блюдо для проверки реплики не свёрнуто")
 		flow.advance(sample.wait, flow.elapsed + sample.wait)
 		expect(flow.pickup(id), "Блюдо для проверки реплики не поднято")

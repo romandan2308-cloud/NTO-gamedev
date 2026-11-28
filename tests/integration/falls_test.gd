@@ -16,7 +16,7 @@ func _run() -> void:
 
 func _test_fall_events() -> void:
 	var f := _ready_fixture()
-	f.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 3.0)
+	f.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 4.5)
 	var flow := OrderFulfillmentService.new(f.orders, f.model, f.economy, _catalog)
 	Folding.complete(flow, &"1")
 	var id: StringName = flow.dish(&"1").id
@@ -43,7 +43,7 @@ func _test_fall_events() -> void:
 func _test_physics_and_pickup() -> void:
 	await _open_working_scene()
 	_send_button(_board_point(Vector2(0.5, 0.5)), true)
-	_shift.session.advance(3.0)
+	_shift.session.advance(4.5)
 	_send_button(_board_point(Vector2(0.5, 0.5)), false)
 	await _click(_shift.fulfillment_panel.get_node("DishButton"))
 	await _click(_shift.fulfillment_panel.find_child("Fold", true, false))
@@ -134,7 +134,7 @@ func _test_physics_and_pickup() -> void:
 func _test_open_sheet_impact() -> void:
 	await _open_working_scene()
 	var flow: OrderFulfillmentService = _shift.fulfillment
-	_shift.preparation.model.apply_meat(&"impact:meat", &"board_1", Vector2(0.52, 0.54), 3.0)
+	_shift.preparation.model.apply_meat(&"impact:meat", &"board_1", Vector2(0.52, 0.54), 4.5)
 	_shift.preparation.model.apply_ingredient(&"impact:cucumber", &"board_1", &"cucumber", Vector2(0.39, 0.37), 2.0)
 	var before: Dictionary = flow.dish(&"1")
 	var expenses: float = _shift.economy.expenses

@@ -73,9 +73,11 @@ func _test_lavash_and_guards() -> void:
 func _test_time_and_distribution() -> void:
 	var still := _ready_fixture()
 	var moving := _ready_fixture()
-	_near(still.model.apply_meat(&"still", &"board_1", Vector2(0.5, 0.5), 3.0), 100.0, "Три секунды не дали среднюю норму")
+	_near(still.model.apply_meat(&"still", &"board_1", Vector2(0.5, 0.5), 3.0), 100.0 * 2.0 / 3.0, "Начинка расходуется с прежней скоростью")
+	still.model.apply_meat(&"rest", &"board_1", Vector2(0.5, 0.5), 1.5)
+	_near(still.model.draft(&"board_1").meat_amount, 100.0, "Средняя порция не набралась за 4,5 секунды")
 	for step: int in range(30):
-		moving.model.apply_meat(StringName("move:%d" % step), &"board_1", Vector2((step + 0.5) / 30.0, 0.4), 0.1)
+		moving.model.apply_meat(StringName("move:%d" % step), &"board_1", Vector2((step + 0.5) / 30.0, 0.4), 0.15)
 	_near(moving.model.draft(&"board_1").meat_amount, 100.0, "Движение или частота кадров изменили количество")
 	_near(still.economy.expenses, 43.0, "Неверная стоимость листа и нормы мяса")
 	_near(moving.economy.expenses, still.economy.expenses, "Траектория изменила стоимость того же количества")
@@ -84,11 +86,12 @@ func _test_time_and_distribution() -> void:
 	for amount: float in moving.model.draft(&"board_1").cells:
 		sum += amount
 	_near(sum, 100.0, "Объём в ячейках не совпадает с расходом")
-	_expect(still.model.apply_meat(&"still", &"board_1", Vector2(0.5, 0.5), 3.0) == 0.0 and still.model.draft(&"board_1").meat_amount == 100.0, "Повтор ID создал вторую визуальную порцию")
+	_expect(still.model.apply_meat(&"still", &"board_1", Vector2(0.5, 0.5), 3.0) == 0.0, "Повтор ID списал продукт")
+	_near(still.model.draft(&"board_1").meat_amount, 100.0, "Повтор ID создал вторую визуальную порцию")
 	var half := _ready_fixture()
-	half.model.apply_meat(&"half", &"board_1", Vector2.ZERO, 1.5)
+	half.model.apply_meat(&"half", &"board_1", Vector2.ZERO, 2.25)
 	_near(half.model.draft(&"board_1").meat_amount, 50.0, "Объём не пропорционален времени")
-	half.model.apply_meat(&"corner", &"board_1", Vector2.ONE, 1.5)
+	half.model.apply_meat(&"corner", &"board_1", Vector2.ONE, 2.25)
 	_expect(half.model.draft(&"board_1").occupied_cells == 2, "Граница лаваша не попала в конечную ячейку")
 
 
@@ -109,7 +112,7 @@ func _test_depletion_and_snapshots() -> void:
 	source.find_ingredient(&"chicken").base_amount.value = 999.0
 	source.balance.ingredient_application_seconds.value = 999.0
 	isolated.model.place_lavash(&"board_1", &"plain_lavash")
-	isolated.model.apply_meat(&"snapshot", &"board_1", Vector2(0.5, 0.5), 3.0)
+	isolated.model.apply_meat(&"snapshot", &"board_1", Vector2(0.5, 0.5), 4.5)
 	_expect(isolated.model.draft(&"board_1").target_amount == 100.0 and isolated.model.draft(&"board_1").meat_amount == 100.0, "Мутация каталога изменила принятую норму или скорость")
 
 
@@ -128,7 +131,7 @@ func _test_ui() -> void:
 	var aimed: Transform3D = rig.camera.global_transform
 	var point: Vector2 = _board_point(Vector2(0.5, 0.5))
 	_send_button(point, true)
-	_shift.session.advance(3.0)
+	_shift.session.advance(4.5)
 	_expect(_shift.audio.players[&"filling"].playing, "Добавление начинки осталось без щелчка")
 	_send_button(point, false)
 	_expect(rig.camera.global_transform.is_equal_approx(aimed) and rig.current_view == &"overview", "Клик по доске изменил ракурс")
@@ -160,7 +163,7 @@ func _test_ui() -> void:
 	_send_button(_board_point(Vector2(0.1, 0.35)), true)
 	for step: int in range(9):
 		_motion(_board_point(Vector2((step + 0.5) / 9.0, 0.35)))
-		_shift.session.advance(1.0 / 3.0)
+		_shift.session.advance(0.5)
 	_send_button(_board_point(Vector2(0.94, 0.35)), false)
 	_near(_mass(), 100.0, "Движение мыши изменило нанесённый объём")
 	_near(_shift.economy.expenses, 43.0, "Сцена не учла фактический расход")
@@ -179,7 +182,7 @@ func _test_ui() -> void:
 	_near(_mass(), before, "Частые клики создали мгновенные порции")
 	for index: int in range(30):
 		_send_button(point, true)
-		_shift.session.advance(0.01)
+		_shift.session.advance(0.015)
 		_send_button(point, false)
 	_near(_mass() - before, 10.0, "Клики ускоряют расход относительно времени удержания")
 
@@ -192,7 +195,7 @@ func _test_ui() -> void:
 	_shift.session.advance(1.0)
 	_near(_mass(), before, "Нанесение за пределами лаваша списало продукт")
 	_motion(point)
-	_shift.session.advance(0.3)
+	_shift.session.advance(0.45)
 	_near(_mass() - before, 10.0, "Возврат на лаваш не возобновил удержание")
 	await _click(_shift.receipt.get_node("ReceiptButton"))
 	before = _mass()

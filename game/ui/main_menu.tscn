@@ -13,6 +13,7 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="World" parent="." instance=ExtResource("world")]
+show_ingredient_labels = false
 
 [node name="Background" type="ColorRect" parent="."]
 color = Color(0.018, 0.022, 0.028, 0.4)

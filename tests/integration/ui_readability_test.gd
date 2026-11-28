@@ -105,10 +105,11 @@ func run() -> void:
 	expect(shift.get_node("Overlay/PhoneSubtitles").visible, "Нет субтитров звонка")
 	await capture("phone")
 	shift.session.advance(300.0)
-	expect(shift.report.visible and fits(shift.report.get_node("MenuButton")) and fits(shift.report.get_node("ReplayButton")), "Действия отчёта обрезаны")
+	await settle()
+	expect(shift.report.visible and fits(shift.report.get_node("Frame/Layout/Footer/MenuButton")) and fits(shift.report.get_node("Frame/Layout/Footer/ReplayButton")), "Действия отчёта обрезаны")
 	await capture("report")
 	if resize_to != Vector2i.ZERO:
-		await click(shift.report.get_node("MenuButton"))
+		await click(shift.report.get_node("Frame/Layout/Footer/MenuButton"))
 		var background: Control = current_scene.get_node("Background")
 		expect(background.size.is_equal_approx(root.get_visible_rect().size), "Фон меню не заполняет изменённое окно")
 		await capture("menu-resized")

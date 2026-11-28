@@ -16,7 +16,7 @@ func _test_ingredients() -> void:
 	var f := _ready_fixture()
 	for id: StringName in [&"cucumber", &"pickled_cucumber", &"carrot", &"fries", &"basic_sauce", &"cheese_sauce", &"garlic_sauce"]:
 		var definition: IngredientDefinition = _catalog.find_ingredient(id)
-		var seconds: float = 4.0 if definition.category == "sauce" else 3.0
+		var seconds: float = 4.0 if definition.category == "sauce" else 4.5
 		if definition.category == "sauce":
 			var remaining: float = f.inventory.stock(id).remaining
 			_near(f.model.spill(StringName("half:%s" % id), id, Vector3(0.4, 1.03, 0), 2.0), definition.base_amount.value / 2.0, "Расход соуса мимо лаваша за две секунды")
@@ -33,8 +33,8 @@ func _test_ingredients() -> void:
 	_expect(f.model.draft(&"board_1").layers[&"carrot"][0] == 0.0 and f.model.draft(&"board_1").actual[&"carrot"] == 30.0, "Снимок меняет продуктовый слой")
 	_expect(f.model.draft(&"board_1").sauce_positions[&"basic_sauce"][0] == Vector2(0.5, 0.5), "Снимок меняет точку нанесения соуса")
 	var mixed := _ready_fixture()
-	mixed.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 3.0)
-	mixed.model.apply_ingredient(&"cucumber", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0)
+	mixed.model.apply_meat(&"meat", &"board_1", Vector2(0.5, 0.5), 4.5)
+	mixed.model.apply_ingredient(&"cucumber", &"board_1", &"cucumber", Vector2(0.5, 0.5), 4.5)
 	mixed.model.apply_ingredient(&"sauce", &"board_1", &"basic_sauce", Vector2(0.5, 0.5), 4.0)
 	var expense: float = mixed.economy.expenses
 	_near(mixed.model.move_filling(&"board_1", Vector2(0.5, 0.5), Vector2(0.3, 0.5), 130.0), 130.0, "Перенос смешанной начинки")
@@ -44,8 +44,8 @@ func _test_ingredients() -> void:
 	_expect(state.waste_by_ingredient[&"chicken"] == 50.0 and state.waste_by_ingredient[&"cucumber"] == 15.0 and mixed.economy.expenses == expense, "Отходы/стоимость смешанной начинки")
 	var empty := _ready_fixture()
 	empty.inventory.consume(&"previous", &"cucumber", 239.75)
-	_near(empty.model.apply_ingredient(&"last", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0), 0.25, "Последний дробный остаток овоща")
-	_expect(empty.model.apply_ingredient(&"zero", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0) == 0.0, "Пустой овощной контейнер наносит продукт")
+	_near(empty.model.apply_ingredient(&"last", &"board_1", &"cucumber", Vector2(0.5, 0.5), 4.5), 0.25, "Последний дробный остаток овоща")
+	_expect(empty.model.apply_ingredient(&"zero", &"board_1", &"cucumber", Vector2(0.5, 0.5), 4.5) == 0.0, "Пустой овощной контейнер наносит продукт")
 
 
 func _test_sauce_and_full_order() -> void:
@@ -67,7 +67,7 @@ func _test_sauce_and_full_order() -> void:
 	# Полный фиксированный заказ: настоящий расход, без автодобавления.
 	for id: StringName in [&"chicken", &"cucumber", &"carrot"]:
 		for column: int in range(1, 8):
-			moving.model.apply_ingredient(StringName("fill:%s:%d" % [id, column]), &"board_1", id, Vector2((column + 0.5) / 9.0, 0.5), 3.0 / 7.0)
+			moving.model.apply_ingredient(StringName("fill:%s:%d" % [id, column]), &"board_1", id, Vector2((column + 0.5) / 9.0, 0.5), 4.5 / 7.0)
 	_near(moving.economy.expenses, 55.0, "Полный состав должен реально стоить 55")
 	var flow := OrderFulfillmentService.new(moving.orders, moving.model, moving.economy, _catalog)
 	Folding.complete(flow, &"1")
