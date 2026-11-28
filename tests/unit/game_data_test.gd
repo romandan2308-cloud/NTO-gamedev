@@ -68,7 +68,8 @@ func _test_design_table() -> void:
 
 
 func _test_sizes_and_balance() -> void:
-	_expect(_catalog.sizes.size() == 3, "Должно быть три размера")
+	var picnic := _catalog.find_size(&"picnic")
+	_expect(picnic != null and is_equal_approx(picnic.multiplier.value, 1.15), "Порция Пикник должна давать 115% нормы")
 	for row: Array in [[&"small", 0.75], [&"medium", 1.0], [&"large", 1.25]]:
 		var size: PortionSizeDefinition = _catalog.find_size(row[0])
 		_expect(size != null, "Отсутствует размер %s" % row[0])

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="GameDataCatalog" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="GameDataCatalog" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/core/data/game_data_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://game/core/data/ingredient_definition.gd" id="2_ingredient_type"]
@@ -20,8 +20,10 @@
 [ext_resource type="Resource" path="res://data/balance/sizes/large.tres" id="large"]
 [ext_resource type="Resource" path="res://data/balance/demo_balance.tres" id="balance"]
 
+[ext_resource type="Resource" path="res://data/balance/sizes/picnic.tres" id="picnic"]
+
 [resource]
 script = ExtResource("1_catalog")
 ingredients = Array[ExtResource("2_ingredient_type")]([ExtResource("chicken"), ExtResource("beef"), ExtResource("mystery_filling"), ExtResource("cucumber"), ExtResource("pickled_cucumber"), ExtResource("carrot"), ExtResource("fries"), ExtResource("basic_sauce"), ExtResource("cheese_sauce"), ExtResource("garlic_sauce"), ExtResource("plain_lavash"), ExtResource("cheese_lavash")])
-sizes = Array[ExtResource("3_size_type")]([ExtResource("small"), ExtResource("medium"), ExtResource("large")])
+sizes = Array[ExtResource("3_size_type")]([ExtResource("small"), ExtResource("medium"), ExtResource("large"), ExtResource("picnic")])
 balance = ExtResource("balance")

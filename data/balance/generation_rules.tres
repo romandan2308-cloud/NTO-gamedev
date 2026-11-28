@@ -4,3 +4,5 @@
 script = ExtResource("1")
 status = "provisional"
 source = "docs/game_design.md#14-предлагаемый-баланс"
+sizes = Array[StringName]([&"small", &"medium", &"large", &"picnic"])
+size_weights = PackedFloat64Array(0.2, 0.45, 0.2, 0.15)

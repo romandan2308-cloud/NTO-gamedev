@@ -9,7 +9,7 @@ func _run() -> void:
 		await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	_test_assortment()
-	print("Проверен ассортимент: три размера и все продукты")
+	print("Проверен ассортимент: %d размера и все продукты" % _catalog.sizes.size())
 	await _test_two_orders()
 	await _test_whole_dish_trash()
 	if _failures == 0:
