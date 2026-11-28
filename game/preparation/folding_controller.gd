@@ -78,6 +78,17 @@ func next_step(board_id: StringName, pressed_edge: StringName = &"") -> void:
 	refresh()
 
 
+func unfold(board_id: StringName) -> void:
+	if not _shift.preparation._can_work() or not _shift.fulfillment.held_order.is_empty():
+		return
+	var dish: Dictionary = _shift.preparation.model.draft(board_id)
+	if dish.is_empty() or not _shift.fulfillment.unfold(dish.order_id):
+		return
+	_shift.preparation.show_message("Лаваш развёрнут. Можно продолжить сборку.")
+	_shift.preparation.sync_views()
+	refresh()
+
+
 func refresh() -> void:
 	var available: bool = _shift._camera_rig.current_view == KitchenCameraRig.OVERVIEW and _shift.preparation._can_work() and _shift.fulfillment.held_order.is_empty()
 	for board_id: StringName in _edges:

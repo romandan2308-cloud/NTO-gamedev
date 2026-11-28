@@ -7,7 +7,10 @@ const SHEET_THICKNESS: float = 0.018
 
 var _sheet := Node3D.new()
 var _filling := FillingView.new()
-var _sheet_material := StandardMaterial3D.new()
+var _panels: Array[MeshInstance3D] = []
+var _bend: Vector2 = Vector2.ZERO
+var _bend_target: Vector2 = Vector2.ZERO
+var _lavash_id: StringName
 var _crust: ShaderMaterial
 var _rolled: MeshInstance3D
 var _pick: KitchenFocusArea
@@ -17,7 +20,6 @@ var _number: Label3D
 
 
 func _init() -> void:
-	_sheet_material.albedo_texture = preload("res://assets/textures/kitchen/flatbread.jpg")
 	_sheet.name = "Lavash"
 	add_child(_sheet)
 	var size: Vector2 = PreparationService.LAVASH_SIZE
@@ -70,14 +72,19 @@ func _init() -> void:
 	_pick.add_child(collision)
 	add_child(_pick)
 	visible = false
+	set_process(false)
 
 
 func sync(state: Dictionary, pour_from: Vector2 = Vector2.INF) -> void:
 	visible = not state.is_empty()
 	if not visible:
 		return
-	_sheet_material.albedo_color = Color(0.70, 0.55, 0.32) if state.lavash_id == &"plain_lavash" else Color(0.75, 0.46, 0.10)
-	_crust.set_shader_parameter("base_color", _sheet_material.albedo_color)
+	if _lavash_id != state.lavash_id:
+		_lavash_id = state.lavash_id
+		var tint := Color(0.70, 0.55, 0.32) if _lavash_id == &"plain_lavash" else Color(0.75, 0.46, 0.10)
+		_crust.set_shader_parameter("base_color", tint)
+		for panel: MeshInstance3D in _panels:
+			(panel.material_override as ShaderMaterial).set_shader_parameter("tint", tint)
 	_crust.set_shader_parameter("heat", clampf(state.heat / state.heat_target,0.0,1.0))
 	_crust.set_shader_parameter("overheat", 1.0 if state.readiness == DishModel.Readiness.BURNT else clampf(state.seconds_after_ready / SatisfactionModel.DEFAULT_RULES.burn_window.value,0.0,1.0))
 	var rolled: bool = state.readiness != DishModel.Readiness.ASSEMBLING
@@ -88,12 +95,10 @@ func sync(state: Dictionary, pour_from: Vector2 = Vector2.INF) -> void:
 	_pick.set_meta("held", state.location_id == &"held")
 	_pick.set_meta("on_floor", state.location_id in [&"falling", &"floor"])
 	_sync_folds(state, rolled)
+	_bend_target = Vector2.ZERO if rolled else state.impact_bend
+	set_process(not _bend.is_equal_approx(_bend_target))
 	_number.visible = rolled or state.location_id in [&"held", &"falling", &"floor"]
 	_number.text = "№%s" % state.order_id
-	if state.readiness == DishModel.Readiness.COOKED:
-		_sheet_material.albedo_color = Color(0.42, 0.23, 0.07)
-	elif state.readiness == DishModel.Readiness.BURNT:
-		_sheet_material.albedo_color = Color(0.06, 0.035, 0.02)
 	_filling.sync(state, not rolled, pour_from)
 
 
@@ -101,23 +106,52 @@ func _add_lavash_panel(parent: Node3D, size: Vector2, center: Vector3) -> void:
 	var panel := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(size.x, SHEET_THICKNESS, size.y)
+	mesh.subdivide_width = 8
+	mesh.subdivide_depth = 8
 	panel.mesh = mesh
-	panel.material_override = _sheet_material
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://assets/materials/lavash_bend.gdshader")
+	material.set_shader_parameter("flatbread", preload("res://assets/textures/kitchen/flatbread.jpg"))
+	material.set_shader_parameter("half_size", PreparationService.LAVASH_SIZE * 0.5)
+	panel.material_override = material
+	panel.extra_cull_margin = 0.23
 	panel.position = center
 	parent.add_child(panel)
+	_panels.append(panel)
+
+
+func _process(delta: float) -> void:
+	_bend = _bend.lerp(_bend_target, 1.0 - exp(-21.0 * delta))
+	if _bend.distance_squared_to(_bend_target) < 0.0001:
+		_bend = _bend_target
+		set_process(false)
+	_sync_bend()
+
+
+func _sync_bend() -> void:
+	for panel: MeshInstance3D in _panels:
+		var to_sheet: Transform3D = panel.transform if panel.get_parent() == _sheet else panel.get_parent().transform * panel.transform
+		var material := panel.material_override as ShaderMaterial
+		material.set_shader_parameter("panel_to_sheet", to_sheet)
+		material.set_shader_parameter("bend", _bend)
 
 
 func _sync_folds(state: Dictionary, rolled: bool) -> void:
 	var moving: bool = state.fold_remaining > 0.0
 	var progress: float = 1.0 - state.fold_remaining / DishModel.GEOMETRY.fold_seconds if moving else 0.0
 	var folds := Vector3.ZERO
+	var shape_changed: bool = false
 	for index: int in range(_flaps.size()):
 		var fraction: float = 1.0 if state.fold_step > index else progress if state.fold_step == index else 0.0
 		folds[index] = fraction
 		var angle: float = fraction * PI * 0.88
 		var hinge: Node3D = _flaps[index]
+		var rotation := Vector3(-angle if index == 2 else 0.0, 0.0, -angle if index == 0 else angle if index == 1 else 0.0)
+		shape_changed = shape_changed or not hinge.rotation.is_equal_approx(rotation)
 		hinge.position.y = 0.015 * fraction
-		hinge.rotation = Vector3(-angle if index == 2 else 0.0, 0.0, -angle if index == 0 else angle if index == 1 else 0.0)
+		hinge.rotation = rotation
+	if shape_changed and not _bend.is_zero_approx():
+		_sync_bend()
 	var rolling: bool = state.fold_step == 3 and moving
 	var wrap: float = 1.0 if rolled else progress if rolling else 0.0
 	_sheet.visible = not rolled

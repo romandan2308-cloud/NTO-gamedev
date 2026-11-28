@@ -18,7 +18,6 @@ func set_grill_mode(slot: StringName, mode: StringName) -> bool:
 	last_error = ""
 	return true
 
-var ignore_wait_time: bool = false
 var last_error: String = ""
 var _orders: OrderService
 var _preparation: PreparationService
@@ -90,12 +89,13 @@ func unfold(order_id: StringName) -> bool:
 	var model: DishModel = _active_dish(order_id)
 	if model == null:
 		return false
-	if model.heat_seconds > 0.0 or model.location_id not in [&"board_1", &"board_2"] or model.fold_remaining > 0.0:
+	if model.heat_seconds > 0.0 or model.location_id not in [&"board_1", &"board_2"]:
 		return _reject("Разворачивать можно на доске до начала нагрева")
-	if model.readiness != DishModel.Readiness.FOLDED and model.fold_step == 0:
-		return _reject("Блюдо ещё не сворачивали")
+	if not model.can_unfold():
+		return _reject("Лаваш уже развёрнут")
 	model.fold_step = 0
 	model.fold_remaining = 0.0
+	model.impact_bend = Vector2.ZERO
 	model.readiness = DishModel.Readiness.ASSEMBLING
 	model.untidy_fold = false
 	last_error = ""
@@ -123,8 +123,8 @@ func pickup(order_id: StringName) -> bool:
 	var model: DishModel = _find(order_id)
 	if model == null or (model.location_id not in SLOTS and model.location_id not in [&"falling", &"floor"]):
 		return _reject("Нет блюда для захвата")
-	if model.fold_remaining > 0.0 or (model.readiness == DishModel.Readiness.ASSEMBLING and model.fold_step > 0):
-		return _reject("Закончите сгибы или разверните блюдо перед переносом")
+	if model.fold_remaining > 0.0:
+		return _reject("Дождитесь окончания текущего сгиба")
 	if model.location_id in [&"grill_1", &"grill_2"]:
 		model.cooling_started = true
 		if not model.reached_target:
@@ -174,6 +174,12 @@ func register_fall(order_id: StringName, sequence: int) -> bool:
 	model.location_id = &"floor"
 	dish_fell.emit(order_id)
 	return true
+
+
+func register_impact(order_id: StringName, sequence: int, edge: Vector2, speed: float) -> Dictionary:
+	if not register_fall(order_id, sequence):
+		return {}
+	return _find(order_id).land_open_sheet(edge, speed)
 
 
 func update_floor_pose(order_id: StringName, sequence: int, position: Vector3) -> bool:
@@ -316,7 +322,7 @@ func _serve(model: DishModel) -> bool:
 	sample.heat_ratio = model.heat / model.heat_target
 	sample.seconds_after_ready = model.seconds_after_ready
 	sample.seconds_since_removed = model.seconds_since_removed
-	sample.waited_seconds = 0.0 if ignore_wait_time else maxf(0.0, _elapsed - float(order.arrived_at))
+	sample.waited_seconds = maxf(0.0, _elapsed - float(order.arrived_at))
 	sample.patience_seconds = order.patience_seconds
 	sample.guest = SatisfactionModel.Guest.NEIGHBOUR if order.guest_type == &"neighbour" else SatisfactionModel.Guest.CRISPY_LOVER if order.guest_type == &"crispy" else SatisfactionModel.Guest.NORMAL
 	var evaluation: SatisfactionModel.Result = SatisfactionModel.evaluate(sample)

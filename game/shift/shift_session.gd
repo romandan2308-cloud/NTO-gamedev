@@ -1,7 +1,7 @@
 class_name ShiftSession
 extends RefCounted
 
-enum Phase { MENU, TUTORIAL, READY, SHIFT, CLOSING, REPORT }
+enum Phase { MENU, READY, SHIFT, CLOSING, REPORT }
 
 signal phase_changed(phase: Phase)
 signal pause_changed(paused: bool)
@@ -30,7 +30,7 @@ var duration_seconds: float:
 
 var can_pause: bool:
 	get:
-		return _phase in [Phase.TUTORIAL, Phase.SHIFT, Phase.CLOSING]
+		return _phase in [Phase.SHIFT, Phase.CLOSING]
 
 var admission_open: bool:
 	get:
@@ -45,23 +45,6 @@ func _init(timing: ShiftTimingDefinition) -> void:
 
 func prepare_shift() -> bool:
 	if _phase != Phase.MENU:
-		return false
-	_clock.reset()
-	_set_phase(Phase.READY)
-	return true
-
-
-func begin_tutorial() -> bool:
-	if _phase != Phase.MENU:
-		return false
-	_clock.reset()
-	_clock.start()
-	_set_phase(Phase.TUTORIAL)
-	return true
-
-
-func finish_tutorial() -> bool:
-	if _phase != Phase.TUTORIAL or _clock.paused:
 		return false
 	_clock.reset()
 	_set_phase(Phase.READY)
@@ -94,16 +77,14 @@ func resume() -> bool:
 func advance(delta_seconds: float) -> float:
 	if not can_pause or _clock.paused or not is_finite(delta_seconds) or delta_seconds <= 0.0:
 		return 0.0
-	var step: float = delta_seconds
-	if _phase != Phase.TUTORIAL:
-		step = minf(step, maxf(0.0, _finish_after - _clock.elapsed_seconds))
+	var step: float = minf(delta_seconds, maxf(0.0, _finish_after - _clock.elapsed_seconds))
 	var applied: float = _clock.advance(step)
 	if applied == 0.0:
 		return 0.0
 	if _phase == Phase.SHIFT and _clock.elapsed_seconds >= _close_after:
 		_set_phase(Phase.CLOSING)
 	simulation_advanced.emit(applied, _clock.elapsed_seconds)
-	if _phase != Phase.TUTORIAL and _clock.elapsed_seconds >= _finish_after:
+	if _clock.elapsed_seconds >= _finish_after:
 		_clock.stop()
 		_set_phase(Phase.REPORT)
 	return applied

@@ -13,9 +13,6 @@ func run() -> void:
 	expect(clock.events().size() == 1, "Совпадение триггеров удвоило событие")
 	clock.advance(315.0, 3)
 	expect(clock.state == &"talking" and clock.delivery_status == "Поставка после закрытия", "Нет автоответа/статуса")
-	var tutorial := PhoneService.new()
-	tutorial.advance(400.0, 10, false)
-	expect(tutorial.state == &"idle", "Учебные выдачи запустили звонок")
 	change_scene_to_file("res://game/shift/shift.tscn")
 	await process_frame
 	await process_frame

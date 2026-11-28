@@ -14,66 +14,6 @@
     "sample_rate": 22050,
     "channels": 1
   },
-  "lesson01.wav": {
-    "seconds": 8.471,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson02.wav": {
-    "seconds": 8.467,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson03.wav": {
-    "seconds": 6.388,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson04.wav": {
-    "seconds": 11.244,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson05.wav": {
-    "seconds": 14.394,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson06.wav": {
-    "seconds": 9.762,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson07.wav": {
-    "seconds": 10.592,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson08.wav": {
-    "seconds": 12.184,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson09.wav": {
-    "seconds": 11.45,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson10.wav": {
-    "seconds": 12.069,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson11.wav": {
-    "seconds": 10.61,
-    "sample_rate": 22050,
-    "channels": 1
-  },
-  "lesson12.wav": {
-    "seconds": 19.484,
-    "sample_rate": 22050,
-    "channels": 1
-  },
   "music.wav": {
     "seconds": 12.0,
     "sample_rate": 22050,

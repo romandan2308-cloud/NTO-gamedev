@@ -112,13 +112,6 @@ func run() -> void:
 		var background: Control = current_scene.get_node("Background")
 		expect(background.size.is_equal_approx(root.get_visible_rect().size), "Фон меню не заполняет изменённое окно")
 		await capture("menu-resized")
-	if "--capture-interface" in args:
-		if resize_to == Vector2i.ZERO:
-			await click(shift.report.get_node("MenuButton"))
-		await click(current_scene.get_node("Center/Menu/TutorialButton"))
-		var tutorial := current_scene as TutorialController
-		expect(tutorial.explaining and fits(tutorial._continue), "Кнопка обучения вышла за рамки окна")
-		await capture("tutorial")
 	if failures == 0: print("PASS: читаемость интерфейса (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 

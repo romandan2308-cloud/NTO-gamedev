@@ -50,10 +50,7 @@ func configure(shift: ShiftController) -> void:
 	replay.theme_type_variation = &"PrimaryAction"
 	_add_footer_button(replay, 580.0)
 	replay.pressed.connect(func() -> void:
-		if has_node("RunChoice"): return
-		var choice := RunChoice.new()
-		choice.name = "RunChoice"
-		add_child(choice))
+		get_tree().change_scene_to_file("res://game/shift/shift.tscn"))
 	hide()
 
 

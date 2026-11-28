@@ -112,9 +112,13 @@ func _empty_pressed(_position: Vector2) -> void:
 		_release()
 
 
-func _release(at_point: Vector3 = Vector3(INF, INF, INF)) -> void:
+func _release(at_point: Vector3 = Vector3.INF) -> void:
 	_process(0.0)
-	var position: Vector3 = at_point + Vector3(0, 0.04, 0) if at_point.is_finite() else _shift.get_node("World/CarriedDish").global_position
+	var position: Vector3 = _shift.get_node("World/CarriedDish").global_position
+	if at_point.is_finite():
+		var state: Dictionary = _shift.fulfillment.dish(_shift.fulfillment.held_order)
+		var height: float = maxf(0.42, position.y - at_point.y) if state.readiness == DishModel.Readiness.ASSEMBLING else 0.04
+		position = at_point + Vector3.UP * height
 	if _shift.fulfillment.release_held(position):
 		_shift.preparation.show_message("Блюдо падает. Нажмите на него в общем виде, чтобы подобрать.")
 	_shift.preparation.sync_views()

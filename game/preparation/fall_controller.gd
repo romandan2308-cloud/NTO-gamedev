@@ -19,6 +19,7 @@ func host_for(state: Dictionary, filling_top: float) -> FallingDishBody:
 		var body := FallingDishBody.new()
 		body.name = "FallingDish_" + String(id).replace(":", "_")
 		body.configure(state, _shift.fulfillment, filling_top)
+		body.filling_spilled.connect(_shift.surface.scatter)
 		_shift.get_node("World").add_child(body)
 		body.global_position = state.floor_position
 		_bodies[id] = body

@@ -28,6 +28,7 @@ var cooling_started: bool = false
 var untidy_fold: bool = false
 var fold_step: int = 0
 var fold_remaining: float = 0.0
+var impact_bend: Vector2 = Vector2.ZERO
 var falls: int = 0
 var fall_sequence: int = 0
 var counted_fall_sequence: int = 0
@@ -169,6 +170,22 @@ func shake_solids(fraction: float, direction: Vector2) -> Dictionary:
 	return scattered
 
 
+func land_open_sheet(edge: Vector2, speed: float) -> Dictionary:
+	if readiness != Readiness.ASSEMBLING or speed < 0.8:
+		return {}
+	var direction: Vector2 = edge.normalized()
+	var exposure: float = 1.0 - float(fold_step) * 0.18
+	var strength: float = clampf(speed / 4.0, 0.25, 1.0)
+	if not direction.is_zero_approx():
+		impact_bend = direction * strength * exposure
+	return shake_solids(0.8 * strength * exposure, direction)
+
+
+func can_unfold() -> bool:
+	return location_id in [&"board_1", &"board_2"] and heat_seconds == 0.0 \
+		and (fold_step > 0 or fold_remaining > 0.0 or not impact_bend.is_zero_approx())
+
+
 func sauce_coverage(ingredient: StringName) -> float:
 	if not layers.has(ingredient) or categories[ingredient] != &"sauce":
 		return 0.0
@@ -206,6 +223,6 @@ func snapshot() -> Dictionary:
 		"actual": actual_amounts(), "layers": _layer_snapshots(), "categories": categories.duplicate(),
 		"sauce_coverage": _coverage_snapshots(), "sauce_positions": _sauce_positions.duplicate(true),
 		"waste_by_ingredient": waste_by_ingredient.duplicate(),
-		"fold_step": fold_step, "fold_remaining": fold_remaining, "falls": falls,
+		"fold_step": fold_step, "fold_remaining": fold_remaining, "impact_bend": impact_bend, "can_unfold": can_unfold(), "falls": falls,
 		"fall_sequence": fall_sequence, "floor_position": floor_position,
 		"geometry": geometry(), "untidy_fold": untidy_fold, "waste_amount": waste_amount, "paid_cost": paid_cost, "waste_cost": waste_cost}

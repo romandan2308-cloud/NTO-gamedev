@@ -7,8 +7,8 @@ var triggered_at: float = -1.0
 var answered_at: float = -1.0
 var _events: Array[Dictionary] = []
 
-func advance(now: float, served: int, standalone: bool = true) -> void:
-	if not standalone or not is_finite(now) or now < 0.0: return
+func advance(now: float, served: int) -> void:
+	if not is_finite(now) or now < 0.0: return
 	if state == &"idle" and (now >= RULES.trigger_seconds or served >= RULES.trigger_orders):
 		state = &"ringing"
 		triggered_at = minf(now, RULES.trigger_seconds)

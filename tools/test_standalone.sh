@@ -7,4 +7,4 @@ if grep -Eq '^(SCRIPT )?ERROR:' "$result_log"; then
   cat "$result_log"
   exit 1
 fi
-grep -Fxq 'PASS: автономная сборка — обучение, выдача, отчёт, повтор' "$result_log"
+grep -Fxq 'PASS: автономная сборка — выдача, отчёт, повтор' "$result_log"

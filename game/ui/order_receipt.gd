@@ -199,7 +199,7 @@ func _print_on_paper(slot: int, text: String) -> void:
 
 
 func _can_act() -> bool:
-	return session != null and not session.clock.paused and session.phase in [ShiftSession.Phase.READY, ShiftSession.Phase.TUTORIAL, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
+	return session != null and not session.clock.paused and session.phase in [ShiftSession.Phase.READY, ShiftSession.Phase.SHIFT, ShiftSession.Phase.CLOSING]
 
 
 func _button(parent: Node, id: String, title: String) -> Button:

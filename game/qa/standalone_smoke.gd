@@ -7,13 +7,7 @@ func _ready() -> void:
 func run() -> void:
 	get_tree().change_scene_to_file("res://game/ui/main_menu.tscn")
 	await settle()
-	await click(get_tree().current_scene.get_node("Center/Menu/TutorialButton"))
-	var tutorial: Node = get_tree().current_scene
-	check(tutorial.tutorial_mode and tutorial._lesson.is_visible_in_tree(),"Нет текста обучения")
-	for button: Node in tutorial._modal.find_children("*","Button",true,false):
-		if button.text == "В меню":
-			await click(button)
-			break
+	check(not ResourceLoader.exists("res://game/tutorial/tutorial.tscn") and not ResourceLoader.exists("res://assets/audio/lesson01.wav"), "В сборке остались ресурсы обучения")
 	await click(get_tree().current_scene.get_node("Center/Menu/StartButton"))
 	await get_tree().scene_changed
 	await settle()
@@ -47,7 +41,6 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("user://qa_report.png")
 	await click(shift.report.get_node("ReplayButton"))
-	await click(shift.report.get_node("RunChoice").find_child("Direct",true,false))
 	shift = get_tree().current_scene
 	check(not get_tree().paused and shift.economy.expenses == 0.0 and shift.orders.snapshots().is_empty(),"Повтор автономной сборки наследует состояние")
 	shift._on_back_pressed()
@@ -55,8 +48,8 @@ func run() -> void:
 	var until: int = Time.get_ticks_msec()+250
 	while Time.get_ticks_msec()<until: await get_tree().create_timer(0.03,true,false,true).timeout
 	var result := FileAccess.open("user://qa_result.json",FileAccess.WRITE)
-	result.store_string(JSON.stringify({"errors":errors,"engine":Engine.get_version_info().string,"scenario":"tutorial entry, cooked/paid dish, report, replay, clean state"},"\t"))
-	if errors == 0: print("PASS: автономная сборка — обучение, выдача, отчёт, повтор")
+	result.store_string(JSON.stringify({"errors":errors,"engine":Engine.get_version_info().string,"scenario":"cooked/paid dish, report, replay, clean state"},"\t"))
+	if errors == 0: print("PASS: автономная сборка — выдача, отчёт, повтор")
 	get_tree().quit(0 if errors==0 else 1)
 func settle() -> void:
 	await get_tree().process_frame

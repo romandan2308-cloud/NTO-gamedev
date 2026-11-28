@@ -4,7 +4,6 @@ extends Node3D
 const MAIN_MENU_PATH: String = "res://game/ui/main_menu.tscn"
 const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.tres")
 
-var tutorial_mode: bool = false
 var session: ShiftSession
 var inventory: InventoryService
 var economy: EconomyService
@@ -84,13 +83,9 @@ func _ready() -> void:
 	session.phase_changed.connect(_on_phase_changed)
 	session.pause_changed.connect(_on_pause_changed)
 	session.simulation_advanced.connect(_on_simulation_advanced)
-	if tutorial_mode: session.begin_tutorial()
-	else: session.prepare_shift()
+	session.prepare_shift()
 	orders = OrderService.new()
-	# Детерминированные заказы сохранены только для прежних сценарных фикстур.
-	if tutorial_mode:
-		orders.create_order(&"1", loaded.catalog, &"medium", [&"plain_lavash", &"chicken", &"cucumber", &"basic_sauce"])
-	elif "--fixture-orders" in OS.get_cmdline_user_args():
+	if "--fixture-orders" in OS.get_cmdline_user_args():
 		# Два фиксированных заказа T22; случайный генератор относится к T23.
 		if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
 			push_error(orders.last_error)
@@ -108,7 +103,6 @@ func _ready() -> void:
 	orders.changed.connect(_refresh_order_boards)
 	var preparation_model := PreparationService.new(orders, inventory, loaded.catalog)
 	fulfillment = OrderFulfillmentService.new(orders, preparation_model, economy, loaded.catalog)
-	fulfillment.ignore_wait_time = tutorial_mode
 	interaction.world_pressed.connect(func(target: KitchenFocusArea, point: Vector3) -> void:
 		if target.station_id == &"receipts" and fulfillment.held_order.is_empty():
 			receipt.open_at(point))
@@ -221,7 +215,6 @@ func _on_phase_changed(_phase: ShiftSession.Phase) -> void:
 		receipt.refresh()
 	var labels: Dictionary = {
 		ShiftSession.Phase.MENU: "Главное меню",
-		ShiftSession.Phase.TUTORIAL: "Обучение",
 		ShiftSession.Phase.READY: "Подготовка к смене",
 		ShiftSession.Phase.SHIFT: "Смена идёт",
 		ShiftSession.Phase.CLOSING: "Приём новых гостей закрыт",
