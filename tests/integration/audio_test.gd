@@ -23,7 +23,7 @@ func run() -> void:
 	expect(music.playing and music.get_playback_position() < 2.0, "Фоновый трек не начался заново")
 	shift.session.advance(shift.queue.rules.approach_seconds)
 	shift.preparation.model.place_lavash(&"board_1",&"plain_lavash")
-	shift.preparation.model.apply_meat(&"audio:meat",&"board_1",Vector2(0.5,0.5),3.0)
+	shift.preparation.model.apply_meat(&"audio:meat",&"board_1",Vector2(0.5,0.5),4.5)
 	for edge: StringName in OrderFulfillmentService.FOLD_EDGES:
 		shift.fulfillment.fold_edge(&"1",edge)
 		shift.session.advance(DishModel.GEOMETRY.fold_seconds)
@@ -52,7 +52,7 @@ func run() -> void:
 	shift.session.advance(300.0)
 	await process_frame
 	expect(shift.audio.players[&"closing"].playing and not shift.audio.players[&"music"].playing and shift.report.visible,"Сигнал закрытия или отчёт отсутствует")
-	await click(shift.report.get_node("MenuButton"))
+	await click(shift.report.get_node("Frame/Layout/Footer/MenuButton"))
 	expect(current_scene.scene_file_path == "res://game/ui/main_menu.tscn" and not paused, "Возврат из отчёта оставил игру на паузе")
 	if failures == 0: print("PASS: звук субтитры и пауза (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

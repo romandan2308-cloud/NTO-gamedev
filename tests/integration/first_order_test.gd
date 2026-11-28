@@ -26,7 +26,7 @@ class Fixture extends RefCounted:
 		flow.advance(seconds, elapsed)
 
 
-	func prepare(seconds: float = 3.0, lavash: StringName = &"plain_lavash") -> void:
+	func prepare(seconds: float = 4.5, lavash: StringName = &"plain_lavash") -> void:
 		preparation.place_lavash(&"board_1", lavash)
 		preparation.apply_meat(StringName("meat:%s" % str(elapsed)), &"board_1", Vector2(0.5, 0.5), seconds)
 		tick(seconds)
@@ -103,13 +103,13 @@ func _test_model_cycle() -> void:
 
 func _test_actual_mistakes() -> void:
 	var overdose := Fixture.new(_catalog)
-	overdose.prepare(3.9)
+	overdose.prepare(5.85)
 	overdose.deliver()
 	_expect(overdose.flow.serve(&"1") and overdose.flow.result(&"1").score == 55 and overdose.flow.result(&"1").penalties[&"quantity"] > 0.0, "Избыточная курица не повлияла на отзыв")
 	_near(overdose.economy.expenses, 53.5, "Оценка использует фиктивный расход вместо факта")
 	_expect(overdose.economy.revenue == 192.0, "Качество изменило фиксированную цену")
 	var wrong_sheet := Fixture.new(_catalog)
-	wrong_sheet.prepare(3.0, &"cheese_lavash")
+	wrong_sheet.prepare(4.5, &"cheese_lavash")
 	wrong_sheet.deliver()
 	_expect(wrong_sheet.flow.serve(&"1") and wrong_sheet.flow.result(&"1").score == 50 and wrong_sheet.economy.expenses == 49.0, "Неверный лаваш не учтён в составе/расходе")
 	var raw := Fixture.new(_catalog)
@@ -196,7 +196,7 @@ func _test_ui() -> void:
 	var point: Vector2 = rig.camera.unproject_position(board.to_global(Vector3(0, 0.064, 0)))
 	await _select(&"chicken")
 	_send(point, true)
-	_shift.session.advance(3.0)
+	_shift.session.advance(4.5)
 	_send(point, false)
 	_expect(_shift.preparation.model.draft(&"board_1").meat_amount == 100.0 and _shift.economy.expenses == 43.0, "UI не подготовил реальное блюдо")
 	var view: DraftView = board.get_node("DraftView")

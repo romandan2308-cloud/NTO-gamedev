@@ -5,7 +5,7 @@ func _run() -> void:
 	create_timer(25.0).timeout.connect(func() -> void: await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	var f := _ready_fixture()
-	f.model.apply_meat(&"pile", &"board_1", Vector2(0.5, 0.5), 3.0)
+	f.model.apply_meat(&"pile", &"board_1", Vector2(0.5, 0.5), 4.5)
 	f.model.remove_filling(&"board_1", Vector2(0.5, 0.5), 10.0)
 	f.model._dish(&"board_1").falls = 2 # Модельные последствия, без физики T16.
 	var flow := OrderFulfillmentService.new(f.orders, f.model, f.economy, _catalog)
@@ -32,7 +32,7 @@ func _run() -> void:
 	_expect(not flow.unfold(&"1"), "Разворот после начала нагрева")
 	await _open_working_scene()
 	_send_button(_board_point(Vector2(0.5, 0.5)), true)
-	_shift.session.advance(3.0)
+	_shift.session.advance(4.5)
 	_send_button(_board_point(Vector2(0.5, 0.5)), false)
 	await _click(_shift.fulfillment_panel.get_node("DishButton"))
 	await _click(_shift.fulfillment_panel.find_child("Fold", true, false))

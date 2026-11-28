@@ -5,7 +5,7 @@ func _run() -> void:
 	create_timer(25.0).timeout.connect(func() -> void: await AudioTestCleanup.finish(self,1))
 	_catalog = GameDataCatalog.load_checked().catalog
 	var f := _ready_fixture()
-	f.model.apply_meat(&"pile", &"board_1", Vector2(0.5, 0.5), 3.0)
+	f.model.apply_meat(&"pile", &"board_1", Vector2(0.5, 0.5), 4.5)
 	_near(f.model.draft(&"board_1").geometry.max_height, 0.4, "Высота должна соответствовать объёму")
 	_expect(f.model.draft(&"board_1").geometry.untidy, "Высокая кучка не обнаружена")
 	var entries: int = f.economy.entries().size()
@@ -27,7 +27,7 @@ func _run() -> void:
 	_expect(Folding.complete(flow, &"1") and not flow.dish(&"1").untidy_fold, "Исправление не сняло штраф перед сгибом")
 	_expect(f.model.remove_filling(&"board_1", Vector2(0.5, 0.5), 10.0) == 0.0, "Свёрнутое блюдо редактируется")
 	var high := _ready_fixture()
-	high.model.apply_meat(&"high", &"board_1", Vector2(0.5, 0.5), 3.0)
+	high.model.apply_meat(&"high", &"board_1", Vector2(0.5, 0.5), 4.5)
 	var high_flow := OrderFulfillmentService.new(high.orders, high.model, high.economy, _catalog)
 	Folding.complete(high_flow, &"1")
 	Carrying.move(high_flow, &"1", &"grill_1")
@@ -39,7 +39,7 @@ func _run() -> void:
 	_shift._camera_rig.set_process(false)
 	var center: Vector2 = _board_point(Vector2(0.5, 0.5))
 	_send_button(center, true)
-	_shift.session.advance(3.0)
+	_shift.session.advance(4.5)
 	_send_button(center, false)
 	await _test_drop()
 	await _capture_geometry("pile")
@@ -139,7 +139,7 @@ func _capture_filling(id: String) -> void:
 func _test_overfilled_dish(center: Vector2) -> void:
 	await _click_area(&"chicken")
 	_send_button(center, true)
-	_shift.session.advance(18.0)
+	_shift.session.advance(27.0)
 	_send_button(center, false)
 	_near(_mass(), 685.0, "Ограничение размера кучки изменило расход")
 	var view: DraftView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView")
@@ -147,7 +147,7 @@ func _test_overfilled_dish(center: Vector2) -> void:
 	_expect(filling.settled_top < 0.48 and _shift.preparation.model.draft(&"board_1").geometry.untidy,
 		"Переполненная точка вытянула столб или потеряла оценку геометрии")
 	var model: PreparationService = _shift.preparation.model
-	model.apply_ingredient(&"test:mixed", &"board_1", &"cucumber", Vector2(0.5, 0.5), 3.0)
+	model.apply_ingredient(&"test:mixed", &"board_1", &"cucumber", Vector2(0.5, 0.5), 4.5)
 	model.apply_ingredient(&"test:sauce", &"board_1", &"basic_sauce", Vector2(0.5, 0.5), 1.0)
 	_shift.preparation.sync_views()
 	_expect(not filling._pieces.get(&"cucumber", {}).is_empty(), "Мясо вытеснило добавку из переполненной ячейки")

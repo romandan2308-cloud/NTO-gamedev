@@ -14,8 +14,9 @@ func _initialize() -> void:
 	var preparation := PreparationService.new(orders, inventory, loaded.catalog)
 	var flow := OrderFulfillmentService.new(orders, preparation, economy, loaded.catalog)
 	preparation.place_lavash(&"board_1", &"plain_lavash")
-	preparation.apply_meat(&"demo:meat", &"board_1", Vector2(0.5, 0.5), 3.0)
-	flow.advance(3.0, 3.0)
+	var portion_seconds: float = loaded.catalog.balance.ingredient_application_seconds.value
+	preparation.apply_meat(&"demo:meat", &"board_1", Vector2(0.5, 0.5), portion_seconds)
+	flow.advance(portion_seconds, portion_seconds)
 	print("Первый заказ: реальный расход и временные кнопочные сгиб/перенос, один гриль.")
 	print("Таблица цен и формулы оценки provisional; неподвижное нанесение создаёт высокую кучку T12. Овощи/соусы здесь не наносятся.")
 	print("До приготовления: %s" % JSON.stringify(flow.dish(&"1")))

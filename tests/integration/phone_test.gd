@@ -24,13 +24,35 @@ func run() -> void:
 	await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 	shift.session.advance(300.0)
 	expect(shift.phone.model.state == &"ringing", "В игре нет звонка по времени")
+	expect(shift.phone._sound.stream == PhoneController.RING, "Оповещение о звонке заменено сообщением")
 	await click(shift.get_node("Overlay/PhoneButton"))
 	expect(shift.phone.model.state == &"talking" and shift.get_node("Overlay/PhoneSubtitles").visible, "Ответ мышью не показывает субтитры")
+	var clip := PhoneService.RULES.supplier_audio as AudioStreamMP3
+	expect(clip != null and clip.resource_path == "res://assets/audio/supplier-delay.mp3" and not clip.loop
+		and shift.phone._sound.stream == clip and shift.phone._sound.playing, "При ответе не играет приложенный MP3")
+	expect(shift.phone._label.text == "Поставка после закрытия", "Звук заменил и статус поставки")
 	var elapsed: float = shift.session.shift_elapsed_seconds
 	shift.session.advance(1.0)
 	expect(shift.session.shift_elapsed_seconds > elapsed and not shift.session.clock.paused, "Разговор остановил симуляцию")
 	shift.phone._sound.stop()
 	shift.phone._sound.stream = null
+	change_scene_to_file("res://game/shift/shift.tscn")
+	await process_frame
+	await process_frame
+	shift = current_scene as ShiftController
+	shift.set_process(false)
+	shift.session.start_shift()
+	shift.session.advance(PhoneService.RULES.trigger_seconds + PhoneService.RULES.auto_answer_seconds)
+	expect(shift.phone.model.state == &"talking" and shift.phone._sound.stream == clip and shift.phone._sound.playing, "Автоответ не включил запись поставщика")
+	shift.session.pause()
+	expect(shift.phone._sound.stream_paused, "Запись поставщика играет на паузе")
+	shift.session.resume()
+	shift.session.advance(clip.get_length() - 0.1)
+	expect(shift.phone.model.state == &"talking", "Статус разговора закончился раньше записи")
+	shift.session.advance(0.2)
+	expect(shift.phone.model.state == &"complete", "Длительность разговора не совпадает с записью")
+	shift.session.advance(600.0)
+	expect(not shift.phone._sound.playing, "Запись слышна после закрытия смены")
 	await process_frame
 	if failures == 0: print("PASS: телефон и задержка поставки (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

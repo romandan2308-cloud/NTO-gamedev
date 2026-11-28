@@ -25,10 +25,12 @@ func run() -> void:
 		shift.preparation.model.dirt.deposit(&"chicken", 5.0, Vector3(0, 1.031, 1.1))
 		shift.session.advance(600.0)
 		expect(shift.economy.expenses > 0.0 and shift.preparation.model.dirt.has_residue and shift.phone.model.events().size() > 0, "Повтор проверен на чистой сцене вместо загрязнённой")
+		await process_frame
+		await process_frame
 		if cycle < 2:
-			await click(shift.report.get_node("ReplayButton"))
+			await click(shift.report.get_node("Frame/Layout/Footer/ReplayButton"))
 		else:
-			await click(shift.report.get_node("MenuButton"))
+			await click(shift.report.get_node("Frame/Layout/Footer/MenuButton"))
 	var main: Control = current_scene
 	expect(main.scene_file_path == "res://game/ui/main_menu.tscn" and main.has_node("Center/Menu/Volume"), "Меню/настройки недоступны")
 	expect(not main.has_node("Center/Menu/TutorialButton") and not ResourceLoader.exists("res://game/tutorial/tutorial.tscn"), "Режим обучения остался доступен")

@@ -21,7 +21,7 @@ func _test_marks() -> void:
 	var counter_point := Vector3(0.25, 1.031, 1.08)
 	var cursor: Vector2 = _shift._camera_rig.camera.unproject_position(counter_point)
 	_send_button(cursor, true)
-	_shift.session.advance(0.3)
+	_shift.session.advance(0.45)
 	_send_button(cursor, false)
 	var model: PreparationService = _shift.preparation.model
 	_expect(marks.get_child_count() == 1 and model.dirt.has_residue, "Пролив мышью не попал на стол")
@@ -98,7 +98,7 @@ func _test_mystery() -> void:
 	var cost: float = _shift.economy.expenses
 	var center: Vector2 = _board_point(Vector2(0.5, 0.5))
 	_send_button(center, true)
-	_shift.session.advance(0.6)
+	_shift.session.advance(0.9)
 	_send_button(center, false)
 	var filling: FillingView = _shift.get_node("World/Kitchen/Stations/Board1/DraftView/Filling")
 	var layer: MultiMeshInstance3D = filling.get_node_or_null("mystery_filling")

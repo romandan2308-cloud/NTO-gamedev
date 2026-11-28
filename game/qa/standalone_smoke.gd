@@ -40,7 +40,7 @@ func run() -> void:
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("user://qa_report.png")
-	await click(shift.report.get_node("ReplayButton"))
+	await click(shift.report.get_node("Frame/Layout/Footer/ReplayButton"))
 	shift = get_tree().current_scene
 	check(not get_tree().paused and shift.economy.expenses == 0.0 and shift.orders.snapshots().is_empty(),"Повтор автономной сборки наследует состояние")
 	shift._on_back_pressed()

@@ -53,7 +53,7 @@ func score(catalog: GameDataCatalog, type: StringName, meat: StringName, heat_se
 	var prep := PreparationService.new(orders, InventoryService.create(catalog, money).inventory, catalog)
 	prep.place_lavash(&"board_1", &"plain_lavash")
 	for column: int in range(1, 8):
-		prep.apply_ingredient(StringName(str(column)), &"board_1", meat, Vector2((column + 0.5) / 9.0, 0.5), 3.0 / 7.0)
+		prep.apply_ingredient(StringName(str(column)), &"board_1", meat, Vector2((column + 0.5) / 9.0, 0.5), 4.5 / 7.0)
 	var flow := OrderFulfillmentService.new(orders, prep, money, catalog)
 	Folding.complete(flow, &"1")
 	Carrying.move(flow, &"1", &"grill_1")
