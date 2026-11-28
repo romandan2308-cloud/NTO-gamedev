@@ -4,6 +4,15 @@ extends Node3D
 const REACTION_SECONDS: float = 0.72
 const THANKS_SECONDS: float = 1.4
 const THANKS_RISE: float = 0.18
+const THANKS_BY_LOOK: Dictionary[int, String] = {
+	GuestModel.Look.COURIER: "Спасибо, я побежал!",
+	GuestModel.Look.NEIGHBOUR: "Спасибо внучек",
+	GuestModel.Look.CRISPY: "От души брат",
+	GuestModel.Look.HOODIE: "Благодарю",
+	GuestModel.Look.COMMUTER: "Спасибо",
+	GuestModel.Look.BEANIE: "Ай спасибо друг",
+	GuestModel.Look.WORKER: "Спасибо мужик",
+}
 const WALK_SPEED: float = 1.16
 const DOOR_SECONDS: float = 0.36
 const INTO_LANE: float = 0.40
@@ -284,7 +293,7 @@ func _add_thanks(guest: Node3D) -> Label3D:
 	var order_number: Label3D = guest.get_node("Number")
 	var thanks := Label3D.new()
 	thanks.name = "Thanks"
-	thanks.text = "спасибо!"
+	thanks.text = THANKS_BY_LOOK.get(guest.get_meta(&"look"), "спасибо!")
 	thanks.position = order_number.position
 	thanks.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	thanks.font = order_number.font

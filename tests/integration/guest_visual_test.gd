@@ -55,9 +55,11 @@ func run() -> void:
 	expect(shift.guests._guests.size() == 1 and shift.guests._departing.size() == 3, "Визуальный уход задерживает/теряет освобождение очереди")
 	expect(shift.guests._departing[&"1"].reaction == &"cancelled" and shift.guests._departing[&"2"].reaction == &"happy" and shift.guests._departing[&"3"].reaction == &"unhappy", "Реакции отмены и оценок перепутаны")
 	var thanks := courier.get_node_or_null("Thanks") as Label3D
-	expect(thanks != null and thanks.is_visible_in_tree() and thanks.text == "спасибо!"
+	expect(thanks != null and thanks.is_visible_in_tree() and thanks.text == "Спасибо, я побежал!"
 		and thanks.position.y > courier.get_node("Head").position.y, "Благодарность не появилась над гостем")
-	expect(neighbour.has_node("Thanks") and not shift.guests._departing[&"1"].node.has_node("Thanks")
+	var neighbour_thanks := neighbour.get_node_or_null("Thanks") as Label3D
+	expect(neighbour_thanks != null and neighbour_thanks.text == "Спасибо внучек", "У соседки неверная реплика после выдачи")
+	expect(not shift.guests._departing[&"1"].node.has_node("Thanks")
 		and not crispy.has_node("Thanks"), "Благодарность зависит от оценки или появляется без выдачи")
 	var start_height: float = thanks.position.y if thanks != null else 0.0
 	shift.guests._process(0.5)
@@ -87,5 +89,19 @@ func run() -> void:
 	expect(heard_departure, "После выдачи гость уходит без звука шагов")
 	await process_frame
 	expect(shift.guests._departing.is_empty() and shift.guests.get_child_count() == 1, "Ушедшие персонажи накапливаются")
+	expect(shift.orders.complete(&"4", 70.0), "Не завершился заказ любителя хрустящей шаурмы")
+	shift.guests.refresh()
+	var crispy_thanks := crispy.get_node_or_null("Thanks") as Label3D
+	expect(crispy_thanks != null and crispy_thanks.text == "От души брат", "У любителя хрустящей шаурмы неверная реплика")
+	var ordinary_lines: Array[String] = ["Благодарю", "Спасибо", "Ай спасибо друг", "Спасибо мужик"]
+	for index: int in ordinary_lines.size():
+		var id := StringName(str(index + 5))
+		expect(shift.orders.create_order(id, catalog, &"medium", [&"plain_lavash", &"chicken"]), "Не создан заказ обычного гостя")
+		shift.guests.refresh()
+		var guest: Node3D = shift.guests._guests[id]
+		expect(shift.orders.complete(id, 70.0), "Не завершился заказ обычного гостя")
+		shift.guests.refresh()
+		var ordinary_thanks := guest.get_node_or_null("Thanks") as Label3D
+		expect(ordinary_thanks != null and ordinary_thanks.text == ordinary_lines[index], "Перепутана реплика обычного гостя №" + String(id))
 	if failures == 0: print("PASS: персонажи и визуальные состояния (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
