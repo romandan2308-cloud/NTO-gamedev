@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://dkqy6mobgf1cc" path="res://game/shift/wall_clock.gd" id="9_clock"]
 [ext_resource type="Script" uid="uid://bsplm76phdk3f" path="res://game/art/grill_art.gd" id="10_grill"]
 [ext_resource type="Script" path="res://game/art/christmas_tree.gd" id="christmas_tree"]
+[ext_resource type="Script" path="res://game/art/ceiling_garland.gd" id="ceiling_garland"]
 
 [ext_resource type="PackedScene" path="res://game/environment/winter_street.tscn" id="winter_street"]
 
@@ -541,6 +542,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.38, 0, -1.76)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 3.86, 0.425)
 cast_shadow = 0
 mesh = SubResource("CeilingMesh")
+
+[node name="Garland" type="Node3D" parent="Room/Ceiling"]
+script = ExtResource("ceiling_garland")
 
 [node name="Window" type="MeshInstance3D" parent="Room" unique_id=251415442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 2, -3.59)

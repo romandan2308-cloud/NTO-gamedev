@@ -57,6 +57,7 @@ func run() -> void:
 	var mid_x: float = walker.position.x
 	expect(mid_x < start_x and not walker.get_node("Number").visible and shift.orders.snapshots().is_empty(),
 		"Гость не идёт справа налево или уже получил номер")
+	expect(not walker.has_node("OrderVoice"), "Гость начал бормотать по дороге к стойке")
 	await _capture_walk("walking")
 	shift.session.pause()
 	shift.session.advance(5.0)
@@ -65,6 +66,21 @@ func run() -> void:
 	shift.session.advance(walk * 0.5)
 	expect(shift.guests._guests.get(&"1") == walker and walker.position.x < mid_x and shift.receipt.has_node("ReceiptButton"),
 		"Подошедший гость не получил чек")
+	var first_voice := walker.get_node_or_null("OrderVoice") as AudioStreamPlayer3D
+	expect(first_voice != null and first_voice.playing and first_voice.position.y > 1.5
+		and first_voice.stream == GuestQueueView.ORDER_MURMUR and not (first_voice.stream as AudioStreamMP3).loop,
+		"При заказе не звучит приложенное бормотание из позиции клиента")
+	if first_voice != null:
+		# Пространственный звук подключается к микшеру на следующем физическом тике.
+		await physics_frame
+		await physics_frame
+		shift.session.pause()
+		expect(first_voice.stream_paused, "Голос клиента продолжился на паузе")
+		shift.session.resume()
+		expect(not first_voice.stream_paused, "Голос клиента не возобновился после паузы")
+		first_voice.stop()
+		shift.guests.refresh()
+		expect(walker.get_node("OrderVoice") == first_voice and not first_voice.playing, "Обновление чека перезапустило бормотание")
 	await _capture_walk("ordered")
 	expect(shift.orders.board_order(&"board_1") == &"1" and shift.orders.board_order(&"board_2").is_empty(),
 		"Первый гость не получил первую свободную доску")
@@ -76,7 +92,12 @@ func run() -> void:
 	shift.session.advance(1.0)
 	expect(float(bar.get_shader_parameter(&"remaining")) < 1.0 and float(bar.get_shader_parameter(&"remaining")) > 0.0, "После 30 секунд полоска не убывает")
 	shift.session.advance(19.0)
-	var second: ShaderMaterial = shift.guests._guests[&"2"].get_node("Patience").material_override
+	var other_guest: Node3D = shift.guests._guests[&"2"]
+	var second: ShaderMaterial = other_guest.get_node("Patience").material_override
+	var second_voice := other_guest.get_node_or_null("OrderVoice") as AudioStreamPlayer3D
+	expect(first_voice != null and second_voice != null and second_voice.playing
+		and first_voice.pitch_scale < 1.0 and second_voice.pitch_scale > 1.0,
+		"Соседние клиенты говорят с одинаковой скоростью")
 	expect(shift.orders.board_order(&"board_2") == &"2", "Второй гость не получил свободную доску")
 	expect(float(second.get_shader_parameter(&"remaining")) == 1.0 and float(bar.get_shader_parameter(&"remaining")) < 1.0, "Новый гость получил таймер другого гостя")
 	shift.session.advance(30.0)
@@ -94,6 +115,7 @@ func run() -> void:
 	await click(shift.receipt.get_node("Modal/CenterContainer/Content/Cancel"))
 	shift.session.advance(0.1)
 	expect(shift.queue.active().size() == 1 and shift.guests._approaching == null, "Новый гость вошёл до ухода предыдущего")
+	expect(second_voice != null and not second_voice.playing, "Отменивший заказ клиент продолжил бормотать")
 	var opened_out: bool = false
 	var reached_street: bool = false
 	for tick: int in 120:
@@ -115,6 +137,10 @@ func run() -> void:
 	expect(shift.orders.board_order(&"board_2") == &"3" and shift.orders.snapshot(&"4").is_empty(),
 		"После подхода доску получил заказ вне очереди")
 	expect(float(bar.get_shader_parameter(&"remaining")) == 0.0 and shift.orders.snapshot(&"1").state == "active", "Исчерпавший терпение исчез/не показан")
+	var last_voice := shift.guests._guests[&"3"].get_node_or_null("OrderVoice") as AudioStreamPlayer3D
+	expect(last_voice != null and last_voice.playing, "Следующий заказ без бормотания")
+	shift.session.advance(600.0)
+	expect(last_voice != null and not last_voice.playing, "Голос клиента продолжился в отчёте")
 	var sample := SatisfactionModel.Sample.new()
 	sample.expected = {&"plain_lavash": 1.0}
 	sample.actual = sample.expected.duplicate()

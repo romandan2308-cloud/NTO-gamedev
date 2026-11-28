@@ -40,6 +40,8 @@ const STEP_SAMPLES: Array[AudioStream] = [
 	preload("res://assets/audio/guest-step-2.wav"),
 	preload("res://assets/audio/guest-step-3.wav"),
 ]
+const ORDER_MURMUR: AudioStream = preload("res://assets/audio/guest-order-murmur.mp3")
+const ORDER_VOICE_SPEEDS: Array[float] = [0.96, 1.06, 0.91, 1.10, 0.94, 1.04, 0.98]
 enum ExitStage { REACTION, BACK_LANE, DOORWAY, TURN, OPENING, OUTSIDE, CLOSING }
 var _door: GuestDoor
 var _queue_start: Marker3D
@@ -61,6 +63,7 @@ func configure(shift: ShiftController) -> void:
 	_footsteps.random_pitch = 1.06
 	for sample: AudioStream in STEP_SAMPLES:
 		_footsteps.add_stream(-1, sample)
+	shift.session.phase_changed.connect(_on_phase_changed)
 	refresh()
 
 func refresh() -> void:
@@ -80,6 +83,7 @@ func refresh() -> void:
 				guest = _make_numbered_guest(order.guest_type, int(order.id) - 1)
 				guest.position = _queue_spot(index)
 			_guests[order.id] = guest
+			_play_order_voice(guest, order)
 		var guest: Node3D = _guests[order.id]
 		guest.set_meta(&"target_x", _queue_spot(index).x)
 		var label: Label3D = guest.get_node("Number")
@@ -96,6 +100,7 @@ func refresh() -> void:
 			var order: Dictionary = _shift.orders.snapshot(id)
 			var reaction: StringName = &"cancelled" if order.state == "cancelled" else &"happy" if order.get("rating", 0.0) >= success_threshold else &"unhappy"
 			var guest: Node3D = _guests[id]
+			_stop_order_voice(guest)
 			guest.get_node("Number").hide()
 			guest.get_node("Patience").hide()
 			var departure: Dictionary = {"node": guest, "time": 0.0, "reaction": reaction, "stage": ExitStage.REACTION}
@@ -106,6 +111,38 @@ func refresh() -> void:
 			_departing[id] = departure
 			_guests.erase(id)
 	_sync_approach(_shift.queue.approaching() if _shift.queue != null else {})
+
+
+func _play_order_voice(guest: Node3D, order: Dictionary) -> void:
+	if _shift.queue == null:
+		return
+	var index: int = posmod(int(order.id) - 1, ORDER_VOICE_SPEEDS.size())
+	var speed: float = ORDER_VOICE_SPEEDS[index]
+	var offset: float = maxf(0.0, _shift.session.shift_elapsed_seconds - order.arrived_at) * speed
+	if offset >= ORDER_MURMUR.get_length():
+		return
+	var voice := AudioStreamPlayer3D.new()
+	voice.name = "OrderVoice"
+	voice.position = Vector3(0.0, 1.72, 0.14)
+	voice.stream = ORDER_MURMUR
+	voice.pitch_scale = speed
+	voice.unit_size = 5.5
+	voice.max_distance = 12.0
+	voice.volume_db = -9.0
+	guest.add_child(voice)
+	voice.play(offset)
+
+
+func _stop_order_voice(guest: Node3D) -> void:
+	var voice := guest.get_node_or_null("OrderVoice") as AudioStreamPlayer3D
+	if voice != null:
+		voice.stop()
+
+
+func _on_phase_changed(phase: ShiftSession.Phase) -> void:
+	if phase in [ShiftSession.Phase.MENU, ShiftSession.Phase.REPORT]:
+		for guest: Node3D in _guests.values():
+			_stop_order_voice(guest)
 
 
 func _make_numbered_guest(profile: StringName, sequence: int) -> Node3D:
