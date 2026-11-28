@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/kitchen_masonry.gdshader" id="1_masonry"]
+
+[resource]
+shader = ExtResource("1_masonry")
+shader_parameter/block_size = Vector2(0.46, 0.46)
+shader_parameter/joint_width = 0.010
+shader_parameter/corner_radius = 0.006
+shader_parameter/bevel_width = 0.005
+shader_parameter/relief_depth = 0.0020
+shader_parameter/face_roughness = 0.48
+shader_parameter/face_light = Color(0.375, 0.415, 0.45, 1)
+shader_parameter/face_dark = Color(0.285, 0.33, 0.38, 1)
+shader_parameter/grout_color = Color(0.21, 0.225, 0.24, 1)

@@ -1,0 +1,257 @@
+[gd_scene format=3 uid="uid://bwsrnapi750lh"]
+
+[ext_resource type="PackedScene" path="res://game/shift/kitchen_world.tscn" id="world"]
+
+[ext_resource type="Script" uid="uid://bvefiudhwu73n" path="res://game/shift/shift.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://c51287unttlji" path="res://game/interaction/interaction_controller.gd" id="4_input"]
+
+[sub_resource type="StyleBoxFlat" id="Style_hud"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.102, 0.145, 0.18, 0.96)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="Shift" type="Node3D" unique_id=1964052592]
+script = ExtResource("1_script")
+
+[node name="Interaction" type="Node" parent="." unique_id=1705536045]
+script = ExtResource("4_input")
+
+[node name="World" parent="." instance=ExtResource("world")]
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=758693574]
+process_mode = 3
+
+[node name="Margin" type="PanelContainer" parent="Overlay" unique_id=786169428]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 210.0
+offset_bottom = 76.0
+
+[node name="Controls" type="HFlowContainer" parent="Overlay/Margin" unique_id=1593084664]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+
+[node name="Status" type="Label" parent="Overlay/Margin/Controls" unique_id=184841521]
+visible = false
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_type_variation = &"UiMuted"
+theme_override_font_sizes/font_size = 20
+text = "Подготовка к смене"
+
+[node name="StartShiftButton" type="Button" parent="Overlay/Margin/Controls" unique_id=420034160]
+custom_minimum_size = Vector2(145, 42)
+layout_mode = 2
+theme_type_variation = &"PrimaryAction"
+theme_override_font_sizes/font_size = 20
+text = "Начать смену"
+
+[node name="PauseButton" type="Button" parent="Overlay/Margin/Controls" unique_id=738253046]
+visible = false
+custom_minimum_size = Vector2(145, 42)
+layout_mode = 2
+theme_type_variation = &"PrimaryAction"
+theme_override_font_sizes/font_size = 20
+text = "Пауза"
+tooltip_text = "Пауза и меню. M раскрывает рабочие кнопки во время игры."
+
+[node name="BackButton" type="Button" parent="Overlay/Margin/Controls" unique_id=166447345]
+visible = false
+custom_minimum_size = Vector2(100, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "В меню"
+
+[node name="HelpButton" type="Button" parent="Overlay/Margin/Controls" unique_id=2034586736]
+visible = false
+custom_minimum_size = Vector2(105, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Помощь"
+
+[node name="Navigation" type="Control" parent="Overlay" unique_id=196477681]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -104.0
+offset_right = -24.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="ViewName" type="Label" parent="Overlay/Navigation" unique_id=1815596661]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 30.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("Style_hud")
+text = "Общий вид"
+horizontal_alignment = 1
+
+[node name="ReturnToOverview" type="Button" parent="Overlay/Navigation" unique_id=783566235]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -210.0
+offset_top = 34.0
+offset_right = 210.0
+offset_bottom = 86.0
+grow_horizontal = 2
+tooltip_text = "Вернуться к общему виду"
+theme_override_font_sizes/font_size = 23
+text = "↓  Общий вид"
+
+[node name="HelpScreen" type="Control" parent="Overlay" unique_id=1851778718]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="Overlay/HelpScreen" unique_id=33487493]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.047, 0.066, 0.086, 0.74)
+
+[node name="Center" type="CenterContainer" parent="Overlay/HelpScreen" unique_id=9775305]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Overlay/HelpScreen/Center" unique_id=1306270912]
+layout_mode = 2
+theme_type_variation = &"ModalCard"
+
+[node name="Buttons" type="VBoxContainer" parent="Overlay/HelpScreen/Center/Panel" unique_id=1111461944]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1773067940]
+layout_mode = 2
+theme_type_variation = &"UiHeading"
+theme_override_font_sizes/font_size = 30
+text = "Управление"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1377026662]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "В общем виде удерживайте ПКМ, чтобы осмотреть кухню. Клик по грилю, выдаче, чекам или телефону приближает эту зону.
+
+Зажмите ЛКМ на стопке лаваша и отпустите лист над доской с заказом. Поворачивать камеру можно с ПКМ. Выберите начинку или соус, затем удерживайте ЛКМ над лавашем.
+
+Нажимайте «Свернуть шаурму» и подсвеченные края. До нагрева «Развернуть» на панели доски открывает лаваш для правок.
+
+«Общий вид» возвращает камеру к стойке. Чеки открываются нажатием на бумагу. Положите блюдо на свободный поднос, чтобы выдать заказ.
+
+S включает перемещение начинки. M раскрывает рабочие кнопки. F11 переключает полноэкранный режим. Esc закрывает игру.
+
+Кнопка «Пауза» останавливает смену и открывает меню."
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="Overlay/HelpScreen/Center/Panel/Buttons" unique_id=1646924253]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"PrimaryAction"
+theme_override_font_sizes/font_size = 22
+text = "Закрыть"
+
+[node name="PauseScreen" type="Control" parent="Overlay" unique_id=51473848]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="Overlay/PauseScreen" unique_id=1880031314]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.063, 0.090, 0.116, 1)
+
+[node name="Center" type="PanelContainer" parent="Overlay/PauseScreen" unique_id=611565948]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -206.0
+offset_top = -122.0
+offset_right = 206.0
+offset_bottom = 122.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ModalCard"
+
+[node name="Buttons" type="VBoxContainer" parent="Overlay/PauseScreen/Center" unique_id=1305131547]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Overlay/PauseScreen/Center/Buttons" unique_id=410126597]
+layout_mode = 2
+theme_type_variation = &"UiHeading"
+theme_override_font_sizes/font_size = 36
+text = "Пауза"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons" unique_id=1050140606]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"PrimaryAction"
+theme_override_font_sizes/font_size = 22
+text = "Продолжить"
+
+[node name="MenuButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons" unique_id=1454922918]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "В меню"
+
+[node name="HelpButton" type="Button" parent="Overlay/PauseScreen/Center/Buttons"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Помощь"
+
+[connection signal="pressed" from="Overlay/Margin/Controls/StartShiftButton" to="." method="_on_start_shift_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/PauseButton" to="." method="_on_pause_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Overlay/Margin/Controls/HelpButton" to="." method="_on_help_pressed"]
+[connection signal="visibility_changed" from="Overlay/HelpScreen" to="." method="_sync_interaction_state"]
+[connection signal="pressed" from="Overlay/HelpScreen/Center/Panel/Buttons/CloseButton" to="." method="_on_help_closed"]
+[connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/ResumeButton" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/MenuButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Overlay/PauseScreen/Center/Buttons/HelpButton" to="." method="_on_help_pressed"]

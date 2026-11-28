@@ -1,0 +1,72 @@
+{
+  "closing.wav": {
+    "seconds": 0.8,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "fall.wav": {
+    "seconds": 0.22,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "grill.wav": {
+    "seconds": 0.6,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "music.wav": {
+    "seconds": 12.0,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "owner_money_high.wav": {
+    "seconds": 4.188,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "owner_money_low.wav": {
+    "seconds": 4.968,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "owner_money_medium.wav": {
+    "seconds": 5.011,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "owner_service_empty.wav": {
+    "seconds": 1.922,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "owner_service_high.wav": {
+    "seconds": 4.639,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "owner_service_low.wav": {
+    "seconds": 4.428,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "owner_service_medium.wav": {
+    "seconds": 4.331,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "phone.wav": {
+    "seconds": 0.7,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "rain.wav": {
+    "seconds": 4.0,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "serve.wav": {
+    "seconds": 0.5,
+    "sample_rate": 22050,
+    "channels": 1
+  }
+}

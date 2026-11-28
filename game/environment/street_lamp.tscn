@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/street/curved_street_lamp.glb" id="lamp"]
+
+[node name="StreetLamp" type="Node3D"]
+
+[node name="GalvanizedPole" parent="." instance=ExtResource("lamp")]
+
+[node name="StreetLight" type="SpotLight3D" parent="."]
+position = Vector3(0, 5.993, -2.32)
+rotation = Vector3(-1.570796, 0, 0)
+light_color = Color(1, 0.82, 0.58, 1)
+light_energy = 2.0
+light_cull_mask = 2
+spot_range = 12.0
+spot_attenuation = 0.81
+spot_angle = 53.0

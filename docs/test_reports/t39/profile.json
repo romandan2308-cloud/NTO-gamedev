@@ -1,0 +1,16 @@
+{
+	"adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+	"display": "X11",
+	"draw_objects": 1539,
+	"engine": "4.6.3-stable (official)",
+	"fps_from_mean": 8.73368420424419,
+	"mean_ms": 114.499216666667,
+	"nodes": 652.0,
+	"objects": 3051.0,
+	"p50_ms": 104.19,
+	"p95_ms": 192.682,
+	"peak_static_bytes": 106066522,
+	"resolution": "(1280, 720)",
+	"samples": 180,
+	"scenario": "4 guests, 2 grills, 2 full 10-layer dishes, 8 dirt cells, rain/music, phone, steam; synthetic pressure fixture"
+}

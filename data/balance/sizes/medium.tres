@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PortionSizeDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/core/data/portion_size_definition.gd" id="1_definition"]
+[ext_resource type="Script" path="res://game/core/data/design_value.gd" id="2_value"]
+
+[sub_resource type="Resource" id="multiplier"]
+script = ExtResource("2_value")
+value = 1.0
+unit = &"ratio"
+status = "provisional"
+source = "docs/game_design.md#14-предлагаемый-баланс"
+
+[resource]
+script = ExtResource("1_definition")
+id = &"medium"
+display_name = "Средняя"
+definition_status = "approved"
+source = "docs/game_design.md#3-заказ-и-состав-блюда"
+multiplier = SubResource("multiplier")

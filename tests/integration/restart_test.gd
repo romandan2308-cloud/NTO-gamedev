@@ -1,0 +1,38 @@
+extends "res://tests/integration/menu_generation_test.gd"
+
+func run() -> void:
+	var path := "user://sound_test.cfg"
+	expect(SoundSettings.save_volume(0.23, path) == OK and is_equal_approx(SoundSettings.load_volume(path), 0.23), "Громкость не сохраняется на диск")
+	expect(SoundSettings.save_volume(NAN, path) == ERR_INVALID_PARAMETER, "Некорректная громкость сохранена")
+	SoundSettings.apply(0.0)
+	expect(AudioServer.is_bus_mute(0), "Нулевая громкость не выключает звук")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	change_scene_to_file("res://game/shift/shift.tscn")
+	await process_frame
+	await process_frame
+	for cycle: int in range(3):
+		var shift := current_scene as ShiftController
+		shift.set_process(false)
+		expect(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0 and not paused, "Смена запущена без подтверждения")
+		expect(shift.fulfillment.all_dishes().is_empty() and shift.orders.snapshots().is_empty() and shift.economy.entries().is_empty(), "Блюда, номера или деньги пережили повтор")
+		expect(not shift.preparation.model.dirt.has_residue, "Остатки пережили повтор")
+		expect(shift.inventory.stock(&"chicken").remaining == 700.0, "Запас не восстановлен")
+		await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
+		shift.session.advance(shift.queue.rules.approach_seconds)
+		expect(shift.queue.active().size() == 1 and shift.orders.snapshot(&"1").state == "active", "Первый гость/номер дублируется")
+		shift.preparation.model.place_lavash(&"board_1", &"plain_lavash")
+		shift.preparation.model.apply_meat(&"dirty", &"board_1", Vector2(0.5, 0.5), 1.0)
+		shift.preparation.model.dirt.deposit(&"chicken", 5.0, Vector3(0, 1.031, 1.1))
+		shift.session.advance(600.0)
+		expect(shift.economy.expenses > 0.0 and shift.preparation.model.dirt.has_residue, "Повтор проверен на чистой сцене вместо загрязнённой")
+		await process_frame
+		await process_frame
+		if cycle < 2:
+			await click(shift.report.get_node("Frame/Layout/Footer/ReplayButton"))
+		else:
+			await click(shift.report.get_node("Frame/Layout/Footer/MenuButton"))
+	var main: Control = current_scene
+	expect(main.scene_file_path == "res://game/ui/main_menu.tscn" and main.has_node("Center/Menu/Volume"), "Меню/настройки недоступны")
+	expect(not main.has_node("Center/Menu/TutorialButton") and not ResourceLoader.exists("res://game/tutorial/tutorial.tscn"), "Режим обучения остался доступен")
+	if failures == 0: print("PASS: повтор смены и настройки (%d проверок)" % checks)
+	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)

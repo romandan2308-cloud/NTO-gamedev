@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FallRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/preparation/fall_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+status = "provisional"
+source = "docs/game_design.md#5-перенос-и-состояния-блюда"
+mass = 0.5
+bounce = 0.35
+friction = 0.65
+reachable = AABB(-4.02, -2, -3.62, 9.28, 5.8, 8.09)
+recovery_position = Vector3(0, 0.08, 1.63)
+floor_access_min_z = 1.35
+floor_access_max_y = 0.5

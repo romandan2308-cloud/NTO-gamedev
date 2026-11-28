@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="IngredientPalette" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/preparation/ingredient_palette.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+status = "provisional"
+colors = {
+&"chicken": Color(0.71, 0.43, 0.21, 1),
+&"beef": Color(0.18, 0.055, 0.025, 1),
+&"mystery_filling": Color(0.64, 0.25, 0.94, 1),
+&"cucumber": Color(0.25, 0.75, 0.10, 1),
+&"pickled_cucumber": Color(0.40, 0.40, 0.07, 1),
+&"carrot": Color(1, 0.30, 0.02, 1),
+&"fries": Color(1, 0.75, 0.25, 1),
+&"basic_sauce": Color(0.95, 0.90, 0.75, 1),
+&"cheese_sauce": Color(1, 0.60, 0.01, 1),
+&"garlic_sauce": Color(0.85, 0.70, 0.85, 1)
+}

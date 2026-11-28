@@ -1,0 +1,4 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+PASS: кандидат без playtest и встроенной QA, исправления T41 упакованы
+PASS: автономная сборка — обучение, выдача, отчёт, повтор

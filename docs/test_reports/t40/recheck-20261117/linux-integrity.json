@@ -1,0 +1,10 @@
+{
+  "archive": "Shaurma-linux-T40.zip",
+  "bytes": 28797725,
+  "sha256": "14dc00fbe7110f7e45339aeb792a1fa29176c495ed96ab4fc40b884a73f07d75",
+  "source_commit": "d12fb7117c2e455143e9cb9604202fdf1ce128be",
+  "platform": "linux",
+  "integrity": "passed",
+  "runtime": "not_tested_by_this_tool",
+  "external_playtest": "not_tested_by_this_tool"
+}

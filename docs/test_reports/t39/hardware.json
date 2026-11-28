@@ -1,0 +1,9 @@
+{
+  "os": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logical_cpus_visible": 5,
+  "system_memory": "MemTotal:       34906004 kB",
+  "cgroup_memory_limit": "34359738368",
+  "gpu": "Mesa llvmpipe software rendering; no target Windows GPU",
+  "budget_status": "not agreed; 60 FPS is a comparison reference, not an accepted target"
+}

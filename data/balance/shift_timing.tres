@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ShiftTimingDefinition" format=3 uid="uid://djmdsv536gek7"]
+
+[ext_resource type="Script" uid="uid://btfd57p2vk6ki" path="res://game/core/data/shift_timing_definition.gd" id="1_timing"]
+[ext_resource type="Script" uid="uid://cu6nshblj5df1" path="res://game/core/data/design_value.gd" id="2_value"]
+
+[sub_resource type="Resource" id="CloseAfter"]
+script = ExtResource("2_value")
+value = 540.0
+unit = &"seconds"
+status = "approved"
+source = "docs/game_design.md#9-очередь-и-постоянные-гости"
+
+[sub_resource type="Resource" id="FinishAfter"]
+script = ExtResource("2_value")
+value = 600.0
+unit = &"seconds"
+status = "approved"
+source = "docs/game_design.md#9-очередь-и-постоянные-гости"
+
+[resource]
+script = ExtResource("1_timing")
+close_after = SubResource("CloseAfter")
+finish_after = SubResource("FinishAfter")

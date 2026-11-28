@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://bpjg0wsp0a31n"]
+
+[ext_resource type="PackedScene" uid="uid://cb2oj1lm8b47t" path="res://game/preparation/kitchen.tscn" id="2_kitchen"]
+[ext_resource type="Material" path="res://assets/materials/kitchen_floor.tres" id="5_floor"]
+[ext_resource type="Script" uid="uid://c3cniuaf73i6l" path="res://game/shift/kitchen_world.gd" id="world_script"]
+
+[sub_resource type="Environment" id="Environment_kitchen"]
+background_mode = 1
+background_color = Color(0.075, 0.095, 0.12, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.88, 0.72, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="Mesh_floor"]
+material = ExtResource("5_floor")
+size = Vector2(9.60, 8.41)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(9.60, 0.2, 8.41)
+
+[node name="World" type="Node3D" unique_id=484876895]
+script = ExtResource("world_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1783211606]
+environment = SubResource("Environment_kitchen")
+
+[node name="Kitchen" parent="." unique_id=544424563 instance=ExtResource("2_kitchen")]
+
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=807716842]
+transform = Transform3D(0.8660254, 0.40957603, -0.28678823, 0, 0.57357645, 0.81915206, 0.5, -0.7094065, 0.49673176, 0, 0, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.77
+light_cull_mask = 1
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=160755536]
+position = Vector3(0.62, 0, 0.425)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor" unique_id=1185929906]
+mesh = SubResource("Mesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1044123294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("Shape_floor")

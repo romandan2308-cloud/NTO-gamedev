@@ -1,0 +1,195 @@
+[gd_resource type="Resource" script_class="SatisfactionRules" format=3 uid="uid://dsp8fcmugqhlq"]
+
+[ext_resource type="Script" uid="uid://c843eqrpj5ake" path="res://game/orders/satisfaction_rules.gd" id="1_rules"]
+[ext_resource type="Script" uid="uid://cu6nshblj5df1" path="res://game/core/data/design_value.gd" id="2_value"]
+
+[sub_resource type="Resource" id="burn_window"]
+script = ExtResource("2_value")
+value = 15.0
+unit = &"seconds"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="composition_cap"]
+script = ExtResource("2_value")
+value = 40.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="composition_mismatch"]
+script = ExtResource("2_value")
+value = 10.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="cooling_cap"]
+script = ExtResource("2_value")
+value = 20.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="cooling_grace"]
+script = ExtResource("2_value")
+value = 20.0
+unit = &"seconds"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="cooling_window"]
+script = ExtResource("2_value")
+value = 40.0
+unit = &"seconds"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="crispy_multiplier"]
+script = ExtResource("2_value")
+value = 1.5
+unit = &"ratio"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("2_value")
+value = 5.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="fall_cap"]
+script = ExtResource("2_value")
+value = 15.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="folding"]
+script = ExtResource("2_value")
+value = 10.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="initial_score"]
+script = ExtResource("2_value")
+value = 100.0
+unit = &"score"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="meat_replacement"]
+script = ExtResource("2_value")
+value = 20.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="neighbour_multiplier"]
+script = ExtResource("2_value")
+value = 1.5
+unit = &"ratio"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="overcooked_cap"]
+script = ExtResource("2_value")
+value = 20.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="patience_score_cap"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="quantity_cap"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="quantity_per_ingredient"]
+script = ExtResource("2_value")
+value = 10.0
+unit = &"score"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="quantity_saturation"]
+script = ExtResource("2_value")
+value = 0.5
+unit = &"ratio"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="quantity_tolerance"]
+script = ExtResource("2_value")
+value = 0.1
+unit = &"ratio"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="sauce_cap"]
+script = ExtResource("2_value")
+value = 10.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="success_threshold"]
+script = ExtResource("2_value")
+value = 70.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="undercooked_cap"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="waiting_cap"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"score"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[sub_resource type="Resource" id="waiting_grace"]
+script = ExtResource("2_value")
+value = 30.0
+unit = &"seconds"
+status = "approved"
+source = "docs/game_design.md#10-расчёт-довольства"
+
+[resource]
+script = ExtResource("1_rules")
+initial_score = SubResource("initial_score")
+composition_mismatch = SubResource("composition_mismatch")
+meat_replacement = SubResource("meat_replacement")
+composition_cap = SubResource("composition_cap")
+quantity_tolerance = SubResource("quantity_tolerance")
+quantity_saturation = SubResource("quantity_saturation")
+quantity_per_ingredient = SubResource("quantity_per_ingredient")
+quantity_cap = SubResource("quantity_cap")
+folding = SubResource("folding")
+fall = SubResource("fall")
+fall_cap = SubResource("fall_cap")
+sauce_cap = SubResource("sauce_cap")
+undercooked_cap = SubResource("undercooked_cap")
+overcooked_cap = SubResource("overcooked_cap")
+burn_window = SubResource("burn_window")
+cooling_grace = SubResource("cooling_grace")
+cooling_window = SubResource("cooling_window")
+cooling_cap = SubResource("cooling_cap")
+waiting_grace = SubResource("waiting_grace")
+waiting_cap = SubResource("waiting_cap")
+neighbour_multiplier = SubResource("neighbour_multiplier")
+crispy_multiplier = SubResource("crispy_multiplier")
+patience_score_cap = SubResource("patience_score_cap")
+success_threshold = SubResource("success_threshold")
