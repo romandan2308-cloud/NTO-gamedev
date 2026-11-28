@@ -108,6 +108,7 @@ func run() -> void:
 		var ordinary_thanks := guest.get_node_or_null("Thanks") as Label3D
 		expect(ordinary_thanks != null and ordinary_thanks.text == ordinary_lines[index], "Перепутана реплика обычного гостя №" + String(id))
 	_check_served_reactions(shift, catalog)
+	await _check_thanks_placement(shift, catalog)
 	if failures == 0: print("PASS: персонажи и визуальные состояния (%d проверок)" % checks)
 	await AudioTestCleanup.finish(self,0 if failures == 0 else 1)
 
@@ -149,3 +150,37 @@ func _check_served_reactions(shift: ShiftController, catalog: GameDataCatalog) -
 		expect(not outcome.get("success", true) and penalties.get(sample.reason, 0.0) > 0.0, "Блюдо не получило ожидаемый штраф")
 		var thanks := guest.get_node_or_null("Thanks") as Label3D
 		expect(thanks != null and thanks.text == sample.line, "Не появилась реплика о причине " + String(sample.reason))
+
+
+func _check_thanks_placement(shift: ShiftController, catalog: GameDataCatalog) -> void:
+	shift.session.start_shift()
+	shift._camera_rig.select_view(&"delivery")
+	await process_frame
+	await process_frame
+	var id: StringName = &"13"
+	shift.orders.create_order(id, catalog, &"medium", [&"plain_lavash", &"chicken"])
+	shift.orders.configure_guest(id, shift.fulfillment.elapsed, 90.0, &"courier")
+	shift.guests.refresh()
+	var guest: Node3D = shift.guests._guests[id]
+	var number: Label3D = guest.get_node("Number")
+	var camera: Camera3D = shift._camera_rig.camera
+	var panel: Rect2 = shift._menu_bar.get_global_rect()
+	guest.global_position += camera.project_position(panel.get_center(), 3.0) - number.global_position
+	expect(shift._pause_button.is_visible_in_tree() and panel.has_point(camera.unproject_position(number.global_position)),
+		"Положение гостя не воспроизводит пересечение с паузой")
+	shift.orders.complete(id, 50.0)
+	shift.guests.refresh()
+	var thanks := guest.get_node_or_null("Thanks") as Label3D
+	expect(thanks != null and thanks.text == "Ладно, всё равно не мне есть", "Курьер не произнёс новую реплику")
+	if thanks == null:
+		return
+	var size: Vector2 = shift.guests._departing[id].thanks_size
+	var half_width: float = size.x * thanks.global_basis.get_scale().x * 0.5
+	var left_offset: Vector3 = -camera.global_basis.x.normalized() * half_width
+	expect(camera.unproject_position(thanks.global_position + left_offset).x > panel.end.x, "Начало реплики появилось под панелью паузы")
+	shift.guests._process(0.6)
+	expect(camera.unproject_position(thanks.global_position + left_offset).x > panel.end.x, "При подъёме реплика вернулась под панель паузы")
+	var clear_point := Vector2(panel.end.x + 390.0, panel.end.y + 160.0)
+	guest.global_position += camera.project_position(clear_point, 3.0) - number.global_position
+	shift.guests._process(0.1)
+	expect(is_zero_approx(thanks.position.x - number.position.x), "Реплика сдвигается в свободной части экрана")
