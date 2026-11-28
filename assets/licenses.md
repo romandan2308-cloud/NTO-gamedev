@@ -1,5 +1,9 @@
 # Источники и лицензии ресурсов
 
+## Фоновая музыка, 28 ноября 2026
+
+`assets/audio/alexander-nakarada-bye-bye-brain.mp3` — «Bye, Bye Brain!» автора Alexander Nakarada. Использован предоставленный MP3 без обработки. Повтор и громкость настроены в Godot. [Страница трека](https://creatorchords.com/music/bye-bye-brain/) · [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
 ## Кухня, шрифт и звуки, 26 ноября 2026
 
 Шейдер `assets/materials/guest_patience.gdshader` создан для проекта. Форма и цвета шкалы ожидания рассчитываются процедурно в Godot.
