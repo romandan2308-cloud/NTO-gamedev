@@ -85,10 +85,24 @@ func _run() -> void:
 		"Снег не идёт или частицы рождаются внутри кухни")
 	traffic.set_process(true)
 	shift.session.start_shift()
+	var lamp_energy := light.light_energy
+	var beam: SpotLight3D = east.get_node("RunningLights/LowBeam")
+	var sun: DirectionalLight3D = street.get_node("Moonlight")
+	var dawn_energy := sun.light_energy
+	var clock := shift.wall_clock
+	_expect(is_equal_approx(ShiftWallClock.OPEN_HOUR, 8.0) and lamp_energy > 0.0 and beam.is_visible_in_tree(), "В 08:00 фонари и фары должны гореть")
 	shift.session.pause()
 	_expect(not traffic.can_process(), "Движение улицы не останавливается с паузой игры")
+	shift.session.advance(300.0)
+	_expect(is_zero_approx(clock.progress) and is_equal_approx(sun.light_energy, dawn_energy), "Освещение изменилось на паузе")
 	shift.session.resume()
 	_expect(traffic.can_process(), "Движение улицы не возобновляется")
+	shift.session.advance(shift.session.duration_seconds * 0.5)
+	_expect(is_equal_approx(clock.progress, 0.5) and is_zero_approx(angle_difference(clock._hour.rotation.z, -TAU * 15.0 / 12.0)), "Стрелки не показывают 15:00 в середине смены")
+	_expect(sun.light_energy > dawn_energy and not light.visible and not beam.is_visible_in_tree(), "Днём улица не посветлела или фары остались включёнными")
+	shift.session.advance(shift.session.duration_seconds * 0.5)
+	_expect(is_equal_approx(clock.progress, 1.0) and is_zero_approx(angle_difference(clock._hour.rotation.z, -TAU * 22.0 / 12.0)), "Стрелки не показывают 22:00 при закрытии")
+	_expect(is_equal_approx(sun.light_energy, dawn_energy) and is_equal_approx(light.light_energy, lamp_energy) and beam.is_visible_in_tree(), "В конце смены не вернулось ночное освещение")
 	if _failures == 0:
 		print("PASS: зимняя улица, снег и рейс автобуса")
 	await AudioTestCleanup.finish(self, int(_failures > 0))

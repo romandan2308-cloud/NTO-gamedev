@@ -1,7 +1,7 @@
 class_name ShiftWallClock
 extends Node3D
 
-const OPEN_HOUR: float = 20.0
+const OPEN_HOUR: float = 8.0
 const CLOSE_HOUR: float = 22.0
 var progress: float = 0.0
 var _hour: Node3D
@@ -36,11 +36,12 @@ func _ready() -> void:
 	set_progress(0.0)
 
 
-func set_progress(value: float) -> void:
+func set_progress(value: float) -> float:
 	progress = clampf(value, 0.0, 1.0)
 	var hour: float = lerpf(OPEN_HOUR, CLOSE_HOUR, progress)
 	_hour.rotation.z = -TAU * hour / 12.0
 	_minute.rotation.z = -TAU * fposmod(hour, 1.0)
+	return hour
 
 
 func _disc(id: String, radius: float, depth: float, front: float, material: Material) -> void:
