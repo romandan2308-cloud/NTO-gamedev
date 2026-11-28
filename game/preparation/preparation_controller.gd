@@ -51,6 +51,8 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	sheet.radial_segments = 48
 	sheet.rings = 0
 	_lavash_preview.mesh = sheet
+	_lavash_material.albedo_texture = preload("res://assets/textures/kitchen/flatbread.jpg")
+	_lavash_material.roughness = 0.86
 	_lavash_preview.material_override = _lavash_material
 	_lavash_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_lavash_preview.hide()

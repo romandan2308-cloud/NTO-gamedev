@@ -10,7 +10,6 @@ var economy: EconomyService
 var report: ReportPanel
 var summary := ShiftSummary.new()
 var audio: ShiftAudio
-var phone: PhoneController
 var guests: GuestQueueView
 var queue: QueueService
 var orders: OrderService
@@ -138,9 +137,6 @@ func _ready() -> void:
 	guests = GuestQueueView.new()
 	guests.name = "Guests"
 	$World.add_child(guests)
-	phone = PhoneController.new()
-	add_child(phone)
-	phone.configure(self)
 	guests.configure(self)
 	fulfillment.dish_served.connect(func(_id: StringName) -> void: guests.refresh())
 	report = ReportPanel.new()
@@ -171,8 +167,6 @@ func set_shortcuts_visible(enabled: bool) -> void:
 	receipt.shortcuts_visible = enabled
 	fulfillment_panel.shortcuts_visible = enabled
 	_sync_interaction_state()
-	if phone != null:
-		phone.refresh()
 
 
 func _exit_tree() -> void:

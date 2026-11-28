@@ -239,6 +239,8 @@ func _open_working_scene() -> void:
 	var initial_angle: Vector2 = rig._overview_drag
 	var preview: MeshInstance3D = _shift.get_node("World/CarriedLavash")
 	LavashDrag.begin(_shift, &"plain_lavash")
+	var material := preview.material_override as StandardMaterial3D
+	_expect(material != null and material.albedo_texture == preload("res://assets/textures/kitchen/flatbread.jpg"), "На листе в руке пропала текстура лаваша")
 	_expect(preview.visible and _shift.interaction.dragging_lavash and _shift.economy.expenses == 0.0, "Взятый лист не виден или оплачен до укладки")
 	var first_position: Vector3 = preview.global_position
 	var board_point: Vector2 = LavashDrag.aim_at_board(_shift, 1)
@@ -251,6 +253,7 @@ func _open_working_scene() -> void:
 	await _settle()
 	_expect(not preview.visible and _shift.economy.expenses == 0.0, "Отпускание вне доски списало или не вернуло лист")
 	LavashDrag.begin(_shift, &"cheese_lavash")
+	_expect(preview.visible and material.albedo_texture != null, "При переносе сырного лаваша пропала текстура")
 	_expect(preview.visible, "Сырный лист не взят перед паузой")
 	_shift.session.pause()
 	_expect(not preview.visible and _shift.inventory.stock(&"cheese_lavash").remaining == 8.0, "Пауза не вернула лист без расхода")

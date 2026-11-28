@@ -47,8 +47,7 @@ func run() -> void:
 	expect(shift.fulfillment.serve(&"1") and shift.audio.players[&"serve"].playing,"Выдача не озвучена")
 	expect(not shift.fulfillment.serve(&"1"),"Повторная выдача повторяет оплату/сигнал")
 	shift.session.advance(300.0-shift.session.clock.elapsed_seconds)
-	await click(shift.get_node("Overlay/PhoneButton"))
-	expect(shift.get_node("Overlay/PhoneSubtitles").visible,"Не показан текст поставщика")
+	expect(not shift.has_node("Overlay/PhoneButton") and not shift.has_node("Overlay/PhoneSubtitles"), "Во время смены появился интерфейс поставщика")
 	shift.session.advance(300.0)
 	await process_frame
 	expect(shift.audio.players[&"closing"].playing and not shift.audio.players[&"music"].playing and shift.report.visible,"Сигнал закрытия или отчёт отсутствует")

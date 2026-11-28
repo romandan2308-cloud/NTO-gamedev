@@ -15,7 +15,7 @@ func run() -> void:
 		shift.set_process(false)
 		expect(shift.session.phase == ShiftSession.Phase.READY and shift.session.shift_elapsed_seconds == 0.0 and not paused, "Смена запущена без подтверждения")
 		expect(shift.fulfillment.all_dishes().is_empty() and shift.orders.snapshots().is_empty() and shift.economy.entries().is_empty(), "Блюда, номера или деньги пережили повтор")
-		expect(not shift.preparation.model.dirt.has_residue and shift.phone.model.events().is_empty(), "Остатки или звонок пережили повтор")
+		expect(not shift.preparation.model.dirt.has_residue, "Остатки пережили повтор")
 		expect(shift.inventory.stock(&"chicken").remaining == 700.0, "Запас не восстановлен")
 		await click(shift.get_node("Overlay/Margin/Controls/StartShiftButton"))
 		shift.session.advance(shift.queue.rules.approach_seconds)
@@ -24,7 +24,7 @@ func run() -> void:
 		shift.preparation.model.apply_meat(&"dirty", &"board_1", Vector2(0.5, 0.5), 1.0)
 		shift.preparation.model.dirt.deposit(&"chicken", 5.0, Vector3(0, 1.031, 1.1))
 		shift.session.advance(600.0)
-		expect(shift.economy.expenses > 0.0 and shift.preparation.model.dirt.has_residue and shift.phone.model.events().size() > 0, "Повтор проверен на чистой сцене вместо загрязнённой")
+		expect(shift.economy.expenses > 0.0 and shift.preparation.model.dirt.has_residue, "Повтор проверен на чистой сцене вместо загрязнённой")
 		await process_frame
 		await process_frame
 		if cycle < 2:

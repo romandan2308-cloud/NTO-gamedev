@@ -40,7 +40,7 @@ func _test_marks() -> void:
 		return
 	var sauce_mark: SpillMark = marks.get_child(1).get_child(0)
 	var sauce_other: SpillMark = marks.get_child(2).get_child(0)
-	_expect(chicken_mark.material_override.albedo_color == PALETTE.colors[&"chicken"]
+	_expect(chicken_mark.material_override.albedo_texture == PALETTE.food_material(&"chicken").albedo_texture
 		and sauce_mark.material_override.albedo_color == PALETTE.colors[&"basic_sauce"], "Следы потеряли цвета продукта")
 	_expect(sauce_mark.mesh.get_faces() != sauce_other.mesh.get_faces(), "Два соуса имеют один контур")
 	var initial_scale: float = sauce_mark.scale.x
@@ -83,6 +83,16 @@ func _test_marks() -> void:
 	_shift.session.advance(1.0)
 	_send_button(cursor, false)
 	_expect(marks.get_child_count() == 4 and model.dirt.has_residue, "Лопаткой удалось убрать остатки со стола")
+
+	for ingredient: StringName in [&"chicken", &"cucumber", &"carrot", &"fries"]:
+		var mark: SpillMark = chicken_mark
+		if ingredient != &"chicken":
+			model.spill(StringName("shape:" + ingredient), ingredient, counter_point, 0.3)
+			mark = marks.get_child(-1).get_child(0)
+		var expected := IngredientPalette.piece_mesh(ingredient)
+		_expect(mark.mesh.get_class() == expected.get_class()
+			and mark.scale.y / mark.scale.x < IngredientPalette.piece_size(ingredient).y / IngredientPalette.piece_size(ingredient).x,
+			"Остаток %s должен иметь форму начинки и быть сплюснутым" % ingredient)
 
 
 func _test_mystery() -> void:

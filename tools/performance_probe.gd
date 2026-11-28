@@ -39,8 +39,6 @@ func stress_scene() -> ShiftController:
 		shift.fulfillment.pickup(id)
 		shift.fulfillment.drop(StringName("grill_%d" % number))
 	shift.session.advance(15.0)
-	shift.phone.model.answer(shift.session.clock.elapsed_seconds)
-	shift.phone.refresh()
 	for index: int in range(8):
 		shift.preparation.model.dirt.deposit(&"chicken",5.0,Vector3(-0.8+0.2*index,1.031,1.1))
 	shift.preparation.sync_views()
@@ -64,7 +62,7 @@ func profile() -> void:
 	samples.sort()
 	var mean: float = 0.0
 	for sample: float in samples: mean += sample/samples.size()
-	var data := {"engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"adapter":RenderingServer.get_video_adapter_name(),"resolution":root.size,"samples":samples.size(),"mean_ms":mean,"p50_ms":samples[samples.size()/2],"p95_ms":samples[int(samples.size()*0.95)],"fps_from_mean":1000.0/mean,"peak_static_bytes":peak_memory,"objects":Performance.get_monitor(Performance.OBJECT_COUNT),"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),"draw_objects":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),"scenario":"4 guests, 2 grills, 2 full 10-layer dishes, 8 dirt cells, rain/music, phone, steam; synthetic pressure fixture"}
+	var data := {"engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"adapter":RenderingServer.get_video_adapter_name(),"resolution":root.size,"samples":samples.size(),"mean_ms":mean,"p50_ms":samples[samples.size()/2],"p95_ms":samples[int(samples.size()*0.95)],"fps_from_mean":1000.0/mean,"peak_static_bytes":peak_memory,"objects":Performance.get_monitor(Performance.OBJECT_COUNT),"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT),"draw_objects":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),"scenario":"4 guests, 2 grills, 2 full 10-layer dishes, 8 dirt cells, rain/music, steam; synthetic pressure fixture"}
 	write_json("profile_before" if "--before" in OS.get_cmdline_user_args() else "profile",data)
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw

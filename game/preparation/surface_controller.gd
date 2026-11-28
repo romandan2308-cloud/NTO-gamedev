@@ -6,6 +6,7 @@ var _marks: Node3D
 var _supports: Array[MeshInstance3D] = []
 var _outlines: Array[PackedVector2Array] = []
 var _materials: Dictionary[StringName, StandardMaterial3D] = {}
+var _piece_meshes: Dictionary[StringName, PrimitiveMesh] = {}
 var _liquids: Dictionary[StringName, bool] = {}
 
 const TOP_GAP: float = 0.002
@@ -120,11 +121,13 @@ func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer
 	if not Geometry2D.is_point_in_polygon(center, _outlines[key.y]):
 		return
 	if not _materials.has(ingredient):
-		var material := StandardMaterial3D.new()
-		PALETTE.tint(material, ingredient)
+		var material := PALETTE.food_material(ingredient)
 		_liquids[ingredient] = _shift.preparation.model.source(ingredient).category == &"sauce"
-		material.roughness = 0.22 if _liquids[ingredient] else 0.78
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if _liquids[ingredient]:
+			material.roughness = 0.22
+			material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		else:
+			_piece_meshes[ingredient] = IngredientPalette.piece_mesh(ingredient)
 		_materials[ingredient] = material
 	var liquid: bool = _liquids[ingredient]
 	var rng := RandomNumberGenerator.new()
@@ -157,50 +160,47 @@ func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer
 
 func _draw_mark(group: Node3D, center: Vector2, launch_offset: Vector2, radius: Vector2, angle: float, surface: int, height: float,
 		material: StandardMaterial3D, liquid: bool, rng: RandomNumberGenerator, drop: float = 0.0) -> void:
-	var contour := PackedVector2Array()
-	if liquid:
-		contour = SpillMark.liquid_contour(center, radius, angle, rng)
-	else:
-		var segments: int = rng.randi_range(5, 9)
-		for index: int in range(segments):
-			var t: float = TAU * index / segments
-			var edge: float = rng.randf_range(0.63, 1.25)
-			contour.append(center + (Vector2.from_angle(t) * radius * edge).rotated(angle))
-	var builder := SurfaceTool.new()
-	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var vertex_count: int = 0
-	var thickness: float = 0.0 if liquid else minf(radius.x, radius.y) * 0.35
-	for polygon: PackedVector2Array in Geometry2D.intersect_polygons(contour, _outlines[surface]):
-		var vertices: PackedInt32Array = Geometry2D.triangulate_polygon(polygon)
-		vertex_count += vertices.size()
-		for index: int in vertices:
-			var point: Vector2 = polygon[index] - center
-			builder.set_normal(Vector3.UP)
-			builder.add_vertex(Vector3(point.x, thickness, point.y))
-		if thickness > 0.0:
-			for index: int in range(polygon.size()):
-				var a: Vector2 = polygon[index] - center
-				var b: Vector2 = polygon[(index + 1) % polygon.size()] - center
-				var from := Vector3(a.x, 0.0, a.y)
-				var to := Vector3(b.x, 0.0, b.y)
-				var up := Vector3.UP * thickness
-				var normal: Vector3 = (to - from).cross(Vector3.UP).normalized()
-				for vertex: Vector3 in [from, to, to + up, from, to + up, from + up]:
-					builder.set_normal(normal)
-					builder.add_vertex(vertex)
-	if vertex_count == 0:
-		return
 	var mark := SpillMark.new()
-	mark.mesh = builder.commit()
-	mark.material_override = material
-	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	group.add_child(mark)
 	var landing := Vector3(center.x, height, center.y)
 	var offset := Vector3(launch_offset.x, 0.0, launch_offset.y)
 	if liquid:
+		var contour := SpillMark.liquid_contour(center, radius, angle, rng)
+		var builder := SurfaceTool.new()
+		var vertex_count := 0
+		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for polygon: PackedVector2Array in Geometry2D.intersect_polygons(contour, _outlines[surface]):
+			for index: int in Geometry2D.triangulate_polygon(polygon):
+				var point: Vector2 = polygon[index] - center
+				builder.set_normal(Vector3.UP)
+				builder.add_vertex(Vector3(point.x, 0.0, point.y))
+				vertex_count += 1
+		if vertex_count == 0:
+			mark.free()
+			return
+		mark.mesh = builder.commit()
+	else:
+		var ingredient: StringName = group.get_meta(&"ingredient")
+		mark.mesh = _piece_meshes[ingredient]
+		mark.rotation.y = angle
+
+	mark.material_override = material
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	group.add_child(mark)
+	if liquid:
 		mark.launch_liquid(landing, offset, rng)
 	else:
-		mark.launch(landing, offset, drop if drop > 0.0 else rng.randf_range(0.16, 0.26), rng.randf_range(0.17, 0.32), 0.0)
+		# Keep the whole silhouette inside the support, including pieces near an edge.
+		var size := IngredientPalette.piece_size(group.get_meta(&"ingredient"))
+		size *= FillingView.PIECE_SCALE * radius.x / 0.030
+		size.y *= 0.35
+		var outline: PackedVector2Array = _outlines[surface]
+		var clearance := INF
+		for index: int in outline.size():
+			var edge := Geometry2D.get_closest_point_to_segment(center, outline[index], outline[(index + 1) % outline.size()])
+			clearance = minf(clearance, center.distance_to(edge))
+		size *= clampf(clearance / (Vector2(size.x, size.z).length() * 0.5), 0.0, 1.0)
+		landing.y += size.y * 0.5
+		mark.launch(landing, offset, drop if drop > 0.0 else rng.randf_range(0.16, 0.26), rng.randf_range(0.17, 0.32), 0.0, size)
 
 
 func _top_outline(mesh: Mesh) -> PackedVector2Array:

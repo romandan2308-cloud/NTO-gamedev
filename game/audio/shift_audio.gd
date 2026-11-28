@@ -44,7 +44,6 @@ func configure(shift: ShiftController) -> void:
 func _pause(value: bool) -> void:
 	for player: AudioStreamPlayer in players.values(): player.stream_paused = value
 	_shift.grill._sound.stream_paused = value
-	_shift.phone._sound.stream_paused = value
 
 func _exit_tree() -> void:
 	for index: int in range(AudioServer.get_bus_effect_count(0)-1,-1,-1):

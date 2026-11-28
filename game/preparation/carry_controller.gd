@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 
 
 func _pressed(target: KitchenFocusArea, _point: Vector3) -> void:
-	if not _shift.preparation._can_work() or target.station_id == &"phone":
+	if not _shift.preparation._can_work():
 		return
 	var flow: OrderFulfillmentService = _shift.fulfillment
 	var target_slot: StringName = target.station_id
