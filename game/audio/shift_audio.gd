@@ -10,19 +10,23 @@ func configure(shift: ShiftController) -> void:
 	_limiter.ceiling_db = -0.5
 	AudioServer.add_bus_effect(0,_limiter)
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for entry: Array in [[&"rain",-20.0,true],[&"music",-22.0,true],[&"serve",-8.0,false],[&"fall",-10.0,false],[&"closing",-7.0,false]]:
+	var rain: AudioStreamWAV = preload("res://assets/audio/rain.wav").duplicate()
+	rain.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	rain.loop_end = roundi(rain.get_length() * rain.mix_rate)
+	for entry: Array in [
+		[&"rain", rain, -20.0, true],
+		[&"music", preload("res://assets/audio/alexander-nakarada-bye-bye-brain.mp3"), -22.0, true],
+		[&"serve", preload("res://assets/audio/serve.wav"), -8.0, false],
+		[&"fall", preload("res://assets/audio/fall.wav"), -10.0, false],
+		[&"closing", preload("res://assets/audio/closing.wav"), -7.0, false],
+	]:
 		var player := AudioStreamPlayer.new()
 		player.name = String(entry[0])
-		player.stream = load("res://assets/audio/%s.wav" % entry[0])
-		player.volume_db = entry[1]
-		if entry[2]:
-			var loop: AudioStreamWAV = player.stream.duplicate()
-			loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
-			player.stream = loop
+		player.stream = entry[1]
+		player.volume_db = entry[2]
 		add_child(player)
 		players[entry[0]] = player
-		if entry[2]: player.play()
+		if entry[3]: player.play()
 	var snap := AudioStreamPlayer.new()
 	snap.name = "FillingSnap"
 	snap.stream = preload("res://assets/audio/filling-snap.mp3")

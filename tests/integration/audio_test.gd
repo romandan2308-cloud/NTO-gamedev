@@ -12,6 +12,15 @@ func run() -> void:
 	var button_audio: AudioStreamPlayer = root.get_node("ButtonAudio")
 	expect(button_audio.stream == preload("res://assets/audio/ui-click.mp3") and button_audio.playing, "Кнопка не воспроизвела приложенный звук")
 	expect(shift.audio.players[&"rain"].playing and shift.audio.players[&"music"].playing,"Нет дождя/музыки")
+	var music: AudioStreamPlayer = shift.audio.players[&"music"]
+	var track := music.stream as AudioStreamMP3
+	expect(track == preload("res://assets/audio/alexander-nakarada-bye-bye-brain.mp3") and track.loop, "Не подключён зацикленный фоновый трек")
+	var near_end: float = music.stream.get_length() - 0.65
+	music.seek(near_end)
+	await create_timer(0.18).timeout
+	expect(music.get_playback_position() >= near_end - 0.10, "Проверка не дошла до конца фонового трека")
+	await create_timer(0.85).timeout
+	expect(music.playing and music.get_playback_position() < 2.0, "Фоновый трек не начался заново")
 	shift.session.advance(shift.queue.rules.approach_seconds)
 	shift.preparation.model.place_lavash(&"board_1",&"plain_lavash")
 	shift.preparation.model.apply_meat(&"audio:meat",&"board_1",Vector2(0.5,0.5),3.0)

@@ -32,6 +32,8 @@ bash tools/build_candidate.sh /absolute/new/output
 
 ## Документы
 
+Фоновая музыка — «Bye, Bye Brain!» автора Alexander Nakarada. [CreatorChords](https://creatorchords.com/music/bye-bye-brain/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 - [Актуальный backlog](docs/backlog.md), [handoff](docs/handoff.md), карточки в `docs/tasks/`.
 - [Игровой дизайн](docs/game_design.md), [визуальное направление](docs/art_direction.md), [образец материалов](docs/art_sample.md).
 - [Источники и лицензии](assets/licenses.md), [данные и предложенный баланс](data/README.md).

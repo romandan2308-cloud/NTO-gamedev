@@ -39,8 +39,11 @@ func request_quit(play_exit_click: bool = false) -> void:
 		player.stream = null
 	if tree.current_scene != null:
 		tree.current_scene.queue_free()
-	# Let the mixer release the stopped playback before shutting down the engine.
-	await tree.create_timer(0.22, true, false, true).timeout
+	# Scene startup can give the next frame a large delta. Give the mixer
+	# actual elapsed time to release playback before shutting down the engine.
+	var audio_drained_at: int = Time.get_ticks_msec() + 220
+	while Time.get_ticks_msec() < audio_drained_at:
+		await tree.process_frame
 	tree.quit()
 
 
