@@ -48,7 +48,10 @@ func part1() -> void:
 	kitchen.observe()
 	expect(kitchen.step == 5 and kitchen.explaining, "Нанесение мяса мышью не засчитано")
 	await lesson()
-	await click(kitchen.get_node("Overlay/PreparationStatus/Tools/Spatula"))
+	var move_filling := InputEventKey.new()
+	move_filling.physical_keycode = KEY_S
+	move_filling.pressed = true
+	root.push_input(move_filling, true)
 	send(board_point(Vector2(0.05, 0.5)), true)
 	motion(board_point(Vector2(0.5, 0.5)))
 	kitchen.session.advance(2.0)
