@@ -28,6 +28,10 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/street/snow-pile.glb" id="snow-pile"]
 
+[ext_resource type="PackedScene" path="res://assets/models/street/stop_furniture.glb" id="stop_furniture"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/berezovaya_name.png" id="stop_name"]
+[ext_resource type="Texture2D" path="res://assets/textures/environment/berezovaya_routes.png" id="stop_routes"]
+
 [sub_resource type="ShaderMaterial" id="SnowMaterial"]
 shader = ExtResource("surface")
 
@@ -38,6 +42,7 @@ shader_parameter/plowed_road = true
 
 [sub_resource type="ShaderMaterial" id="PavementMaterial"]
 shader = ExtResource("surface")
+shader_parameter/snowy_walkway = true
 shader_parameter/surface_color = Color(0.43, 0.50, 0.57, 1)
 
 [sub_resource type="StandardMaterial3D" id="RoadPaint"]
@@ -651,6 +656,30 @@ rotation = Vector3(0, 3.141593, 0)
 
 [node name="Stop" type="Node3D" parent="."]
 position = Vector3(4.9, 0.01, -5.12)
+
+[node name="PassengerFurniture" parent="Stop" instance=ExtResource("stop_furniture")]
+
+[node name="StopName" type="Sprite3D" parent="Stop"]
+position = Vector3(0, 2.11, 0.639)
+pixel_size = 0.00276
+texture = ExtResource("stop_name")
+double_sided = false
+shaded = true
+transparent = false
+texture_filter = 4
+cast_shadow = 0
+layers = 2
+
+[node name="RouteMap" type="Sprite3D" parent="Stop"]
+position = Vector3(-1.092, 1.365, 0.626)
+pixel_size = 0.00164
+texture = ExtResource("stop_routes")
+double_sided = false
+shaded = true
+transparent = false
+texture_filter = 4
+cast_shadow = 0
+layers = 2
 
 [node name="Roof" type="MeshInstance3D" parent="Stop"]
 position = Vector3(0, 2.26, 0)
