@@ -413,25 +413,6 @@ size = Vector3(1.06, 0.98, 0.025)
 material = SubResource("R4")
 size = Vector3(0.1, 0.17, 0.06)
 
-[sub_resource type="BoxShape3D" id="R83"]
-size = Vector3(0.55, 0.9, 0.3)
-
-[sub_resource type="BoxMesh" id="R84"]
-material = SubResource("R2")
-size = Vector3(0.5, 0.72, 0.22)
-
-[sub_resource type="BoxMesh" id="R85"]
-material = SubResource("R6")
-size = Vector3(0.24, 0.15, 0.025)
-
-[sub_resource type="BoxMesh" id="R86"]
-material = SubResource("R4")
-size = Vector3(0.1, 0.62, 0.12)
-
-[sub_resource type="BoxMesh" id="R87"]
-material = SubResource("R7")
-size = Vector3(0.055, 0.055, 0.025)
-
 [sub_resource type="BoxShape3D" id="R88"]
 size = Vector3(0.78, 1.14, 0.82)
 
@@ -1645,78 +1626,6 @@ mesh = SubResource("R81")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.32, 0.04)
 mesh = SubResource("R82")
 
-[node name="Phone" type="Area3D" parent="Stations" unique_id=809043885]
-transform = Transform3D(7.54979e-08, 0, 1, 0, 1, 0, -1, 0, 7.54979e-08, -3.88, 1.9, 0.85)
-collision_layer = 2
-collision_mask = 0
-monitoring = false
-script = ExtResource("1_focus")
-station_id = &"phone"
-view_id = &"phone"
-display_name = "Телефон"
-
-[node name="FocusShape" type="CollisionShape3D" parent="Stations/Phone" unique_id=1851109115]
-shape = SubResource("R83")
-
-[node name="Body" type="MeshInstance3D" parent="Stations/Phone" unique_id=1125607967]
-mesh = SubResource("R84")
-
-[node name="Display" type="MeshInstance3D" parent="Stations/Phone" unique_id=979386785]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.15, 0.13)
-mesh = SubResource("R85")
-
-[node name="Receiver" type="MeshInstance3D" parent="Stations/Phone" unique_id=10626855]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0, 0.17)
-mesh = SubResource("R86")
-
-[node name="Key0" type="MeshInstance3D" parent="Stations/Phone" unique_id=810965219]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.05, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key1" type="MeshInstance3D" parent="Stations/Phone" unique_id=1192349097]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.05, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key2" type="MeshInstance3D" parent="Stations/Phone" unique_id=1081737027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.05, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key3" type="MeshInstance3D" parent="Stations/Phone" unique_id=628807987]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.135, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key4" type="MeshInstance3D" parent="Stations/Phone" unique_id=391492027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.135, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key5" type="MeshInstance3D" parent="Stations/Phone" unique_id=958128570]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.135, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key6" type="MeshInstance3D" parent="Stations/Phone" unique_id=774630053]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.22, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key7" type="MeshInstance3D" parent="Stations/Phone" unique_id=1190650185]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.22, 0.13)
-mesh = SubResource("R87")
-
-[node name="Key8" type="MeshInstance3D" parent="Stations/Phone" unique_id=23709212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, -0.22, 0.13)
-mesh = SubResource("R87")
-
-[node name="Label" type="Label3D" parent="Stations/Phone" unique_id=1461445210]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0.15)
-pixel_size = 0.00255
-billboard = 1
-no_depth_test = true
-modulate = Color(1, 0.94, 0.81, 1)
-outline_modulate = Color(0.025, 0.03, 0.04, 1)
-text = "Телефон"
-font = ExtResource("8_font")
-font_size = 46
-outline_size = 6
-
 [node name="Trash" type="Area3D" parent="Stations" unique_id=809502803]
 transform = Transform3D(0.64, 0, 0, 0, 1, 0, 0, 0, 1, 2.89, 0.58, 1.79)
 collision_layer = 2
@@ -1892,16 +1801,5 @@ look_down_degrees = 0.8
 metadata/target = Vector3(-0.75, 2.99, -2.35)
 metadata/display_name = "Чеки"
 metadata/fov = 48.0
-
-[node name="phone" type="Marker3D" parent="CameraRig/Views" unique_id=426048554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 2.14, 1.32)
-script = ExtResource("3_view_marker")
-look_left_degrees = 1.0
-look_right_degrees = 1.7
-look_up_degrees = 0.7
-look_down_degrees = 0.8
-metadata/target = Vector3(-3.88, 1.9, 0.85)
-metadata/display_name = "Телефон"
-metadata/fov = 44.0
 
 [node name="WinterStreet" parent="." unique_id=1173568695 instance=ExtResource("winter_street")]

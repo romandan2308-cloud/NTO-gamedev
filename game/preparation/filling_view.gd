@@ -12,7 +12,6 @@ const SUPPORT_COLUMNS: int = 38
 const SUPPORT_ROWS: int = 23
 const LANDING_CANDIDATES: int = 8
 const SHEET_TOP: float = 0.009
-const PIECE_HEIGHT: float = 0.032
 const SAUCE_HEIGHT: float = 0.0026
 const RUNOFF_SECONDS: float = 0.72
 const GRAVITY: float = 9.81
@@ -383,41 +382,19 @@ func _cell_center(cell: int) -> Vector2:
 
 
 func _piece_size(ingredient: StringName) -> Vector3:
-	var size := Vector3(0.052, PIECE_HEIGHT, 0.049)
-	match ingredient:
-		&"cucumber", &"pickled_cucumber":
-			size = Vector3(0.056, 0.011, 0.053)
-		&"carrot", &"fries":
-			size = Vector3(0.068, 0.015, 0.018)
-	return size * PIECE_SCALE * Vector3(_rng.randf_range(0.73, 1.0), _rng.randf_range(0.72, 1.0), _rng.randf_range(0.78, 1.0))
+	return IngredientPalette.piece_size(ingredient) * PIECE_SCALE * Vector3(
+		_rng.randf_range(0.73, 1.0), _rng.randf_range(0.72, 1.0), _rng.randf_range(0.78, 1.0))
 
 
 func _make_layer(ingredient: StringName, sauce: bool) -> MultiMesh:
 	var material := PALETTE.food_material(ingredient)
-	if sauce:
-		material.roughness = 0.22
 	var mesh: Mesh
 	if sauce:
+		material.roughness = 0.22
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh = SpillMark.liquid_stamp(ingredient.hash(), material)
-	elif ingredient in [&"cucumber", &"pickled_cucumber"]:
-		var slice := CylinderMesh.new()
-		slice.top_radius = 0.5
-		slice.bottom_radius = 0.5
-		slice.height = 1.0
-		slice.radial_segments = 24
-		slice.rings = 0
-		mesh = slice
-	elif ingredient in [&"chicken", &"beef", &"mystery_filling"]:
-		var nugget := SphereMesh.new()
-		nugget.radius = 0.5
-		nugget.height = 1.0
-		nugget.radial_segments = 6
-		nugget.rings = 3
-		mesh = nugget
 	else:
-		mesh = BoxMesh.new()
-	if mesh is PrimitiveMesh:
+		mesh = IngredientPalette.piece_mesh(ingredient)
 		(mesh as PrimitiveMesh).material = material
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D

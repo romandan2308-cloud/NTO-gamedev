@@ -64,7 +64,7 @@ func run() -> void:
 			labels_checked += 1
 			expect(label.is_visible_in_tree() and label.no_depth_test and label.pixel_size < 0.0026,
 				"3D-подпись может обрезаться геометрией или осталась крупной: " + str(station.name))
-	expect(labels_checked == 21, "Проверены не все подписи рабочих станций")
+	expect(labels_checked == 20, "Проверены не все подписи рабочих станций")
 	await capture("station-labels")
 	camera_steps.drag(rig, (rig._overview_drag - original_look) * KitchenCameraRig.DRAG_PIXELS)
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")
@@ -101,9 +101,6 @@ func run() -> void:
 	await capture("pause")
 	await click(shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton"))
 	shift.session.advance(300.0)
-	await click(shift.get_node("Overlay/PhoneButton"))
-	expect(shift.get_node("Overlay/PhoneSubtitles").visible, "Нет субтитров звонка")
-	await capture("phone")
 	shift.session.advance(300.0)
 	await settle()
 	expect(shift.report.visible and fits(shift.report.get_node("Frame/Layout/Footer/MenuButton")) and fits(shift.report.get_node("Frame/Layout/Footer/ReplayButton")), "Действия отчёта обрезаны")

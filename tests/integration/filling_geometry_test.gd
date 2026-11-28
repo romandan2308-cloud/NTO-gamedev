@@ -81,7 +81,7 @@ func _test_drop() -> void:
 	var start: Vector3 = piece.transform().origin
 	var target: Vector3 = piece.center
 	_expect(start.y > target.y + 0.20 and filling.is_physics_processing(), "Кусочки появились на лаваше без падения")
-	_expect(piece.size.y <= FillingView.PIECE_HEIGHT * 2.5, "Кучка растянула сам кусочек")
+	_expect(piece.size.y <= IngredientPalette.piece_size(&"chicken").y * FillingView.PIECE_SCALE, "Кучка растянула сам кусочек")
 	var destinations: Array[Vector2] = []
 	var widest: float = 0.0
 	for crumb: FillingView.Piece in pieces.values():
