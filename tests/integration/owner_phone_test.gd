@@ -59,6 +59,11 @@ func run() -> void:
 		shift.session.advance(OwnerPhone.RING_SECONDS + 0.1)
 		expect(phone._last_tip == index and phone._bubble.visible and phone._text.text == call.text,
 			"Автоответ показал неверную подсказку")
+		expect(phone._text.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
+			and phone._text.vertical_alignment == VERTICAL_ALIGNMENT_CENTER
+			and phone._text.get_line_count() <= 3
+			and phone._text.get_visible_line_count() == phone._text.get_line_count(),
+			"Текст подсказки вышел за границы облачка или потерял выравнивание")
 		expect(phone._voice.pitch_scale != previous_pitch and absf(phone._voice.pitch_scale - 1.0) <= 0.06,
 			"Высота бормотания не меняется в заданных пределах")
 		previous_pitch = phone._voice.pitch_scale

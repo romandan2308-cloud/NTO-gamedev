@@ -162,50 +162,72 @@ func _exit_tree() -> void:
 func _build_bubble() -> void:
 	_texture_view = SubViewport.new()
 	_texture_view.name = "OwnerHintTexture"
-	_texture_view.size = Vector2i(512, 208)
+	_texture_view.size = Vector2i(640, 340)
 	_texture_view.disable_3d = true
 	_texture_view.transparent_bg = true
 	_texture_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_texture_view)
 
-	var tail := Polygon2D.new()
-	tail.polygon = PackedVector2Array([Vector2(222, 175), Vector2(271, 175), Vector2(237, 204)])
-	tail.color = Color("#1d2e38")
-	_texture_view.add_child(tail)
+	var outline := PackedVector2Array()
+	for step: int in 96:
+		if step > 35 and step < 42:
+			continue
+		var angle := TAU * step / 96.0
+		outline.append(Vector2(320, 152) + Vector2.from_angle(angle) * Vector2(302, 140))
+		if step == 35:
+			outline.append(Vector2(77, 324))
 
-	var panel := Panel.new()
-	panel.position = Vector2(6, 6)
-	panel.size = Vector2(500, 178)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#1d2e38")
-	style.border_color = Color("#677f85")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(22)
-	panel.add_theme_stylebox_override("panel", style)
-	_texture_view.add_child(panel)
+	var shadow := Polygon2D.new()
+	shadow.polygon = outline
+	shadow.position = Vector2(0, 6)
+	shadow.color = Color("#23313b57")
+	shadow.antialiased = true
+	_texture_view.add_child(shadow)
+
+	var paper := Polygon2D.new()
+	paper.polygon = outline
+	paper.antialiased = true
+	var shades := PackedColorArray()
+	for point: Vector2 in outline:
+		shades.append(Color("#ffffff").lerp(Color("#ebedf0"), point.y / 324.0))
+	paper.vertex_colors = shades
+	_texture_view.add_child(paper)
+
+	var edge := Line2D.new()
+	edge.points = outline
+	edge.closed = true
+	edge.width = 2.0
+	edge.default_color = Color("#ffffff")
+	edge.antialiased = true
+	_texture_view.add_child(edge)
 
 	var title := Label.new()
-	title.position = Vector2(28, 15)
+	title.position = Vector2(100, 56)
+	title.size = Vector2(440, 31)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text = "Владелец"
 	title.add_theme_font_override("font", InterfaceStyle.FONT)
 	title.add_theme_font_size_override("font_size", 24)
-	title.add_theme_color_override("font_color", Color("#ffbe61"))
-	panel.add_child(title)
+	title.add_theme_color_override("font_color", Color("#455260"))
+	_texture_view.add_child(title)
 
 	_text = Label.new()
 	_text.name = "Message"
-	_text.position = Vector2(28, 54)
-	_text.size = Vector2(444, 113)
+	_text.position = Vector2(94, 91)
+	_text.size = Vector2(452, 130)
+	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.add_theme_font_size_override("font_size", 27)
-	_text.add_theme_color_override("font_color", Color("#fff4e3"))
-	panel.add_child(_text)
+	_text.add_theme_font_size_override("font_size", 31)
+	_text.add_theme_constant_override("line_spacing", 4)
+	_text.add_theme_color_override("font_color", Color("#212b35"))
+	_texture_view.add_child(_text)
 
 	_bubble = Sprite3D.new()
 	_bubble.name = "OwnerHint"
 	_bubble.position = Vector3(0.04, 0.73, 0.28)
 	_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_bubble.pixel_size = 0.00255
+	_bubble.pixel_size = 0.00205
 	_bubble.texture = _texture_view.get_texture()
 	_bubble.hide()
 	_station.add_child(_bubble)
