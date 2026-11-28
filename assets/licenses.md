@@ -1,5 +1,9 @@
 # Источники и лицензии ресурсов
 
+## Звонки владельца
+
+`assets/audio/owner-phone-murmur.mp3` — фрагмент приложенной владельцем записи «Мужской голос: бормотание». В метаданных исходника указаны Bruni AFX и номер 31829. Обложка удалена. Для подсказок взяты первые 3,4 секунды с коротким вступлением и затуханием. Условия лицензии во вложении не указаны. [Bruni AFX](https://bruniafx.ru/)
+
 ## Фоновая музыка, 28 ноября 2026
 
 `assets/audio/alexander-nakarada-bye-bye-brain.mp3` — «Bye, Bye Brain!» автора Alexander Nakarada. Использован предоставленный MP3 без обработки. Повтор и громкость настроены в Godot. [Страница трека](https://creatorchords.com/music/bye-bye-brain/) · [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).

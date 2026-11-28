@@ -10,6 +10,7 @@ var economy: EconomyService
 var report: ReportPanel
 var summary := ShiftSummary.new()
 var audio: ShiftAudio
+var owner_phone: OwnerPhone
 var guests: GuestQueueView
 var queue: QueueService
 var orders: OrderService
@@ -146,6 +147,10 @@ func _ready() -> void:
 	audio = ShiftAudio.new()
 	add_child(audio)
 	audio.configure(self)
+	owner_phone = OwnerPhone.new()
+	owner_phone.name = "OwnerPhone"
+	add_child(owner_phone)
+	owner_phone.configure(self)
 	_refresh_order_boards()
 	_sync_interaction_state()
 
@@ -277,6 +282,8 @@ func _sync_interaction_state() -> void:
 	_update_view_navigation()
 	if preparation != null:
 		preparation.refresh()
+	if owner_phone != null:
+		owner_phone.refresh()
 
 
 func _refresh_order_boards() -> void:
@@ -298,6 +305,8 @@ func _on_view_requested(view_id: StringName) -> void:
 func _on_view_changed(_view_id: StringName = &"") -> void:
 	_refresh_view_caption()
 	_update_view_navigation()
+	if owner_phone != null:
+		owner_phone.refresh()
 
 
 func _refresh_view_caption() -> void:

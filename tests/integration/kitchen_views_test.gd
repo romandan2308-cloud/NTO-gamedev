@@ -44,7 +44,7 @@ func _run() -> void:
 		ids[area.station_id] = area.get_instance_id()
 		transforms[area.station_id] = area.global_transform
 		areas[area.station_id] = area
-	_expect(areas.size() == 21, "Неполный набор рабочих зон")
+	_expect(areas.size() == 22, "Неполный набор рабочих зон")
 	var rotisserie: Node3D = kitchen.get_node("Rotisserie")
 	var left_spit: Node3D = rotisserie.get_node("Spit1")
 	var right_spit: Node3D = rotisserie.get_node("Spit2")
@@ -55,14 +55,14 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_expect(left_spit.rotation.y > initial_angles.x and right_spit.rotation.y > initial_angles.y, "Вертела не вращаются в обычной сцене")
-	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"cash_register", &"receipts", &"trash", &"mystery_filling"]:
+	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"cash_register", &"receipts", &"phone", &"trash", &"mystery_filling"]:
 		_expect(areas.has(id), "Отсутствует обязательная зона %s" % id)
 	var loaded: GameDataCatalog.LoadResult = GameDataCatalog.load_checked()
 	_expect(loaded.is_valid(), "Не загружен ассортимент для проверки контейнеров")
 	if loaded.is_valid():
 		for ingredient: IngredientDefinition in loaded.catalog.ingredients:
 			_expect(areas.has(ingredient.id), "У продукта нет контейнера: %s" % ingredient.id)
-	_expect(rig.view_ids().size() == 4 and not rig.has_view(&"phone") and not rig.has_view(&"preparation") and rig.current_view == &"overview", "Ошибочный набор ракурсов или общий вид не выбран")
+	_expect(rig.view_ids().size() == 5 and rig.has_view(&"phone") and not rig.has_view(&"preparation") and rig.current_view == &"overview", "Ошибочный набор ракурсов или общий вид не выбран")
 	var return_button: Button = shift.get_node("Overlay/Navigation/ReturnToOverview")
 	var outline: KitchenHoverOutline = shift.get_node("KitchenHoverOutline")
 	var grill: KitchenFocusArea = areas[&"grill_1"]
@@ -84,7 +84,7 @@ func _run() -> void:
 		and outline._mask.render_target_update_mode == SubViewport.UPDATE_DISABLED, "Подсказка или контур видны над интерфейсом")
 	_expect(not return_button.visible, "Стрелка видна в общем ракурсе")
 	_expect(not rig.select_view(&"unknown"), "Неизвестный ракурс не отклонён")
-	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"receipts", &"cash_register", &"trash", &"mystery_filling"]:
+	for id: StringName in [&"board_1", &"board_2", &"grill_1", &"grill_2", &"delivery_1", &"delivery_2", &"receipts", &"cash_register", &"phone", &"trash", &"mystery_filling"]:
 		await _click_station(rig, areas[id])
 		_expect(rig.current_view == areas[id].view_id, "Нажатие на 3D-зону не открывает её ракурс: %s" % id)
 		if id == &"grill_1":

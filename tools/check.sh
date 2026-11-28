@@ -35,6 +35,8 @@ run_godot_check --headless --disable-render-loop --fixed-fps 1000 --path . --scr
 grep -Fq 'VALID: 3 полные ускоренные смены после прогрева, ресурсы не накапливаются' "$check_log"
 run_godot_check --headless --path . --script tests/integration/audio_test.gd
 grep -Eq '^PASS: звук субтитры и пауза' "$check_log"
+run_godot_check --headless --path . --script tests/integration/owner_phone_test.gd
+grep -Eq '^PASS: звонки владельца и подсказки' "$check_log"
 run_godot_check --headless --path . --script tests/integration/ui_readability_test.gd
 grep -Eq '^PASS: читаемость интерфейса' "$check_log"
 run_godot_check --headless --path . --script tests/integration/guest_visual_test.gd
