@@ -225,9 +225,9 @@ func _build_bubble() -> void:
 
 	_bubble = Sprite3D.new()
 	_bubble.name = "OwnerHint"
-	_bubble.position = Vector3(0.04, 0.73, 0.28)
+	_bubble.position = Vector3(0.04, 0.77, 0.28)
 	_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_bubble.pixel_size = 0.00205
+	_bubble.pixel_size = 0.00246
 	_bubble.texture = _texture_view.get_texture()
 	_bubble.hide()
 	_station.add_child(_bubble)
