@@ -6,6 +6,7 @@ signal modal_changed
 const PAPER_MARGIN: float = 0.055
 const CLIP_GAP: float = 0.027
 const MAX_PRINT_PIXEL_SIZE: float = 0.00185
+const INGREDIENT_ORDER: Array[String] = ["lavash", "meat", "addon", "sauce"]
 
 var orders: OrderService
 var session: ShiftSession
@@ -17,12 +18,15 @@ var _summaries: Dictionary[StringName, Button] = {}
 var _cancel_button: Button
 var _papers: Array[Label3D] = []
 var _paper_ids: Array[StringName] = []
+var _ingredient_categories: Dictionary[StringName, String] = {}
 var shortcuts_visible: bool = false
 
 
-func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D) -> void:
+func configure(model: OrderService, shift_session: ShiftSession, rack: Node3D, catalog: GameDataCatalog) -> void:
 	orders = model
 	session = shift_session
+	for ingredient: IngredientDefinition in catalog.ingredients:
+		_ingredient_categories[ingredient.id] = ingredient.category
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for index: int in range(QueueService.RULES.capacity):
@@ -112,8 +116,7 @@ func refresh() -> void:
 	var guest: Dictionary = QueueService.GUESTS.profiles[order.guest_type]
 	_heading.text = "Заказ №%s · %s" % [order_id, order.size_name]
 	var lines: PackedStringArray = [guest.name, guest.line, ""]
-	for line: Dictionary in order.lines:
-		lines.append(line.name)
+	lines.append_array(_ingredient_names(order.lines))
 	lines.append("Поджарка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая"))
 	if not StringName(order.board_id).is_empty():
 		lines.append("Доска %s" % String(order.board_id).trim_prefix("board_"))
@@ -146,6 +149,15 @@ func _on_orders_changed() -> void:
 	refresh()
 
 
+func _ingredient_names(recipe: Array[Dictionary]) -> PackedStringArray:
+	var names := PackedStringArray()
+	for category: String in INGREDIENT_ORDER:
+		for line: Dictionary in recipe:
+			if _ingredient_categories.get(line.id, "addon") == category:
+				names.append(line.name)
+	return names
+
+
 func _refresh_papers() -> void:
 	_paper_ids.clear()
 	var slot: int = 0
@@ -157,12 +169,9 @@ func _refresh_papers() -> void:
 		if board.is_empty():
 			status = "Готовится" if orders.has_dish(order.id) else "Ждёт доску"
 		var header: String = "№%s  ·  %s" % [order.id, order.size_name]
-		var items: PackedStringArray = []
-		for line: Dictionary in order.lines:
-			items.append(line.name)
 		var crust: String = "Корочка: %s" % ("обычная" if order.roast == &"normal" else "хрустящая")
 		var lines: PackedStringArray = [header, status]
-		lines.append_array(items)
+		lines.append_array(_ingredient_names(order.lines))
 		lines.append(crust)
 		_paper_ids.append(order.id)
 		_print_on_paper(slot, "\n".join(lines))

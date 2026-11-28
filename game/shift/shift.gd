@@ -102,7 +102,7 @@ func _ready() -> void:
 	receipt = OrderReceipt.new()
 	receipt.name = "OrderReceipt"
 	$Overlay.add_child(receipt)
-	receipt.configure(orders, session, get_node("World/Kitchen/Stations/Receipts"))
+	receipt.configure(orders, session, get_node("World/Kitchen/Stations/Receipts"), loaded.catalog)
 	receipt.modal_changed.connect(_sync_interaction_state)
 	orders.changed.connect(_refresh_order_boards)
 	var preparation_model := PreparationService.new(orders, inventory, loaded.catalog)

@@ -73,6 +73,9 @@ func _test_ui() -> void:
 	_expect(not receipt.is_open() and details.text.is_empty(), "Закрытый чек раскрывает состав")
 	await _click(receipt.get_node("ReceiptButton"))
 	_expect(receipt.is_open() and details.text.contains("Курица") and RegEx.create_from_string("[0-9₽]").search(details.text.replace("Доска 1", "")) == null, "Крупный чек потерял состав или напечатал норму/цену")
+	var expected := PackedStringArray(["Обычный лаваш", "Курица", "Свежий огурец", "Морковь", "Базовый соус"])
+	_expect(details.text.split("\n").slice(3, 8) == expected, "Порядок продуктов на крупном чеке неверен")
+	_expect(receipt._papers[0].text.split("\n").slice(2, 7) == expected, "Бумажный чек показывает другой порядок продуктов")
 	_expect(shift.orders.board_order(&"board_1") == &"1" and receipt.find_child("Board1", true, false) == null,
 		"Заказ требует ручного назначения доски")
 	var label: Label3D = shift.get_node("World/Kitchen/Stations/Board1/Label")
@@ -125,6 +128,12 @@ func _test_ui() -> void:
 	await _settle()
 	_expect(receipt._papers[1].text.contains("Таинственная начинка") and receipt._papers[1].text.contains("Корочка:"),
 		"Длинный чек потерял название продукта или поджарку")
+	var long_expected := PackedStringArray(["Сырный лаваш", "Таинственная начинка", "Морковь", "Картофель фри",
+		"Свежий огурец", "Солёный огурец", "Чесночный соус"])
+	_expect(receipt._papers[1].text.split("\n").slice(2, 9) == long_expected, "На бумажном чеке соус не замыкает список или изменился порядок добавок")
+	await _click(receipt.get_node("ReceiptButton3"))
+	_expect(details.text.split("\n").slice(3, 10) == long_expected, "Увеличенный чек поменял порядок добавок или соуса")
+	await _click(receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect_print_fits(rack, 0)
 	_expect_print_fits(rack, 1)
 	if "--capture-order-rack" in OS.get_cmdline_user_args():
