@@ -5,6 +5,7 @@ const REACTION_SECONDS: float = 0.72
 const THANKS_SECONDS: float = 1.4
 const THANKS_RISE: float = 0.18
 const THANKS_MAX_WIDTH: float = 0.90
+const THANKS_HUD_GAP: float = 8.0
 const THANKS_BY_LOOK: Dictionary[int, String] = {
 	GuestModel.Look.COURIER: "Спасибо, я побежал!",
 	GuestModel.Look.NEIGHBOUR: "Спасибо внучек",
@@ -16,7 +17,7 @@ const THANKS_BY_LOOK: Dictionary[int, String] = {
 }
 const DISAPPOINTED_BY_LOOK: Dictionary[int, Dictionary] = {
 	GuestModel.Look.COURIER: {
-		&"": "Эх, думал, будет вкуснее.",
+		&"": "Ладно, всё равно не мне есть",
 		&"waiting": "Эх, я уже опаздываю.",
 	},
 	GuestModel.Look.NEIGHBOUR: {
@@ -101,7 +102,7 @@ func refresh() -> void:
 			if order.state == "served":
 				_add_takeaway(guest)
 				var look: int = guest.get_meta(&"look")
-				departure["thanks"] = _add_thanks(guest, _farewell_line(look, id, reaction))
+				_add_thanks(guest, _farewell_line(look, id, reaction), departure)
 			_departing[id] = departure
 			_guests.erase(id)
 	_sync_approach(_shift.queue.approaching() if _shift.queue != null else {})
@@ -227,6 +228,11 @@ func _process(delta: float) -> void:
 	for state: Dictionary in _departing.values():
 		state.time += delta
 		var guest: Node3D = state.node
+		if state.stage == ExitStage.REACTION:
+			guest.get_node("Arm1").rotation.z = -0.85 + sin(state.time * 12.0) * 0.16 if state.reaction == &"happy" else 0.12
+	if _approaching == null and not _departing.is_empty():
+		_advance_exit(delta)
+	for state: Dictionary in _departing.values():
 		var thanks: Label3D = state.get("thanks")
 		if thanks != null:
 			var progress: float = state.time / THANKS_SECONDS
@@ -234,15 +240,12 @@ func _process(delta: float) -> void:
 				thanks.hide()
 				thanks.queue_free()
 				state.erase("thanks")
+				state.erase("thanks_size")
 			else:
-				thanks.position.y += THANKS_RISE * delta / THANKS_SECONDS
+				_position_thanks(thanks, state.thanks_size, progress)
 				var alpha: float = 1.0 - smoothstep(0.58, 1.0, progress)
 				thanks.modulate.a = alpha
 				thanks.outline_modulate.a = alpha
-		if state.stage == ExitStage.REACTION:
-			guest.get_node("Arm1").rotation.z = -0.85 + sin(state.time * 12.0) * 0.16 if state.reaction == &"happy" else 0.12
-	if _approaching == null and not _departing.is_empty():
-		_advance_exit(delta)
 
 
 func _advance_exit(delta: float) -> void:
@@ -324,19 +327,45 @@ func _farewell_line(look: int, order_id: StringName, reaction: StringName) -> St
 	return lines.get(cause, lines[&""])
 
 
-func _add_thanks(guest: Node3D, line: String) -> Label3D:
+func _add_thanks(guest: Node3D, line: String, departure: Dictionary) -> void:
 	var order_number: Label3D = guest.get_node("Number")
 	var thanks := Label3D.new()
 	thanks.name = "Thanks"
 	thanks.text = line
-	thanks.position = order_number.position
 	thanks.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	thanks.font = order_number.font
 	thanks.font_size = 32
-	var text_width: float = thanks.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, thanks.font_size).x
-	thanks.pixel_size = minf(0.00325, THANKS_MAX_WIDTH / maxf(1.0, text_width))
+	var text_size: Vector2 = thanks.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, thanks.font_size)
+	thanks.pixel_size = minf(0.00325, THANKS_MAX_WIDTH / maxf(1.0, text_size.x))
 	thanks.modulate = Color("#fff0d3")
 	thanks.outline_modulate = Color("#151b20")
 	thanks.outline_size = 6
 	guest.add_child(thanks)
-	return thanks
+	departure["thanks"] = thanks
+	departure["thanks_size"] = (text_size + Vector2.ONE * thanks.outline_size * 2.0) * thanks.pixel_size
+	_position_thanks(thanks, departure.thanks_size, 0.0)
+
+
+func _position_thanks(thanks: Label3D, size: Vector2, progress: float) -> void:
+	var guest: Node3D = thanks.get_parent()
+	var number: Label3D = guest.get_node("Number")
+	var rise: Vector3 = Vector3.UP * THANKS_RISE
+	thanks.position = number.position + rise * progress
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var pause_panel: Control = _shift._menu_bar
+	if camera == null or not pause_panel.is_visible_in_tree() or camera.is_position_behind(thanks.global_position):
+		return
+
+	var center: Vector2 = camera.unproject_position(thanks.global_position)
+	var right: Vector3 = camera.global_basis.x.normalized()
+	var pixels_per_unit: float = camera.unproject_position(thanks.global_position + right).x - center.x
+	var label_scale: Vector3 = thanks.global_basis.get_scale().abs()
+	var half_size: Vector2 = size * Vector2(label_scale.x, label_scale.y) * pixels_per_unit * 0.5
+	# Учитываем весь подъём реплики, чтобы она не прыгала вбок посреди анимации.
+	var start: Vector2 = camera.unproject_position(number.global_position)
+	var finish: Vector2 = camera.unproject_position(guest.to_global(number.position + rise))
+	var travel_bounds := Rect2(start.min(finish) - half_size, (start - finish).abs() + half_size * 2.0)
+	var protected_area: Rect2 = pause_panel.get_global_rect().grow(THANKS_HUD_GAP)
+	if travel_bounds.intersects(protected_area):
+		var shift_right: float = maxf(0.0, protected_area.end.x - (center.x - half_size.x))
+		thanks.global_position += right * (shift_right / pixels_per_unit)
