@@ -21,7 +21,7 @@ def chime(name, notes, duration=0.5):
 
 def run(espeak=None):
     OUT.mkdir(exist_ok=True)
-    chime('grill',[660,880,660],.6)
+    chime('grill',[660,880,660],.6); chime('phone',[880,660,880,660],.7)
     chime('serve',[523.25,659.25,783.99],.5); chime('closing',[659.25,523.25,392],.8)
     rng=random.Random(37)
     save('fall',((rng.random()*2-1)*.45*math.exp(-i/SR*22) for i in range(int(SR*.22))))
