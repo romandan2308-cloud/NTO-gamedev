@@ -103,7 +103,6 @@ func _run() -> void:
 	var exit_button := current_scene.get_node_or_null("Center/Menu/ExitButton") as Button
 	if not _send_click(exit_button):
 		return
-	# После запроса выхода не оставляем корутину ждать следующего кадра.
 	create_timer(0.5).timeout.connect(_on_exit_not_closed)
 
 
@@ -138,7 +137,6 @@ func _verify_shift_and_pause(shift: ShiftController) -> bool:
 		return false
 	if not _check(shift.session.phase == ShiftSession.Phase.SHIFT and shift.session.shift_elapsed_seconds > 0.0, "Обработка кадров не продвигает игровое время"):
 		return false
-	# Дальше время подаётся моделью, без ожидания десяти реальных минут.
 	shift.set_process(false)
 	shift.session.advance(3.0 - shift.session.shift_elapsed_seconds)
 	var clock: ShiftWallClock = shift.wall_clock

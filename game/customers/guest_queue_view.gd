@@ -247,7 +247,6 @@ func _process(delta: float) -> void:
 	for guest: Node3D in _guests.values():
 		var phase: float = _animation_time * 1.8 + index
 		var target: float = guest.get_meta(&"target_x")
-		# Departing guests first vacate the queue line so a waiting guest cannot walk through them.
 		var walking: bool = _departing.is_empty() and not is_equal_approx(guest.position.x, target)
 		if walking:
 			var previous: Vector3 = guest.position
@@ -398,7 +397,6 @@ func _position_thanks(thanks: Label3D, size: Vector2, progress: float) -> void:
 	var pixels_per_unit: float = camera.unproject_position(thanks.global_position + right).x - center.x
 	var label_scale: Vector3 = thanks.global_basis.get_scale().abs()
 	var half_size: Vector2 = size * Vector2(label_scale.x, label_scale.y) * pixels_per_unit * 0.5
-	# Учитываем весь подъём реплики, чтобы она не прыгала вбок посреди анимации.
 	var start: Vector2 = camera.unproject_position(number.global_position)
 	var finish: Vector2 = camera.unproject_position(guest.to_global(number.position + rise))
 	var travel_bounds := Rect2(start.min(finish) - half_size, (start - finish).abs() + half_size * 2.0)

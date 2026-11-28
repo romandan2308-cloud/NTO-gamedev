@@ -40,7 +40,6 @@ func _run() -> void:
 
 
 func _test_finite_stocks() -> void:
-	# Независимые контрольные величины из таблицы v0.2: остаток в единицах/листах, полная стоимость.
 	var expected: Dictionary = {
 		&"chicken": [700.0, 245.0], &"beef": [500.0, 250.0],
 		&"cucumber": [240.0, 40.0], &"pickled_cucumber": [240.0, 40.0],

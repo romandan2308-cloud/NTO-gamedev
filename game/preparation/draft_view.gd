@@ -157,7 +157,6 @@ func _sync_folds(state: Dictionary, rolled: bool) -> void:
 	_sheet.visible = not rolled
 	_sheet.scale.z = lerpf(1.0, 0.07, wrap)
 	_sheet.position.z = 0.16 * wrap
-	# Tuck the visible filling with the folded panels. The recipe stays in dish-local cells.
 	var size: Vector2 = PreparationService.LAVASH_SIZE
 	_filling.scale.x = 1.0 - (folds.x + folds.y) * SIDE_WIDTH / size.x
 	_filling.scale.z = _sheet.scale.z * (1.0 - folds.z * FRONT_DEPTH / size.y)

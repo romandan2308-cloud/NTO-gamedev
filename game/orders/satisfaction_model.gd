@@ -6,14 +6,12 @@ enum Guest { NORMAL, NEIGHBOUR, CRISPY_LOVER }
 
 
 class Sample extends RefCounted:
-	# Количество фактически присутствующего продукта, а не выбранный инструмент.
 	var expected: Dictionary[StringName, float] = {}
 	var actual: Dictionary[StringName, float] = {}
 	var categories: Dictionary[StringName, StringName] = {}
 	var guest: Guest = Guest.NORMAL
 	var untidy_fold: bool = false
 	var falls: int = 0
-	# Доля центральной зоны с равномерным соусом: модельный вход T10.
 	var sauce_uniformity: float = 1.0
 	var heat_ratio: float = 1.0
 	var seconds_after_ready: float = 0.0
@@ -36,8 +34,6 @@ class Result extends RefCounted:
 		return errors.is_empty() and score >= 0
 
 
-# Все формулы ниже provisional, кроме явно заданных дизайном пределов.
-# Отрицательные/неконечные входы отклоняются до вычисления оценок.
 static func evaluate(sample: Sample, rules: SatisfactionRules = DEFAULT_RULES) -> Result:
 	var result := Result.new()
 	result.errors = validation_errors(sample, rules)
@@ -53,7 +49,6 @@ static func evaluate(sample: Sample, rules: SatisfactionRules = DEFAULT_RULES) -
 		result.reasons[-1]["details"] = _ingredient_details(sample, true, rules)
 	_add(result, &"folding", "Неаккуратное сворачивание", rules.folding.value if sample.untidy_fold else 0.0)
 	_add(result, &"falls", "Падения блюда", minf(sample.falls * rules.fall.value, rules.fall_cap.value))
-	# При отсутствии/замене заказанного соуса — только состав, без второго штрафа.
 	var matching_sauce: bool = false
 	for id: StringName in sample.expected:
 		if sample.categories[id] == &"sauce" and sample.actual.get(id, 0.0) > 0.0:
@@ -71,7 +66,6 @@ static func evaluate(sample: Sample, rules: SatisfactionRules = DEFAULT_RULES) -
 		result.reasons.append({"category": &"patience", "text": "Терпение исчерпано: оценка не выше %s" % str(rules.patience_score_cap.value), "penalty": maxf(0.0, score - rules.patience_score_cap.value), "provisional": true})
 		score = minf(score, rules.patience_score_cap.value)
 	result.score = roundi(score)
-	# Диагностическая оценка подгоревшего блюда не разрешает его выдать.
 	result.can_serve = sample.seconds_after_ready < rules.burn_window.value
 	if not result.can_serve:
 		result.reasons.append({"category": &"burnt", "text": "Блюдо подгорело: выдача запрещена", "penalty": 0.0, "provisional": false})
@@ -90,8 +84,6 @@ static func composition_penalty(sample: Sample, rules: SatisfactionRules = DEFAU
 		for id: StringName in sample.actual:
 			if sample.categories[id] == category and sample.actual[id] > 0.0 and not sample.expected.has(id):
 				extra += 1
-		# Для одиночных категорий замена — одно несовпадение; добавки
-		# считаются отдельно как отсутствующие/лишние (provisional).
 		var replacements: int = mini(missing, extra) if category != &"addon" else 0
 		penalty += replacements * (rules.meat_replacement.value if category == &"meat" else rules.composition_mismatch.value)
 		penalty += (missing + extra - 2 * replacements) * rules.composition_mismatch.value
@@ -189,7 +181,6 @@ static func _quantity_item(expected: float, actual: float, rules: SatisfactionRu
 	if expected <= 0.0 or actual <= 0.0:
 		return 0.0
 	var relative_error: float = absf(actual / expected - 1.0)
-	# Только погрешность double на точной границе, не игровой допуск.
 	if relative_error <= rules.quantity_tolerance.value + 1e-12:
 		return 0.0
 	return rules.quantity_per_ingredient.value * clampf((relative_error - rules.quantity_tolerance.value) / (rules.quantity_saturation.value - rules.quantity_tolerance.value), 0.0, 1.0)

@@ -142,7 +142,6 @@ func _test_ui() -> void:
 		and not _shift.preparation._portion_bars[&"board_2"].visible, "Шкала порции скрыта, содержит проценты или показана для пустой доски")
 	_expect(_shift.preparation.model.draft(&"board_1").occupied_cells == 1, "Неподвижная мышь распределила мясо по другим ячейкам")
 	await _capture("stationary")
-	# Последний остаток в реальной сцене: даже длительное удержание не создаёт лишнего мяса.
 	_shift.inventory.consume(&"test:used-elsewhere", &"chicken", 599.75)
 	_expect(tray.visible_instance_count == 1, "Последний остаток пропал из контейнера до расхода")
 	_send_button(point, true)
@@ -156,7 +155,6 @@ func _test_ui() -> void:
 	_near(_shift.economy.expenses, 253.0, "Конечный расход сцены неверен")
 	_expect((_shift.get_node("Overlay/PreparationStatus/Tools/Readout") as Label).text.contains("Продукт закончился."), "HUD не показывает исчерпание")
 	await _capture("depleted")
-	# Повторный вход и такой же объём с движением — сравнение с чистого листа.
 	await _open_working_scene()
 	var fresh: MultiMeshInstance3D = _shift.get_node("World/Kitchen/Stations/Ingredient_chicken/StyledFood")
 	_expect(fresh.multimesh.visible_instance_count == fresh.multimesh.instance_count, "Новая смена сохранила пустой контейнер")
@@ -188,7 +186,7 @@ func _test_ui() -> void:
 
 	_send_button(point, true)
 	before = _mass()
-	_motion(Vector2(1050, 180)) # GUI прочитал движение: прежняя точка больше не активна.
+	_motion(Vector2(1050, 180))
 	_shift.session.advance(1.0)
 	_near(_mass(), before, "Над UI продолжается нанесение в старую точку")
 	_motion(_shift._camera_rig.camera.unproject_position(Vector3(0, 2.3, -1.6)))

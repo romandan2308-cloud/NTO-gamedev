@@ -1,7 +1,6 @@
 class_name FillingView
 extends Node3D
 
-# Provisional visual scale. The recipe still uses the exact amount in each cell.
 const CELL_COUNT: int = PreparationService.COLUMNS * PreparationService.ROWS
 const CELL_SIZE: Vector2 = PreparationService.LAVASH_SIZE / Vector2(PreparationService.COLUMNS, PreparationService.ROWS)
 const PIECE_AMOUNT: float = 4.5
@@ -170,7 +169,6 @@ func _arrange_sauce(sauce: StringName, index: int, uv: Vector2, applied: bool, n
 	var resting := Transform3D(Basis.from_scale(size * Vector3(stain, 1.0, stain)), landing)
 	if drop != null:
 		drop.resting = resting
-		# A fresh patch lands with the drop. Further drops spread over the existing sauce.
 		drop.mark.retarget(landing if drop.replaces_patch else landing + Vector3.UP * 0.0015)
 		if drop.replaces_patch:
 			resting.basis = Basis.from_scale(Vector3.ZERO)
@@ -249,7 +247,6 @@ func _arrange_solids(solids: Array[StringName], pouring: bool, pour_position: Ve
 		next_pieces[ingredient] = {}
 	for cell: int in CELL_COUNT:
 		var remaining: int = MAX_PIECES
-		# Mix ingredients in each footprint before adding the next layer.
 		for portion: int in MAX_PIECES:
 			var before: int = remaining
 			for ingredient: StringName in solids:
@@ -271,7 +268,6 @@ func _arrange_solids(solids: Array[StringName], pouring: bool, pour_position: Ve
 				remaining -= 1
 			if remaining == before or remaining == 0:
 				break
-	# Earlier pieces support newer ones even when the pointer returns to a previous cell.
 	targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.piece.sequence < b.piece.sequence)
 	_pieces = next_pieces
 	_airborne.clear()
@@ -325,7 +321,6 @@ func _landing(origin: Vector2, radius: Vector2) -> Vector3:
 		var scatter: float = (0.035 + 0.022 * i) * _rng.randf_range(0.75, 1.3)
 		var point: Vector2 = (origin + Vector2.from_angle(angle + i * 2.399963) * scatter).clamp(-limit, limit)
 		var top: float = _stamp_support(point, radius)
-		# Seeking lower nearby spots lets later pieces tumble off the crest as the heap grows.
 		var cost: float = top + point.distance_to(origin) * 0.52
 		if cost < best_cost:
 			best_cost = cost

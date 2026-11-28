@@ -64,7 +64,6 @@ func _test_sauce_and_full_order() -> void:
 	_near(moving.model._dish(&"board_1").sauce_coverage(&"basic_sauce"), 1.0, "Движение не покрывает центр")
 	var source: Dictionary = moving.model.source(&"basic_sauce")
 	_near(source.base_amount, 20.0, "Норма соуса изменилась")
-	# Полный фиксированный заказ: настоящий расход, без автодобавления.
 	for id: StringName in [&"chicken", &"cucumber", &"carrot"]:
 		for column: int in range(1, 8):
 			moving.model.apply_ingredient(StringName("fill:%s:%d" % [id, column]), &"board_1", id, Vector2((column + 0.5) / 9.0, 0.5), 4.5 / 7.0)

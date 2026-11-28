@@ -56,7 +56,6 @@ func configure_sky(world: WorldEnvironment) -> void:
 
 
 func set_hour(hour: float) -> void:
-	# Sample once per displayed minute, including direct jumps to closing or restart.
 	var minute := roundi(hour * 60.0)
 	if minute == _last_minute:
 		return

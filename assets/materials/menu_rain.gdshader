@@ -28,7 +28,6 @@ float rain(vec2 view, float columns, float speed, float width, float length) {
 
 void fragment() {
 	vec2 position = (UV - 0.5) * framing * 0.96 + 0.5;
-	// Depth follows the awning, the customer and the wet pavement in the illustration.
 	float left_edge = mix(0.49, 0.43, smoothstep(0.18, 0.30, position.y));
 	left_edge = mix(left_edge, 0.49, smoothstep(0.35, 0.47, position.y));
 	float roof = 0.20 - (position.x - 0.49) * 0.39;

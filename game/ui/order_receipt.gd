@@ -99,7 +99,6 @@ func open_receipt(id: StringName = &"1") -> void:
 func close_receipt() -> void:
 	get_viewport().set_input_as_handled()
 	_panel.hide()
-	# Closed modal retains no stale details.
 	_heading.text = ""
 	_text.text = ""
 	modal_changed.emit()

@@ -35,7 +35,6 @@ func _run() -> void:
 	Carrying.move(high_flow, &"1", &"delivery_1")
 	_expect(high_flow.serve(&"1") and high_flow.result(&"1").penalties[&"folding"] == 10.0, "Геометрия не дошла до оценки")
 	await _open_working_scene()
-	# Repeated clicks use the same projection while the pieces settle.
 	_shift._camera_rig.set_process(false)
 	var center: Vector2 = _board_point(Vector2(0.5, 0.5))
 	_send_button(center, true)
@@ -111,7 +110,6 @@ func _test_drop() -> void:
 		await physics_frame
 	_expect(not filling.is_physics_processing() and filling._airborne.is_empty(), "Падение не завершилось")
 	_expect(piece.transform().origin.is_equal_approx(target), "Кусочек не осел на своей высоте")
-	# Check the contact and rebound at exact times, independent of sampling rate.
 	var settled_at: float = piece.elapsed
 	piece.elapsed = piece.fall_time
 	var contact: Vector3 = piece.transform().origin

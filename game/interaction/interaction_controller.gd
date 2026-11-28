@@ -101,7 +101,6 @@ func cancel_gesture() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_pointer_position = event.position
-		# GUI может поглотить движение: не оставляем старую точку нанесения.
 		_pointer_available = false
 		return
 	var click := event as InputEventMouseButton
@@ -113,8 +112,6 @@ func _input(event: InputEvent) -> void:
 		_sequence += 1
 		cancel_gesture()
 	else:
-		# GUI может поглотить release: после диспетчеризации отменяем
-		# незавершённый мировой жест, не превращая его в отпускание.
 		call_deferred("_cancel_after_release", _sequence)
 
 

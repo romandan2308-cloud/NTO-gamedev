@@ -7,7 +7,7 @@ func _run() -> void:
 	var f := _ready_fixture()
 	f.model.apply_meat(&"pile", &"board_1", Vector2(0.5, 0.5), 4.5)
 	f.model.remove_filling(&"board_1", Vector2(0.5, 0.5), 10.0)
-	f.model._dish(&"board_1").falls = 2 # Модельные последствия, без физики T16.
+	f.model._dish(&"board_1").falls = 2
 	var flow := OrderFulfillmentService.new(f.orders, f.model, f.economy, _catalog)
 	_expect(not flow.fold_edge(&"1", &"right") and flow.dish(&"1").fold_step == 0, "Неверный порядок выполнил сгиб")
 	_expect(flow.fold_edge(&"1", &"left"), "Первый край не принят")

@@ -43,7 +43,6 @@ func configure(shift: ShiftController, preparation: PreparationService) -> void:
 	shift.get_node("World").add_child(held_host)
 	_lavash_preview = MeshInstance3D.new()
 	_lavash_preview.name = "CarriedLavash"
-	# Радиус как у листов в стопке, более гладкий край для ближнего плана.
 	var sheet := CylinderMesh.new()
 	sheet.top_radius = 0.43
 	sheet.bottom_radius = 0.43
@@ -249,7 +248,6 @@ func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	refresh()
 
 
-## Показывает лист под курсором. Запас меняется только после укладки.
 func _begin_lavash_drag(ingredient: StringName) -> void:
 	if not _can_work():
 		show_message("Сначала начните смену.")
@@ -278,7 +276,6 @@ func _update_lavash_preview() -> void:
 	_lavash_preview.global_transform = Transform3D(angle.scaled(Vector3.ONE * 0.68), point)
 
 
-## Отпускание вне доски возвращает лист в стопку без расхода.
 func _drop_lavash(target: KitchenFocusArea) -> void:
 	if _held_lavash.is_empty():
 		return

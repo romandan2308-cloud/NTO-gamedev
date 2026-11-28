@@ -1,6 +1,5 @@
 extends RefCounted
 
-## Recessed window openings on the street-facing wall of panel_house.glb.
 const COLUMNS := [-3.60, -1.12, 1.12, 3.60]
 
 static func install(houses: Node3D) -> ShaderMaterial:

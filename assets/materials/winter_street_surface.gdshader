@@ -25,7 +25,6 @@ float value_noise(vec2 point) {
 	);
 }
 
-// Alternating boot prints leading from the kiosk to the shelter.
 float boot_print(vec2 ground) {
 	float step_index = floor((ground.x + 9.0) / 0.58);
 	float side = mod(step_index, 2.0) * 2.0 - 1.0;

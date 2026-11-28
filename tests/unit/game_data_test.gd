@@ -32,7 +32,6 @@ func _run() -> void:
 
 
 func _test_design_table() -> void:
-	# Независимые ожидаемые значения: таблица раздела 14 описания игры v0.2.
 	var expected: Array = [
 		[&"chicken", 100.0, 35.0, 90.0, 7.0],
 		[&"beef", 100.0, 50.0, 110.0, 5.0],
@@ -151,8 +150,6 @@ func _test_checked_loading() -> void:
 	_expect(not missing.is_valid() and missing.catalog == null and not missing.errors.is_empty(), "Отсутствующий файл не отклонён загрузчиком")
 	var path: String = "user://t03_invalid_%d.tres" % Time.get_ticks_usec()
 	var bad: GameDataCatalog = _clone()
-	# В сохранённой пробе дефект должен быть встроен в файл, а не остаться
-	# ссылкой на корректный внешний chicken.tres.
 	bad.ingredients[0] = bad.ingredients[0].duplicate(true) as IngredientDefinition
 	bad.ingredients[0].base_amount = bad.ingredients[0].base_amount.duplicate(true) as DesignValue
 	bad.ingredients[0].base_amount.value = -1.0
@@ -166,8 +163,6 @@ func _test_checked_loading() -> void:
 
 
 func _clone() -> GameDataCatalog:
-	# duplicate(true) сохраняет общие внешние ресурсы; негативным пробам нужен
-	# отдельный граф данных, включая ссылки внутри типизированных массивов.
 	return ResourceLoader.load(GameDataCatalog.DEFAULT_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as GameDataCatalog
 
 

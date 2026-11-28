@@ -170,7 +170,6 @@ func _test_discard_cancel_and_slots() -> void:
 	var snap: Dictionary = slots.flow.dish(&"2")
 	snap.location_id = &"delivery_1"
 	_expect(slots.flow.dish(&"2").location_id == &"held", "Снимок изменил расположение")
-	# Новому заказу нельзя присвоить уже начатую заготовку.
 	var stale := Fixture.new(_catalog)
 	stale.prepare()
 	stale.orders.create_order(&"2", _catalog, &"medium", IDS)
@@ -226,7 +225,7 @@ func _test_ui() -> void:
 	_expect(not _shift.fulfillment_panel.is_open(), "Пауза не закрыла панель блюда")
 	_shift.session.advance(100.0)
 	_expect(_shift.fulfillment.dish(&"1").heat_seconds == 10.0, "Гриль работал на паузе")
-	await _settle() # Показанный контейнер паузы должен завершить раскладку кнопок.
+	await _settle()
 	await _click(_shift.get_node("Overlay/PauseScreen/Center/Buttons/ResumeButton"))
 	_shift.session.advance(10.0)
 	await _capture("grill")
@@ -341,7 +340,6 @@ func _expect(condition: bool, message: String) -> void:
 func _transport(source: StringName, target: StringName) -> void:
 	for node: Node in _shift.get_node("World/Kitchen/Stations").get_children():
 		if node is KitchenFocusArea and node.station_id == source:
-			# Целимся в само блюдо, выше коллизии станции.
 			var camera: Camera3D = _shift.get_node("World/Kitchen/CameraRig").camera
 			var point: Vector2 = camera.unproject_position(node.to_global(Vector3(0, 0.22, 0)))
 			_send(point, true)

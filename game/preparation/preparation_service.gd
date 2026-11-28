@@ -32,7 +32,6 @@ func draft(board_id: StringName) -> Dictionary:
 	return _drafts[board_id].snapshot() if _drafts.has(board_id) else {}
 
 
-# Внутренний протокол передачи единственной модели в OrderFulfillmentService.
 func _dish(board_id: StringName) -> DishModel:
 	return _drafts.get(board_id)
 
@@ -104,7 +103,6 @@ func apply_ingredient(operation_id: StringName, board_id: StringName, ingredient
 	if not used.is_ok():
 		_reject(used.error)
 		return 0.0
-	# Повтор финансовой операции не создаёт вторую порцию.
 	if used.status != EconomyService.Status.APPLIED:
 		return 0.0
 	var dish: DishModel = _drafts[board_id]

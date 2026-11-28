@@ -26,7 +26,6 @@ func _test_slots() -> void:
 	_expect(f.model.draft(&"board_1").is_empty() and f.model.draft(&"board_2").id == id, "Перенос между досками создал новую модель")
 	_expect(Folding.complete(flow, &"1"), "После переноса нельзя свернуть блюдо")
 	_expect(Carrying.move(flow, &"1", &"grill_1"), "Перенос на первый гриль")
-	# Новое блюдо на той же исходной доске имеет отдельный ID/владельца.
 	f.model.place_lavash(&"board_1", &"plain_lavash")
 	Folding.complete(flow, &"2")
 	_expect(flow.all_dishes().size() == 2, "Повторное использование доски потеряло первое блюдо")
@@ -85,7 +84,6 @@ func _test_mouse_carry() -> void:
 	_shift.session.pause()
 	_expect(_shift.fulfillment.held_order == &"1" and not view.is_visible_in_tree(), "Пауза потеряла/не скрыла предмет")
 	_shift.session.resume()
-	# Второй заказ появился вместе со сменой и уже закреплён за второй доской.
 	_shift.preparation.model.place_lavash(&"board_2", &"plain_lavash")
 	_shift.preparation.sync_views()
 	await _click_slot(&"board_2")
@@ -101,7 +99,6 @@ func _test_mouse_carry() -> void:
 	_expect(_shift.fulfillment.dish(&"1").is_empty() and _shift.orders.snapshot(&"1").state == "served" and _shift.economy.expenses == 51.0, "Перенос на поднос изменил деньги/состояние")
 	_expect(not is_instance_valid(view), "Выданное блюдо осталось в сцене")
 	await _capture_carry("delivery")
-
 
 
 func _test_open_dish_shake() -> void:

@@ -1,5 +1,4 @@
 extends Node3D
-## Traffic shares the authored lanes with a separate bus bay at the window.
 
 @export var traffic_speed: float = 6.8
 @export var bus_speed: float = 7.2
@@ -64,7 +63,6 @@ func _process(delta: float) -> void:
 		var car: Node3D = _cars[index]
 		var travel: float = _elapsed * _car_speed[index]
 		car.position.x = wrapf(_car_start[index] + travel, -ROAD_END, ROAD_END)
-		# Measure from the unwrapped path so cycling a lane does not jump the wheels.
 		_roll_wheels(car, absf(travel))
 	_update_bus()
 	if _bus.visible:

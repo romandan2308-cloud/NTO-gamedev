@@ -40,8 +40,6 @@ func configure(state: Dictionary, flow: OrderFulfillmentService, filling_top: fl
 		rotation = Vector3(tilt * 0.13, 0.0, -tilt * 0.11)
 		angular_velocity = Vector3(tilt * 0.38, 0.0, -tilt * 0.27)
 	collision.shape = box
-	# Свёрнутый меш центрирован на 0,145, его нижняя кромка ниже origin.
-	# Коллайдер охватывает изображение, а не оставляет кромку внутри стола.
 	collision.position.y = 0.145 if rolled else height / 2.0 - 0.01
 	add_child(collision)
 	body_entered.connect(_contact)
@@ -62,8 +60,6 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var direction := Vector3.ZERO
 	if _open_sheet:
 		var to_sheet: Transform3D = state.transform.affine_inverse()
-		# Several contacts on a level surface average out. A tipped sheet hits
-		# first with an edge or corner and sends the pieces in that direction.
 		for index: int in state.get_contact_count():
 			var point: Vector3 = to_sheet * state.get_contact_local_position(index)
 			edge += Vector2(point.x, point.z)
@@ -87,7 +83,6 @@ func _physics_process(_delta: float) -> void:
 	var below_counter: bool = global_position.y < RULES.floor_access_max_y
 	var outside_floor_view: bool = global_position.z < RULES.floor_access_min_z or absf(global_position.x) > RULES.floor_access_max_x
 	if not RULES.reachable.has_point(global_position) or (below_counter and outside_floor_view):
-		# Возвращаем тот же предмет; событие использует тот же номер падения.
 		if not _impact_queued:
 			_impact_queued = true
 			_flow.register_fall(order_id, sequence)

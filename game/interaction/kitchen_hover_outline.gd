@@ -136,5 +136,4 @@ func _clear_pointer() -> void:
 
 
 func _resize_mask() -> void:
-	# Повторяем пропорции игровой камеры, в том числе при растяжении Canvas Items.
 	_mask.size = Vector2i(get_viewport().get_visible_rect().size * get_viewport().get_stretch_transform().get_scale()).max(Vector2i(2, 2))

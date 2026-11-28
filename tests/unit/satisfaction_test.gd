@@ -134,7 +134,7 @@ func _test_order_of_operations() -> void:
 	sample.seconds_since_removed = 20.52
 	result = Model.evaluate(sample)
 	_expect(result.score == 99, "Нельзя округлять каждую категорию отдельно")
-	sample.sauce_uniformity = 0.94 # -0.6
+	sample.sauce_uniformity = 0.94
 	result = Model.evaluate(sample)
 	_expect(result.score == 99, "Округление только итоговой оценки")
 	sample = _sample()

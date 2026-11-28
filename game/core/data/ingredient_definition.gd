@@ -10,7 +10,6 @@ extends Resource
 @export var base_amount: DesignValue
 @export var cost_per_portion: DesignValue
 @export var price_addition: DesignValue
-# Для бесконечного источника числовой запас не задаётся.
 @export var initial_stock: DesignValue
 
 

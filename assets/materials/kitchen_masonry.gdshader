@@ -71,7 +71,6 @@ void fragment() {
 	ALBEDO = mix(grout_color.rgb * (1.0 + 0.12 * cloud + 0.20 * grain), face_color, face);
 	ROUGHNESS = mix(0.94, face_roughness + 0.08 * cloud, face);
 
-	// Perturb the lighting normal in view space using the height of the bevel and grout.
 	float height = face * relief_depth * (0.26 + 0.74 * bevel + 0.08 * grain);
 	vec3 perpendicular_x = cross(dFdy(VERTEX), NORMAL);
 	vec3 perpendicular_y = cross(NORMAL, dFdx(VERTEX));

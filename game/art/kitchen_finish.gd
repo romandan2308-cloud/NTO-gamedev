@@ -123,7 +123,6 @@ static func _food(station: Node3D, id: StringName) -> MultiMesh:
 		var height: float = floor_y + piece_size.y * 0.58 + layer * layer_step
 		var taper: float = lerpf(1.0, 0.67, pow(float(layer) / (PILE_LAYERS - 1), 2.0))
 		for index: int in per_layer:
-			# Distribute successive pieces across the layer so the pile thins evenly.
 			var cell: int = (index * 7 + layer * 11) % per_layer
 			var grid := Vector2(cell % PILE_GRID.x, floorf(float(cell) / PILE_GRID.x))
 			var jitter := Vector2(rng.randf_range(0.10, 0.90), rng.randf_range(0.10, 0.90))

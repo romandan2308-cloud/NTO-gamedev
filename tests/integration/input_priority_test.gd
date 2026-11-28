@@ -43,7 +43,6 @@ func _run() -> void:
 	_expect(_rig.current_view == &"overview" and _router.selected_ingredient_id.is_empty()
 		and _router.selected_station_id.is_empty(), "Общий вид не сбросил выбор")
 
-	# Измеряем реальную кнопку окна, затем ставим объект точно под неё.
 	await _click_button("Overlay/Margin/Controls/HelpButton")
 	var help: Control = _shift.get_node("Overlay/HelpScreen")
 	var close_button: Button = _shift.get_node("Overlay/HelpScreen/Center/Panel/Buttons/CloseButton")
@@ -54,21 +53,19 @@ func _run() -> void:
 	_create_probe()
 	await _place_probe(point)
 
-	# Контроль: без окна те же координаты действительно попадают в объект.
 	var before: Vector2i = _counts()
 	await _click_at(point)
 	_expect(_counts() == before + Vector2i(1, 1), "Контрольный клик не даёт ровно одну пару событий мира")
 	_expect(_held and _pickups == 1 and _drops == 0 and _router.selected_station_id == &"test_probe", "Тестовый объект не захвачен")
 	await _click_button("Overlay/Margin/Controls/HelpButton")
 	before = _counts()
-	await _click_at(point) # Закрыть поверх захваченного объекта.
+	await _click_at(point)
 	_expect(not help.visible, "Закрыть не скрывает помощь")
 	_expect(_counts() == before and _held and _drops == 0, "Закрытие окна вызвало действие или отпускание предмета")
 	_expect(not _router.gesture_active, "После закрытия остался незавершённый жест")
 	await _click_at(point)
 	_expect(_counts() == before + Vector2i(1, 1) and not _held and _drops == 1, "Следующий намеренный клик не отпускает ровно один раз")
 
-	# Неподвижный фон панели тоже должен перекрывать рабочую зону.
 	point = Vector2(600, 450)
 	await _place_probe(point)
 	await _click_button("Overlay/Margin/Controls/HelpButton")
@@ -79,7 +76,6 @@ func _run() -> void:
 	await _click_at(point)
 	_expect(_counts() == before + Vector2i(1, 1), "Без панели контрольная зона не кликается")
 
-	# Тело немодальной верхней панели и обычная кнопка также блокируют мир.
 	for ui_point: Vector2 in [Vector2(30, 24), (_shift.get_node("Overlay/Margin/Controls/HelpButton") as Button).get_global_rect().get_center()]:
 		await _place_probe(ui_point)
 		before = _counts()
@@ -90,19 +86,16 @@ func _run() -> void:
 	point = Vector2(600, 450)
 	await _place_probe(point)
 
-	# Down в UI и up в мире не образуют мировой жест.
 	before = _counts()
 	_send_button(Vector2(30, 24), true)
 	_send_button(point, false)
 	await _settle()
 	_expect(_counts() == before and not _router.gesture_active, "Жест из UI завершился действием мира")
-	# Down в мире и up в UI отменяют жест без ложного release.
 	_send_button(point, true)
 	_expect(_router.gesture_active, "Мировое нажатие не начало жест")
 	_send_button(Vector2(30, 24), false)
 	await _settle()
 	_expect(_counts() == before + Vector2i(1, 0) and not _router.gesture_active, "Отпускание над UI не отменило мировой жест")
-	# Быстрая новая пара событий не должна отменяться deferred-cleanup старой.
 	before = _counts()
 	_send_button(point, true)
 	_send_button(point, false)
@@ -114,7 +107,6 @@ func _run() -> void:
 
 	before = _counts()
 	_send_button(point, true)
-	# Открытие окна во время удержания не должно генерировать отпускание.
 	help.show()
 	_send_button(point, false)
 	await _settle()
@@ -147,7 +139,6 @@ func _run() -> void:
 	before = _counts()
 	await _click_at(point)
 	_expect(_shift.session.phase == ShiftSession.Phase.REPORT and _counts() == before, "В REPORT доступны действия мира")
-	# Выход очищает флаги viewport и паузу; повторный вход не наследует выбор.
 	await _click_button("Overlay/ReportPanel/Frame/Layout/Footer/MenuButton")
 	_expect(not paused, "Выход оставил дерево на паузе")
 	_expect(root.physics_object_picking, "Выход не восстановил picking viewport")
@@ -172,7 +163,6 @@ func _check_product_selection() -> void:
 		var area: KitchenFocusArea = areas[ingredient.id]
 		_rig.select_view(area.view_id)
 		await _settle()
-		# Нижняя полка частично закрыта верхней: кликаем по видимому переднему краю.
 		var target: Vector3 = area.global_position + Vector3(0, 0, 0.45) if ingredient.id == &"cheese_lavash" else area.global_position
 		var point: Vector2 = _rig.camera.unproject_position(target)
 		var before: int = _presses
@@ -218,7 +208,6 @@ func _place_probe(point: Vector2) -> void:
 
 func _on_world_pressed(target: KitchenFocusArea, _position: Vector3) -> void:
 	_presses += 1
-	# Только модельный захват в тесте, без приготовления/физики в игре.
 	if target == _probe:
 		_held = not _held
 		if _held:

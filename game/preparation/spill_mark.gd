@@ -3,7 +3,6 @@ extends MeshInstance3D
 
 signal settled
 
-# Each mesh has a clipped footprint in support-local coordinates.
 const GRAVITY: float = 9.81
 var _landing: Vector3
 var _launch_offset: Vector3
