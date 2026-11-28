@@ -29,6 +29,7 @@ var _previous_picking: bool = false
 var shortcuts_visible: bool = false
 
 @onready var _world: Node3D = $World
+@onready var _street: WinterStreet = $World/Kitchen/WinterStreet
 @onready var wall_clock: ShiftWallClock = $World/Kitchen/Room/WallClock
 @onready var _status_label: Label = $Overlay/Margin/Controls/Status
 @onready var _start_button: Button = $Overlay/Margin/Controls/StartShiftButton
@@ -348,7 +349,8 @@ func _sync_tree_pause() -> void:
 
 
 func _update_clock() -> void:
-	wall_clock.set_progress(session.shift_elapsed_seconds / session.duration_seconds)
+	var hour := wall_clock.set_progress(session.shift_elapsed_seconds / session.duration_seconds)
+	_street.set_hour(hour)
 
 
 func _on_back_pressed() -> void:

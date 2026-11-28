@@ -10,6 +10,7 @@ const ROAD_END: float = 35.0
 const BRAKING_DISTANCE: float = 7.0
 const FIRST_BUS_DELAY: float = 2.5
 
+var _lighting := preload("res://game/environment/vehicle_lights.gd").new()
 var _elapsed: float = 0.0
 var _cars: Array[Node3D] = []
 var _car_start: Array[float] = []
@@ -24,6 +25,7 @@ func _ready() -> void:
 	_add_lane($Eastbound, traffic_speed)
 	_add_lane($Westbound, -traffic_speed * 1.13)
 	_register_wheels(_bus)
+	_lighting.attach(_bus)
 	_bus.position = _stop.position
 	_update_bus()
 
@@ -34,6 +36,11 @@ func _add_lane(lane: Node3D, speed: float) -> void:
 		_car_start.append(car.position.x)
 		_car_speed.append(speed)
 		_register_wheels(car)
+		_lighting.attach(car)
+
+
+func set_night_lighting(strength: float) -> void:
+	_lighting.set_intensity(strength)
 
 
 func _register_wheels(vehicle: Node3D) -> void:
