@@ -151,7 +151,9 @@ func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
 	var hood: AABB = _mesh_bounds(kitchen.get_node("Hood"))
 	var duct: AABB = _mesh_bounds(kitchen.get_node("HoodDuct"))
 	var flange: AABB = _mesh_bounds(kitchen.get_node("HoodDuct/CeilingPlate"))
-	_expect(hood.intersects(duct) and duct.intersects(flange) and flange.intersects(_mesh_bounds(kitchen.get_node("Room/Ceiling"))), "Вытяжка не соединена с потолком")
+	var ceiling: MeshInstance3D = kitchen.get_node("Room/Ceiling")
+	_expect(hood.intersects(duct) and duct.intersects(flange) and flange.intersects(_mesh_bounds(ceiling)), "Вытяжка не соединена с потолком")
+	_check_ceiling_garland(ceiling)
 	var clock: ShiftWallClock = shift.wall_clock
 	_expect(clock.global_basis.z.normalized().is_equal_approx(Vector3.LEFT) and _mesh_bounds(clock.get_node("WallMount")).intersects(_mesh_bounds(kitchen.get_node("Room/RightWall"))), "Часы не закреплены параллельно правой стене")
 	var rack: Node3D = kitchen.get_node("Stations/Receipts")
@@ -167,6 +169,23 @@ func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
 	var right: Node3D = shift.get_node("World/ArtSample/RightPendant")
 	_expect(is_equal_approx(left.position.x, kitchen.get_node("Stations/Board1").position.x) and is_equal_approx(right.position.x, kitchen.get_node("Stations/Board2").position.x), "Лампы не находятся над досками")
 	_expect(left.get_node("WorkLight") is SpotLight3D and right.get_node("WorkLight") is SpotLight3D, "Одна из ламп не освещает стол")
+
+
+func _check_ceiling_garland(ceiling: MeshInstance3D) -> void:
+	var bulbs: MultiMesh = (ceiling.get_node("Garland/Bulbs") as MultiMeshInstance3D).multimesh
+	var bounds: AABB = ceiling.get_aabb()
+	var strand: MeshInstance3D = ceiling.get_node("Garland/Strand")
+	var cable: AABB = strand.get_aabb()
+	_expect(cable.position.x - bounds.position.x < 0.30 and bounds.end.x - cable.end.x < 0.30
+		and cable.position.z - bounds.position.z < 0.30 and bounds.end.z - cable.end.z < 0.30
+		and cable.end.y < bounds.position.y and cable.position.y > bounds.position.y - 0.40,
+		"Провод не проходит по всему периметру под потолком")
+	_expect(bulbs.instance_count > 80 and bulbs.use_colors
+		and (bulbs.mesh.material as StandardMaterial3D).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED,
+		"У гирлянды недостаточно разноцветных светящихся лампочек")
+	var clips: MultiMesh = (ceiling.get_node("Garland/CeilingClips") as MultiMeshInstance3D).multimesh
+	_expect(clips.instance_count > 16 and clips.mesh.get_aabb().size.y > bounds.position.y - cable.end.y,
+		"Нет креплений от провода до потолка")
 
 
 func _mesh_bounds(mesh: MeshInstance3D) -> AABB:
