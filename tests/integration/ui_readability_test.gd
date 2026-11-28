@@ -57,10 +57,14 @@ func run() -> void:
 	expect(board_label.is_visible_in_tree() and rig.camera.is_position_in_frustum(board_label.global_position)
 		and board_label.text == "Доска 1\nЗаказ №1", "3D-подпись доски не показывает привязанный заказ")
 	expect(not shift.has_node("Overlay/StationLabels"), "Поверх 3D-подписей остались экранные плашки")
+	var labels_checked: int = 0
 	for station: Node in shift.get_node("World/Kitchen/Stations").get_children():
 		var label := station.get_node_or_null("Label") as Label3D
 		if label != null:
-			expect(label.is_visible_in_tree(), "Скрыта 3D-подпись станции " + str(station.name))
+			labels_checked += 1
+			expect(label.is_visible_in_tree() and label.no_depth_test and label.pixel_size < 0.0026,
+				"3D-подпись может обрезаться геометрией или осталась крупной: " + str(station.name))
+	expect(labels_checked == 21, "Проверены не все подписи рабочих станций")
 	await capture("station-labels")
 	camera_steps.drag(rig, (rig._overview_drag - original_look) * KitchenCameraRig.DRAG_PIXELS)
 	shift.preparation.model.place_lavash(&"board_1",&"cheese_lavash")

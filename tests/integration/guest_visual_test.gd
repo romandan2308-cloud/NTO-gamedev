@@ -54,9 +54,16 @@ func run() -> void:
 	shift.guests.refresh()
 	expect(shift.guests._guests.size() == 1 and shift.guests._departing.size() == 3, "Визуальный уход задерживает/теряет освобождение очереди")
 	expect(shift.guests._departing[&"1"].reaction == &"cancelled" and shift.guests._departing[&"2"].reaction == &"happy" and shift.guests._departing[&"3"].reaction == &"unhappy", "Реакции отмены и оценок перепутаны")
+	var thanks := courier.get_node_or_null("Thanks") as Label3D
+	expect(thanks != null and thanks.is_visible_in_tree() and thanks.text == "спасибо!"
+		and thanks.position.y > courier.get_node("Head").position.y, "Благодарность не появилась над гостем")
+	expect(neighbour.has_node("Thanks") and not shift.guests._departing[&"1"].node.has_node("Thanks")
+		and not crispy.has_node("Thanks"), "Благодарность зависит от оценки или появляется без выдачи")
+	var start_height: float = thanks.position.y if thanks != null else 0.0
 	shift.guests._process(0.5)
 	expect(shift.guests._departing[&"2"].node.get_node("Arm1").rotation.z < -0.5, "Нет положительной реакции")
 	expect(shift.guests._departing[&"2"].node.has_node("Arm1/Takeaway") and not shift.guests._departing[&"1"].node.has_node("Arm1/Takeaway"), "Заказ не появляется в руках после выдачи")
+	expect(thanks != null and thanks.position.y > start_height, "Благодарность не поднимается")
 	var departing_audio: AudioStreamPlayer3D = courier.get_node("Footsteps")
 	expect(not departing_audio.playing, "Гость звучит, пока стоит с заказом")
 	var exited_count: int = 0
@@ -64,6 +71,10 @@ func run() -> void:
 	var heard_departure: bool = false
 	for tick: int in 300:
 		shift.guests._process(0.1)
+		if tick == 6:
+			expect(thanks != null and thanks.visible and thanks.modulate.a < 1.0, "Благодарность не затухает")
+		if tick == 10:
+			expect(thanks != null and not thanks.visible and thanks.is_queued_for_deletion(), "Благодарность осталась после окончания анимации")
 		heard_departure = heard_departure or departing_audio.playing
 		var n: int = shift.guests._departing.size()
 		if n < previous_count:
