@@ -2,6 +2,8 @@ class_name GuestQueueView
 extends Node3D
 
 const REACTION_SECONDS: float = 0.72
+const THANKS_SECONDS: float = 1.4
+const THANKS_RISE: float = 0.18
 const WALK_SPEED: float = 1.16
 const DOOR_SECONDS: float = 0.36
 const INTO_LANE: float = 0.40
@@ -69,9 +71,11 @@ func refresh() -> void:
 			var guest: Node3D = _guests[id]
 			guest.get_node("Number").hide()
 			guest.get_node("Patience").hide()
-			_departing[id] = {"node": guest, "time": 0.0, "reaction": reaction, "stage": ExitStage.REACTION}
+			var departure: Dictionary = {"node": guest, "time": 0.0, "reaction": reaction, "stage": ExitStage.REACTION}
 			if order.state == "served":
 				_add_takeaway(guest)
+				departure["thanks"] = _add_thanks(guest)
+			_departing[id] = departure
 			_guests.erase(id)
 	_sync_approach(_shift.queue.approaching() if _shift.queue != null else {})
 
@@ -196,6 +200,18 @@ func _process(delta: float) -> void:
 	for state: Dictionary in _departing.values():
 		state.time += delta
 		var guest: Node3D = state.node
+		var thanks: Label3D = state.get("thanks")
+		if thanks != null:
+			var progress: float = state.time / THANKS_SECONDS
+			if progress >= 1.0:
+				thanks.hide()
+				thanks.queue_free()
+				state.erase("thanks")
+			else:
+				thanks.position.y += THANKS_RISE * delta / THANKS_SECONDS
+				var alpha: float = 1.0 - smoothstep(0.58, 1.0, progress)
+				thanks.modulate.a = alpha
+				thanks.outline_modulate.a = alpha
 		if state.stage == ExitStage.REACTION:
 			guest.get_node("Arm1").rotation.z = -0.85 + sin(state.time * 12.0) * 0.16 if state.reaction == &"happy" else 0.12
 	if _approaching == null and not _departing.is_empty():
@@ -262,3 +278,20 @@ func _add_takeaway(guest: Node3D) -> void:
 	var wrap := ArtShapes.cylinder(arm, "Takeaway", 0.049, 0.19, Vector3(0.01, -0.49, 0.08),
 		ArtShapes.material(Color("#dfab66")), 8)
 	wrap.rotation.z = PI / 3.0
+
+
+func _add_thanks(guest: Node3D) -> Label3D:
+	var order_number: Label3D = guest.get_node("Number")
+	var thanks := Label3D.new()
+	thanks.name = "Thanks"
+	thanks.text = "спасибо!"
+	thanks.position = order_number.position
+	thanks.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	thanks.font = order_number.font
+	thanks.font_size = 32
+	thanks.pixel_size = 0.00325
+	thanks.modulate = Color("#fff0d3")
+	thanks.outline_modulate = Color("#151b20")
+	thanks.outline_size = 6
+	guest.add_child(thanks)
+	return thanks

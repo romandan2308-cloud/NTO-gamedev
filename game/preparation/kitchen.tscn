@@ -644,14 +644,15 @@ mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board1" unique_id=181484115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Доска 1"
 font = ExtResource("8_font")
 font_size = 48
-outline_size = 8
+outline_size = 6
 
 [node name="Board2" type="Area3D" parent="Stations" unique_id=1815272315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.180661, 1.0702, 0.76)
@@ -670,14 +671,15 @@ mesh = SubResource("R32")
 
 [node name="Label" type="Label3D" parent="Stations/Board2" unique_id=2042291019]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.48)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Доска 2"
 font = ExtResource("8_font")
 font_size = 48
-outline_size = 8
+outline_size = 6
 
 [node name="Grill1" type="Area3D" parent="Stations" unique_id=1242951265]
 transform = Transform3D(0.08879003, 0, -0.99605036, 0, 1, 0, 0.99605036, 0, 0.08879003, 4.11669, 1.4618973, 1.9736733)
@@ -741,14 +743,15 @@ mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill1" unique_id=295966625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Гриль 1"
 font = ExtResource("8_font")
 font_size = 48
-outline_size = 8
+outline_size = 6
 
 [node name="Grill2" type="Area3D" parent="Stations" unique_id=1463063588]
 transform = Transform3D(0.08879003, 0, -0.99605036, 0, 1, 0, 0.99605036, 0, 0.08879003, 4.198377, 1.4618973, 2.8900397)
@@ -812,14 +815,15 @@ mesh = SubResource("R35")
 
 [node name="Label" type="Label3D" parent="Stations/Grill2" unique_id=1804771470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.52)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Гриль 2"
 font = ExtResource("8_font")
 font_size = 48
-outline_size = 8
+outline_size = 6
 
 [node name="Delivery1" type="Area3D" parent="Stations" unique_id=2099724351]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.64, 1.15, -0.83)
@@ -856,14 +860,15 @@ mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery1" unique_id=306837650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Выдача 1"
 font = ExtResource("8_font")
 font_size = 48
-outline_size = 8
+outline_size = 6
 
 [node name="Delivery2" type="Area3D" parent="Stations" unique_id=366716837]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.97, 1.15, -0.82)
@@ -900,14 +905,15 @@ mesh = SubResource("R44")
 
 [node name="Label" type="Label3D" parent="Stations/Delivery2" unique_id=1268334310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.4)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Выдача 2"
 font = ExtResource("8_font")
 font_size = 48
-outline_size = 8
+outline_size = 6
 
 [node name="Ingredient_chicken" type="Area3D" parent="Stations" unique_id=95475200]
 transform = Transform3D(0.91350996, 0, 0.40681636, 0, 1, 0, -0.40681636, 0, 0.91350996, -1.8918067, 1.1457007, 0.07812306)
@@ -971,14 +977,15 @@ mesh = SubResource("R50")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_chicken" unique_id=458595005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Курица"
 font = ExtResource("8_font")
 font_size = 40
-outline_size = 8
+outline_size = 6
 
 [node name="Ingredient_beef" type="Area3D" parent="Stations" unique_id=1810694166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.181807, 1.145701, -0.09717313)
@@ -1042,14 +1049,15 @@ mesh = SubResource("R52")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_beef" unique_id=1208162539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Говядина"
 font = ExtResource("8_font")
 font_size = 40
-outline_size = 8
+outline_size = 6
 
 [node name="Ingredient_cucumber" type="Area3D" parent="Stations" unique_id=1403801233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4718066, 1.145701, -0.09717313)
@@ -1113,14 +1121,15 @@ mesh = SubResource("R54")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_cucumber" unique_id=446738022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Огурцы"
 font = ExtResource("8_font")
 font_size = 40
-outline_size = 8
+outline_size = 6
 
 [node name="Ingredient_pickled_cucumber" type="Area3D" parent="Stations" unique_id=2066544623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2381934, 1.145701, -0.09717313)
@@ -1184,14 +1193,15 @@ mesh = SubResource("R56")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_pickled_cucumber" unique_id=844554981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Сол. огурцы"
 font = ExtResource("8_font")
 font_size = 40
-outline_size = 8
+outline_size = 6
 
 [node name="Ingredient_carrot" type="Area3D" parent="Stations" unique_id=2092566445]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9481935, 1.145701, -0.09717313)
@@ -1255,14 +1265,15 @@ mesh = SubResource("R58")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_carrot" unique_id=72662926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Морковь"
 font = ExtResource("8_font")
 font_size = 40
-outline_size = 8
+outline_size = 6
 
 [node name="Ingredient_fries" type="Area3D" parent="Stations" unique_id=1967860041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.658193, 1.145701, -0.09717313)
@@ -1326,14 +1337,15 @@ mesh = SubResource("R60")
 
 [node name="Label" type="Label3D" parent="Stations/Ingredient_fries" unique_id=827958184]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.36)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Фри"
 font = ExtResource("8_font")
 font_size = 40
-outline_size = 8
+outline_size = 6
 
 [node name="Sauce0" type="Area3D" parent="Stations" unique_id=1529218932]
 transform = Transform3D(0.56111586, 0, 0.8277373, 0, 1, 0, -0.8277373, 0, 0.56111586, -2.7747793, 1.345, 1.4542941)
@@ -1361,14 +1373,15 @@ mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce0" unique_id=539531350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Базовый"
 font = ExtResource("8_font")
 font_size = 30
-outline_size = 8
+outline_size = 6
 
 [node name="Sauce1" type="Area3D" parent="Stations" unique_id=317876882]
 transform = Transform3D(0.56111586, 0, 0.8277373, 0, 1, 0, -0.8277373, 0, 0.56111586, -2.522277, 1.345, 1.0818125)
@@ -1396,14 +1409,15 @@ mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce1" unique_id=1343223966]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Сырный"
 font = ExtResource("8_font")
 font_size = 30
-outline_size = 8
+outline_size = 6
 
 [node name="Sauce2" type="Area3D" parent="Stations" unique_id=1910737723]
 transform = Transform3D(0.56111586, 0, 0.8277373, 0, 1, 0, -0.8277373, 0, 0.56111586, -2.2697754, 1.345, 0.7093309)
@@ -1431,14 +1445,15 @@ mesh = SubResource("R64")
 
 [node name="Label" type="Label3D" parent="Stations/Sauce2" unique_id=894761139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0.18)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Чесн."
 font = ExtResource("8_font")
 font_size = 30
-outline_size = 8
+outline_size = 6
 
 [node name="Lavash0" type="Area3D" parent="Stations" unique_id=920988701]
 transform = Transform3D(0.011641077, 0, 0.9999322, 0, 1, 0, -0.9999322, 0, 0.011641077, -3.021705, 1.5336902, 2.2806096)
@@ -1470,14 +1485,15 @@ mesh = SubResource("R71")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash0" unique_id=1856235831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Обычный лаваш"
 font = ExtResource("8_font")
 font_size = 34
-outline_size = 8
+outline_size = 6
 
 [node name="Lavash1" type="Area3D" parent="Stations" unique_id=312459607]
 transform = Transform3D(0.011641077, 0, 0.9999322, 0, 1, 0, -0.9999322, 0, 0.011641077, -2.4017467, 1.1436902, 2.287827)
@@ -1509,14 +1525,15 @@ mesh = SubResource("R72")
 
 [node name="Label" type="Label3D" parent="Stations/Lavash1" unique_id=1987860857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.57)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Сырный лаваш"
 font = ExtResource("8_font")
 font_size = 34
-outline_size = 8
+outline_size = 6
 
 [node name="CashRegister" type="Area3D" parent="Stations" unique_id=969749472]
 transform = Transform3D(0.5691791, 0, -0.8222137, 0, 1, 0, 0.8222137, 0, 0.5691791, 3.48, 1.326049, 0.61)
@@ -1549,14 +1566,15 @@ mesh = SubResource("R78")
 
 [node name="Label" type="Label3D" parent="Stations/CashRegister" unique_id=12065647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.12)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Касса"
 font = ExtResource("8_font")
 font_size = 52
-outline_size = 8
+outline_size = 6
 
 [node name="Receipts" type="Area3D" parent="Stations" unique_id=267217662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 3.02, -2.35)
@@ -1680,14 +1698,15 @@ mesh = SubResource("R87")
 
 [node name="Label" type="Label3D" parent="Stations/Phone" unique_id=1461445210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0.15)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Телефон"
 font = ExtResource("8_font")
 font_size = 46
-outline_size = 8
+outline_size = 6
 
 [node name="Trash" type="Area3D" parent="Stations" unique_id=809502803]
 transform = Transform3D(0.64, 0, 0, 0, 1, 0, 0, 0, 1, 2.89, 0.58, 1.79)
@@ -1714,14 +1733,15 @@ mesh = SubResource("R91")
 
 [node name="Label" type="Label3D" parent="Stations/Trash" unique_id=393285970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.46)
-pixel_size = 0.003
+pixel_size = 0.00255
 billboard = 1
+no_depth_test = true
 modulate = Color(1, 0.94, 0.81, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "МУСОР"
 font = ExtResource("8_font")
 font_size = 46
-outline_size = 8
+outline_size = 6
 
 [node name="Mystery" type="Area3D" parent="Stations" unique_id=754928270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.145701, -0.09717313)
@@ -1757,14 +1777,15 @@ mesh = SubResource("R48")
 
 [node name="Label" type="Label3D" parent="Stations/Mystery" unique_id=1797166562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.282)
-pixel_size = 0.0025
+pixel_size = 0.002125
 billboard = 1
+no_depth_test = true
 modulate = Color(0.88, 0.72, 1, 1)
 outline_modulate = Color(0.025, 0.03, 0.04, 1)
 text = "Таинственная
 начинка"
 font = ExtResource("8_font")
-outline_size = 8
+outline_size = 6
 
 [node name="GrillBase" type="MeshInstance3D" parent="." unique_id=1591592657]
 transform = Transform3D(0.08879003, 0, -0.99605036, 0, 1, 0, 0.99605036, 0, 0.08879003, 4.1584215, 1.2318974, 2.4418163)
