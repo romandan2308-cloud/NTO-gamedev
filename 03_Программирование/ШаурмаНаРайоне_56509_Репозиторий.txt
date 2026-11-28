@@ -1,0 +1,5 @@
+https://github.com/romandan2308-cloud/NTO-gamedev
+Ветка: Game_work
+Проверенный коммит: da75d95e2ac6235443fb98fa87bd30fe96edcf26
+Версия для проверки: https://github.com/romandan2308-cloud/NTO-gamedev/tree/da75d95e2ac6235443fb98fa87bd30fe96edcf26
+Добавление порции «Пикник»: https://github.com/romandan2308-cloud/NTO-gamedev/commit/da75d95e2ac6235443fb98fa87bd30fe96edcf26
