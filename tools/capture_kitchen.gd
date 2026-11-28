@@ -34,7 +34,6 @@ func _run() -> void:
 		rig.select_view(&"overview")
 		await process_frame
 		var chicken: KitchenFocusArea
-		# Ищем по стабильному ID, имена узлов не являются API выбора продукта.
 		for node: Node in shift.get_node("World/Kitchen/Stations").get_children():
 			if node is KitchenFocusArea and node.station_id == &"chicken":
 				chicken = node

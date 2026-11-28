@@ -26,7 +26,6 @@ func run() -> void:
 		"Подсказка не закреплена на телефоне как спрайт")
 	var previous_pitch: float = phone._voice.pitch_scale
 
-	# Пространственный звук подключается к микшеру на физическом тике.
 	await physics_frame
 	await physics_frame
 	shift.session.pause()

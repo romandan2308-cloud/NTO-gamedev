@@ -48,8 +48,6 @@ func _ready() -> void:
 	SoundSettings.apply(SoundSettings.load_volume())
 	KitchenSolids.apply($World/Kitchen)
 	_previous_picking = get_viewport().physics_object_picking
-	# Весь ввод мира проходит через InteractionController, без второго
-	# обработчика object picking на каждой Area3D.
 	get_viewport().physics_object_picking = false
 	_camera_rig.view_changed.connect(_on_view_changed)
 	_return_to_overview.pressed.connect(func() -> void:
@@ -87,7 +85,6 @@ func _ready() -> void:
 	session.prepare_shift()
 	orders = OrderService.new()
 	if "--fixture-orders" in OS.get_cmdline_user_args():
-		# Два фиксированных заказа T22; случайный генератор относится к T23.
 		if not orders.create_order(&"1", loaded.catalog, &"medium", [&"chicken", &"plain_lavash", &"cucumber", &"carrot", &"basic_sauce"]):
 			push_error(orders.last_error)
 			return

@@ -169,7 +169,6 @@ func _expect_print_fits(rack: Node3D, slot: int) -> void:
 
 
 func _capture(id: String) -> void:
-	# Реальный рендер — только при отдельном запуске под X11.
 	if "--capture" in OS.get_cmdline_user_args():
 		if id == "receipt":
 			(current_scene as ShiftController).receipt.open_receipt()

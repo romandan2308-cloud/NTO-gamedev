@@ -70,8 +70,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _overview_angles() -> Vector2:
-	# The slope of sine reaches zero at each stop. Reversing the drag
-	# moves immediately away from the stop, without accumulated overshoot.
 	var pitch_limit: float = deg_to_rad(overview_up_degrees) - _overview_pitch if _overview_drag.y >= 0.0 else deg_to_rad(overview_down_degrees) + _overview_pitch
 	return Vector2(sin(_overview_drag.y * PI / 2.0) * pitch_limit, sin(_overview_drag.x * PI / 2.0) * PI / 2.0)
 
@@ -170,7 +168,6 @@ func _fit_fov() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
-	# Keep the workstations inside the horizontal frame on narrower displays.
 	var width_factor: float = maxf(1.0, REFERENCE_ASPECT * size.y / size.x)
 	var half_angle: float = deg_to_rad(_reference_fov) * 0.5
 	camera.fov = rad_to_deg(2.0 * atan(tan(half_angle) * width_factor))

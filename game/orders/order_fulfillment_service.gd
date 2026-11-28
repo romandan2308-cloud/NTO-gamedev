@@ -133,7 +133,6 @@ func pickup(order_id: StringName) -> bool:
 		_dishes[order_id] = _preparation._detach_draft(model.location_id)
 		_orders._release_board(order_id)
 	if model.location_id in [&"falling", &"floor"]:
-		# Подбор в воздухе не позволяет отменить уже начавшееся падение.
 		register_fall(order_id, model.fall_sequence)
 	model.location_id = &"held"
 	_held_order = order_id
@@ -243,7 +242,6 @@ func advance(delta: float, elapsed: float) -> void:
 		return
 	var step: float = minf(delta, elapsed - _elapsed)
 	_elapsed = elapsed
-	# На доске сгиб анимируется тем же временем симуляции, что и гриль.
 	for board: StringName in [&"board_1", &"board_2"]:
 		var draft: DishModel = _preparation._dish(board)
 		if draft == null or draft.fold_remaining <= 0.0:
@@ -328,8 +326,6 @@ func _serve(model: DishModel) -> bool:
 	var evaluation: SatisfactionModel.Result = SatisfactionModel.evaluate(sample)
 	if not evaluation.is_valid() or not evaluation.can_serve:
 		return _reject("Подгоревшее или некорректное блюдо выдать нельзя")
-	# До этой точки нет мутаций. В синхронной команде нет сигналов между
-	# записью оплаты и завершением проверенного активного заказа.
 	var payment: EconomyService.Result = _economy.record_revenue(StringName("serve:%s" % order_id), order.price)
 	if payment.status != EconomyService.Status.APPLIED:
 		return _reject(payment.error if not payment.is_ok() else "Оплата заказа уже учтена")

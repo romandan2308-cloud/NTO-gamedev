@@ -87,7 +87,6 @@ func _project_to_top(surface_id: SurfaceDirt.Surface) -> Variant:
 func scatter(lost: Dictionary, source: Vector3, push: Vector3) -> void:
 	var random := RandomNumberGenerator.new()
 	for ingredient: StringName in lost:
-		# Limit particle counts per shake while representing every lost ingredient.
 		var count: int = clampi(ceili(lost[ingredient] / 4.0), 1, 6)
 		for index: int in count:
 			var horizontal: Vector3 = source + push * random.randf_range(0.12, 0.53)
@@ -117,7 +116,6 @@ func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer
 	var support: MeshInstance3D = _supports[key.y]
 	var local: Vector3 = support.to_local(position)
 	var center := Vector2(local.x, local.z)
-	# Only valid aiming intersections can create marks on this surface.
 	if not Geometry2D.is_point_in_polygon(center, _outlines[key.y]):
 		return
 	if not _materials.has(ingredient):
@@ -148,7 +146,6 @@ func _draw_spill(ingredient: StringName, position: Vector3, key: Vector3i, layer
 		_materials[ingredient], liquid, rng, drop)
 	if launched:
 		return
-	# Droplets and crumbs land at their own points, with slightly different flight times.
 	for index: int in range(2 if liquid else 4):
 		var spacing: float = rng.randf_range(0.030, 0.074) if liquid else rng.randf_range(0.019, 0.063)
 		var landing: Vector2 = center + Vector2.from_angle(angle + index * 2.4) * spacing
@@ -189,7 +186,6 @@ func _draw_mark(group: Node3D, center: Vector2, launch_offset: Vector2, radius: 
 	if liquid:
 		mark.launch_liquid(landing, offset, rng)
 	else:
-		# Keep the whole silhouette inside the support, including pieces near an edge.
 		var size := IngredientPalette.piece_size(group.get_meta(&"ingredient"))
 		size *= FillingView.PIECE_SCALE * radius.x / 0.030
 		size.y *= 0.35
@@ -211,5 +207,5 @@ func _top_outline(mesh: Mesh) -> PackedVector2Array:
 			points.append(Vector2(point.x, point.z))
 	var outline: PackedVector2Array = Geometry2D.convex_hull(points)
 	if not outline.is_empty():
-		outline.remove_at(outline.size() - 1) # convex_hull repeats the first vertex.
+		outline.remove_at(outline.size() - 1)
 	return outline

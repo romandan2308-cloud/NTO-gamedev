@@ -1,6 +1,4 @@
 extends SceneTree
-## Run after the editor imports the project:
-## godot --headless --path . --script res://tools/bake_winter_trees.gd
 
 const OUTPUT := "res://assets/models/street/trees/"
 const ASH := preload("res://addons/cosmo_tree_gen/presets/ash.tres")

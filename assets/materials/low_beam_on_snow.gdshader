@@ -9,7 +9,6 @@ void vertex() {
 }
 
 void fragment() {
-	// Two overlapping low beams, stretching from the tyres towards the vanishing point.
 	float distance_ahead = ground.y + 4.5;
 	float width = 0.23 + 0.22 * distance_ahead;
 	float axis = abs(abs(ground.x) - lamp_spacing);

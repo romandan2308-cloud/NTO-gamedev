@@ -7,7 +7,7 @@ func configure(kitchen: Node3D) -> void:
 	guest.name = "SampleGuest"
 	guest.position = kitchen.get_node("Room/GuestQueueStart").position
 	add_child(guest)
-	guest.hide() # Образец показывается только в художественной проверке.
+	guest.hide()
 
 
 func _add_pendant_lights(kitchen: Node3D) -> void:

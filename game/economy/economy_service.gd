@@ -52,7 +52,6 @@ static func reject(message: String) -> Result:
 	return result
 
 
-# Внутренний протокол InventoryService: повтор проверяется до изменения запасов.
 func _replay(operation_id: StringName, request: Dictionary) -> Result:
 	if not _records.has(operation_id):
 		return null
@@ -71,7 +70,6 @@ func _commit(operation_id: StringName, request: Dictionary, details: Dictionary,
 		return replay
 	if not is_finite(expense) or not is_finite(income) or expense < 0.0 or income < 0.0:
 		return reject("Некорректная сумма операции")
-	# Компенсированное суммирование: дробные нанесения не округляются до копеек.
 	var expense_step: float = expense - _expense_correction
 	var income_step: float = income - _revenue_correction
 	var next_expenses: float = _expenses + expense_step

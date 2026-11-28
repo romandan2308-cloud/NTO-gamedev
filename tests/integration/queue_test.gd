@@ -71,7 +71,6 @@ func run() -> void:
 		and first_voice.stream == GuestQueueView.ORDER_MURMUR and not (first_voice.stream as AudioStreamMP3).loop,
 		"При заказе не звучит приложенное бормотание из позиции клиента")
 	if first_voice != null:
-		# Пространственный звук подключается к микшеру на следующем физическом тике.
 		await physics_frame
 		await physics_frame
 		shift.session.pause()

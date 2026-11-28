@@ -39,8 +39,6 @@ func _on_start_pressed() -> void:
 	approach.tween_property(_rig.camera, "position", _overview_position, APPROACH_SECONDS)
 	approach.tween_property($Background, "modulate:a", 0.0, APPROACH_SECONDS)
 	await approach.finished
-	# Tween завершается после обработки смены сцен. До начала следующего
-	# кадра оставляем камеру меню активной, чтобы кухня не исчезала.
 	await get_tree().process_frame
 	var error: Error = get_tree().change_scene_to_packed(SHIFT_SCENE)
 	if error != OK:

@@ -36,7 +36,7 @@ func _run() -> void:
 	for node: Node in kitchen.find_children("*", "Area3D", true, false):
 		var area := node as KitchenFocusArea
 		if area != null and String(area.station_id).begins_with("fold:"):
-			continue # Края блюда не являются рабочими станциями кухни.
+			continue
 		_expect(area != null and not area.station_id.is_empty(), "У рабочей зоны отсутствует ID")
 		if area == null:
 			continue

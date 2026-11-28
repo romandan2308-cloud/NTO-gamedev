@@ -1,5 +1,4 @@
 extends RefCounted
-## Light mounts measured in the exported vehicle's local coordinates (+Z is forward).
 
 const MOUNTS := {
 	"toyota_camry_2020": [Vector3(0.70, 0.68, 2.29), Vector3(0.72, 0.81, -2.30)],
@@ -56,8 +55,6 @@ func attach(vehicle: Node3D) -> void:
 			rig.add_child(lens)
 			var outward := Vector3(side * 0.04, 0, 0.048 if end == 0 else -0.048)
 			Glow.add(rig, lens.position + outward, 0.83 if end == 0 else 0.48, _white_glow if end == 0 else _red_glow)
-	# The two low beams merge ahead of the bumper. One projector per vehicle keeps
-	# the number of overlapping lights on the road bounded in Compatibility mode.
 	var beam := SpotLight3D.new()
 	beam.name = "LowBeam"
 	var front: Vector3 = mounts[0]

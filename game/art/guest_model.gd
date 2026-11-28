@@ -148,7 +148,6 @@ static func _add_headwear(head: Node3D, hat: int, face: Vector3, coat: Material,
 			_shell(head, "Hood", Vector3(0, 0.086, -0.081), [
 				Vector3(-0.204, 0.188, 0.178), Vector3(-0.11, 0.205, 0.182), Vector3(0.106, 0.214, 0.191),
 				Vector3(0.221, 0.192, 0.188), Vector3(0.274, 0.098, 0.153)], outer)
-			# Keep the hood behind the features. Temple patches give the opening its silhouette.
 			for side: int in [-1, 1]:
 				var fold := _facet(head, "HoodFold%d" % side, Vector3(0.105, 0.340, 0.142),
 					Vector3(side * 0.173, 0.066, 0.080), outer)
@@ -201,7 +200,6 @@ static func _facet(parent: Node3D, name: String, size: Vector3, at: Vector3, mat
 	return shape
 
 
-# Each ring stores the height and the two radii of a cross-section.
 static func _shell(parent: Node3D, name: String, at: Vector3, rings: Array[Vector3], material: Material) -> MeshInstance3D:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)

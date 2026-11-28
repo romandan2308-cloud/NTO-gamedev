@@ -62,7 +62,6 @@ func _test_physics_and_pickup() -> void:
 	await _click(_shift.receipt.get_node("ReceiptButton"))
 	await _click(_shift.receipt.get_node("Modal/CenterContainer/Content/Close"))
 	_expect(_shift.fulfillment.held_order == &"1", "UI вызвал физическое отпускание")
-	# Настоящее мировое нажатие вне Area3D, не команда модели.
 	var release_target := Vector3(0, 1.70, 1.91)
 	var look_steps = preload("res://tests/support/kitchen_look_steps.gd")
 	look_steps.aim(rig, release_target)
@@ -96,7 +95,6 @@ func _test_physics_and_pickup() -> void:
 	_expect(_shift.fulfillment.dish(&"1").impact_bend == Vector2.ZERO and not _shift.preparation.model.dirt.has_residue,
 		"Удар развернул готовый свёрток или выбросил из него начинку")
 	var contacts: int = body.impact_notifications
-	# Контролируемый физический отскок: ещё одно столкновение того же переноса.
 	body.sleeping = false
 	body.apply_central_impulse(Vector3(0, 1.5, 0))
 	for frame: int in range(70):

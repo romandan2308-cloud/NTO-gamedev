@@ -5,8 +5,6 @@ signal changed
 
 const BOARD_IDS: Array[StringName] = [&"board_1", &"board_2"]
 
-# Снимки не содержат Resource: изменение каталога или результата чтения
-# не меняет принятый заказ.
 var _orders: Dictionary[StringName, Dictionary] = {}
 var _boards: Dictionary[StringName, StringName] = {}
 var _dish_orders: Dictionary[StringName, bool] = {}
@@ -44,7 +42,6 @@ func create_order(order_id: StringName, catalog: GameDataCatalog, size_id: Strin
 			lavash_price += ingredient.price_addition.value
 		else:
 			filling_price += ingredient.price_addition.value
-	# Пустые категории допустимы для будущего сокращённого меню (дизайн §3).
 	if lines.is_empty() or counts.meat > 1 or counts.lavash > 1 or counts.sauce > 1:
 		return _reject("Некорректный состав заказа")
 	var price: float = roundf(catalog.balance.base_work_price.value + lavash_price + size.multiplier.value * filling_price)
@@ -85,7 +82,6 @@ func board_order(board_id: StringName) -> StringName:
 	return _boards.get(board_id, &"")
 
 
-# Empty boards receive the oldest active orders that do not already have a dish.
 func _assign_waiting() -> void:
 	if _closed:
 		return
@@ -110,7 +106,6 @@ func cancel(order_id: StringName) -> bool:
 		return _reject("Неизвестный заказ")
 	if _orders[order_id].state == "served":
 		return _reject("Выданный заказ нельзя отменить")
-	# Повтор не создаёт ни второй оценки, ни финансовой операции.
 	_orders[order_id].state = "cancelled"
 	_orders[order_id].rating = 0.0
 	if not has_dish(order_id):
@@ -152,7 +147,6 @@ func _reject(message: String) -> bool:
 	return false
 
 
-# Только протокол физического местоположения существующего блюда.
 func _release_board(order_id: StringName) -> void:
 	if not _orders.has(order_id):
 		return

@@ -64,7 +64,6 @@ func _init(dish_id: StringName, order: Dictionary, board_id: StringName, lavash:
 	lavash_id = lavash
 	target_amount = target
 	cells.resize(PreparationService.COLUMNS * PreparationService.ROWS)
-	# Цель блюда из чека; скорость накопления H задаёт режим занятого гриля.
 	heat_target = 40.0 if order.roast == &"crispy" else 20.0
 
 
@@ -121,8 +120,6 @@ func edit_solid(from: int, to: int, amount: float, remove: bool) -> float:
 		if categories[ingredient] == &"sauce":
 			continue
 		var layer: PackedFloat64Array = layers[ingredient]
-		# Полный перенос/удаление обнуляет слой точно, без призрачных ID
-		# из-за остатка порядка машинной погрешности.
 		var part: float = layer[from] if moved == total else moved * (layer[from] / total)
 		var costs: PackedFloat64Array = _cost_layers[ingredient]
 		var moved_cost: float = costs[from] if part == layer[from] else costs[from] * part / layer[from] if layer[from] > 0.0 else 0.0
@@ -155,7 +152,6 @@ func shake_solids(fraction: float, direction: Vector2) -> Dictionary:
 	for index: int in cells.size():
 		var uv := Vector2(float(index % PreparationService.COLUMNS) / (PreparationService.COLUMNS - 1),
 			floorf(float(index) / PreparationService.COLUMNS) / (PreparationService.ROWS - 1))
-		# Loose filling at the trailing edge falls first.
 		var exposure: float = clampf(0.62 + (uv - Vector2(0.5, 0.5)).dot(direction) * 0.8, 0.2, 1.0)
 		var lost: float = cells[index] * fraction * exposure
 		if cells[index] < 0.21 and lost > 0.0:

@@ -7,8 +7,6 @@ candidate_repo="$PWD"
 candidate_godot="${GODOT_BIN:-godot}"
 candidate_runtime="$(mktemp -d /tmp/shaurma-candidate.XXXXXX)"
 trap 'rm -rf "$candidate_runtime"' EXIT
-# Экспортированный release-шаблон не поддерживает --script.
-# Отдельно проверяем native Linux startup и PCK-сценарий движком той же версии.
 if [[ "$candidate_binary" != /* || "$candidate_log" != /* || "$("$candidate_godot" --version)" != 4.6.3.stable.* ]]; then
   echo 'Нужны абсолютные пути и Godot 4.6.3 для отдельного PCK-прогона.' >&2
   exit 1
