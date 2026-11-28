@@ -153,13 +153,33 @@ func _test_lifecycle() -> void:
 	await process_frame
 	var shift := current_scene as ShiftController
 	_expect(shift.inventory != null and shift.economy != null and shift.inventory.stock(&"chicken")["remaining"] == 700.0, "Сцена не создала свежие запасы")
+	var stations: Node3D = shift.get_node("World/Kitchen/Stations")
+	for id: String in ["beef", "cucumber", "pickled_cucumber", "carrot", "fries"]:
+		var pieces: MultiMeshInstance3D = stations.get_node("Ingredient_" + id + "/StyledFood")
+		var mesh: MultiMesh = pieces.multimesh
+		_expect(mesh.visible_instance_count == mesh.instance_count, "Неполный контейнер в начале смены: " + id)
+		var operation := StringName("view:" + id)
+		var product := StringName(id)
+		var half: float = shift.inventory.stock(product).remaining * 0.5
+		shift.inventory.consume(operation, product, half)
+		_expect(mesh.visible_instance_count == ceili(mesh.instance_count * 0.5), "В контейнере не видна половина запаса: " + id)
+		shift.inventory.consume(operation, product, half)
+		_expect(mesh.visible_instance_count == ceili(mesh.instance_count * 0.5), "Повтор расхода изменил изображение запаса: " + id)
+		shift.inventory.consume(StringName("empty:" + id), product, half)
+		_expect(mesh.visible_instance_count == 0, "Контейнер не опустел: " + id)
+	var mystery: MultiMeshInstance3D = stations.get_node("Mystery/StyledFood")
+	shift.inventory.consume(&"view:mystery", &"mystery_filling", 100.0)
+	_expect(mystery.multimesh.visible_instance_count == -1, "Бесконечная начинка уменьшилась")
+	var prior_expenses: float = shift.economy.expenses
+	var prior_entries: int = shift.economy.entries().size()
 	var area: KitchenFocusArea = shift.get_node("World/Kitchen/Stations").find_children("*", "Area3D", true, false)[0] as KitchenFocusArea
 	shift.interaction.select_station(area)
-	_expect(shift.economy.entries().is_empty(), "Выбор станции списал продукт до нанесения")
+	_expect(shift.economy.entries().size() == prior_entries, "Выбор станции списал продукт до нанесения")
 	shift.inventory.consume(&"session:use", &"chicken", 100.0)
 	shift.session.start_shift()
 	shift.session.pause()
-	_expect(shift.inventory.stock(&"chicken")["remaining"] == 600.0 and shift.economy.expenses == 35.0, "Пауза сбросила остатки или расходы")
+	_expect(shift.inventory.stock(&"chicken")["remaining"] == 600.0, "Пауза сбросила остаток курицы")
+	_near(shift.economy.expenses, prior_expenses + 35.0, "Пауза сбросила расходы")
 	if change_scene_to_file("res://game/ui/main_menu.tscn") != OK:
 		_expect(false, "Не открылось меню")
 		return

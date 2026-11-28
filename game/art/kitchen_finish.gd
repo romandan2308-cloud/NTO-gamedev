@@ -2,8 +2,11 @@ class_name KitchenArtFinish
 extends RefCounted
 
 const PALETTE: IngredientPalette = preload("res://data/balance/ingredient_palette.tres")
+const PILE_GRID := Vector2i(6, 5)
+const PILE_LAYERS: int = 6
 
-static func apply(kitchen: Node3D) -> void:
+static func apply(kitchen: Node3D) -> Dictionary[StringName, MultiMesh]:
+	var food: Dictionary[StringName, MultiMesh] = {}
 	var wood := ShaderMaterial.new()
 	wood.shader = preload("res://assets/materials/wood.gdshader")
 	wood.set_shader_parameter("beech", preload("res://assets/textures/kitchen/beech.jpg"))
@@ -67,9 +70,10 @@ static func apply(kitchen: Node3D) -> void:
 					rim.rotation.z = PI / 2
 				else:
 					rim.rotation.x = PI / 2
-			if id != &"chicken": _food(station, id)
+			food[id] = _food(station, id)
+	return food
 
-static func _food(station: Node3D, id: StringName) -> void:
+static func _food(station: Node3D, id: StringName) -> MultiMesh:
 	for child: Node in station.get_children():
 		if child is MeshInstance3D and (child.name == "Contents" or String(child.name).begins_with("Portion")): child.hide()
 	var mesh: PrimitiveMesh
@@ -91,7 +95,7 @@ static func _food(station: Node3D, id: StringName) -> void:
 		slice.radial_segments = 24
 		slice.rings = 0
 		mesh = slice
-	elif id in [&"carrot",&"beef"]:
+	elif id in [&"carrot", &"beef", &"chicken"]:
 		var chunk := PrismMesh.new()
 		chunk.size = Vector3(0.025,0.035,0.15) if id == &"carrot" else Vector3(0.11,0.05,0.06)
 		mesh = chunk
@@ -105,12 +109,29 @@ static func _food(station: Node3D, id: StringName) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
-	mm.instance_count = 38
+	var per_layer: int = PILE_GRID.x * PILE_GRID.y
+	mm.instance_count = per_layer * PILE_LAYERS
+	var bottom: MeshInstance3D = station.get_node("Bottom")
+	var floor_y: float = bottom.position.y + bottom.get_aabb().end.y
+	var piece_size: Vector3 = mesh.get_aabb().size
+	var piece_radius: float = Vector2(piece_size.x, piece_size.z).length() * 0.54
+	var footprint: Vector2 = Vector2(0.32, 0.26) - Vector2.ONE * piece_radius
+	var layer_step: float = 0.024 + piece_size.y * 0.37
 	var rng := RandomNumberGenerator.new()
 	rng.seed = String(id).hash()
-	for index: int in range(38):
-		var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).rotated(Vector3.RIGHT, rng.randf_range(-0.21, 0.21))
-		basis = basis.scaled(Vector3.ONE * rng.randf_range(0.81, 1.08))
-		mm.set_instance_transform(index,Transform3D(basis,Vector3(rng.randf_range(-0.24,0.24),rng.randf_range(-0.025,0.025),rng.randf_range(-0.17,0.17))))
+	for layer: int in PILE_LAYERS:
+		var height: float = floor_y + piece_size.y * 0.58 + layer * layer_step
+		var taper: float = lerpf(1.0, 0.67, pow(float(layer) / (PILE_LAYERS - 1), 2.0))
+		for index: int in per_layer:
+			# Distribute successive pieces across the layer so the pile thins evenly.
+			var cell: int = (index * 7 + layer * 11) % per_layer
+			var grid := Vector2(cell % PILE_GRID.x, floorf(float(cell) / PILE_GRID.x))
+			var jitter := Vector2(rng.randf_range(0.10, 0.90), rng.randf_range(0.10, 0.90))
+			var point: Vector2 = ((grid + jitter) / Vector2(PILE_GRID) * 2.0 - Vector2.ONE) * footprint * taper
+			var basis := Basis(Vector3.UP, rng.randf_range(-PI, PI)).rotated(Vector3.RIGHT, rng.randf_range(-0.21, 0.21))
+			basis = basis.scaled(Vector3.ONE * rng.randf_range(0.81, 1.08))
+			var position := Vector3(point.x, height + rng.randf_range(-0.004, 0.008), point.y)
+			mm.set_instance_transform(layer * per_layer + index, Transform3D(basis, position))
 	pieces.multimesh = mm
 	station.add_child(pieces)
+	return mm

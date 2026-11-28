@@ -126,6 +126,22 @@ func _run() -> void:
 
 
 func _check_fixtures(shift: ShiftController, kitchen: Node3D) -> void:
+	var tree: Node3D = kitchen.get_node("Room/ChristmasTree")
+	var tree_mesh: MeshInstance3D = tree.get_node("Branches")
+	var bounds: AABB = _mesh_bounds(tree_mesh)
+	var left_wall: AABB = _mesh_bounds(kitchen.get_node("Room/LeftWall"))
+	var back_wall: AABB = _mesh_bounds(kitchen.get_node("Room/BackWall"))
+	_expect(tree.global_position.x < -3.0 and tree.global_position.z < -2.5
+		and bounds.position.x > left_wall.end.x and bounds.position.z > back_wall.end.z, "Ёлка должна быть в левом углу внутри стен")
+	var baubles: MultiMeshInstance3D = tree.get_node("Baubles")
+	var bulbs: MultiMeshInstance3D = tree.get_node("GarlandBulbs")
+	_expect(baubles.multimesh.instance_count >= 12 and bulbs.multimesh.instance_count > 20
+		and (bulbs.multimesh.mesh.material as StandardMaterial3D).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED,
+		"На ёлке нет шаров или светящихся огней")
+	var overview: Camera3D = shift._camera_rig.camera
+	var star: MeshInstance3D = tree.get_node("Star")
+	_expect(not overview.is_position_behind(star.global_position)
+		and root.get_visible_rect().has_point(overview.unproject_position(star.global_position)), "Верхушка ёлки вышла за пределы общего кадра")
 	var neon: Sprite3D = kitchen.get_node("Room/LeftWall/WallNeon")
 	_expect(neon.texture != null and neon.global_basis.z.dot(Vector3.RIGHT) > 0.99, "Вывеска должна смотреть с левой стены в кухню")
 	var trash: KitchenFocusArea = kitchen.get_node("Stations/Trash")
