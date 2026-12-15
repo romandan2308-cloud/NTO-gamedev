@@ -2,6 +2,7 @@ class_name ShiftController
 extends Node3D
 
 const MAIN_MENU_PATH: String = "res://game/ui/main_menu.tscn"
+const MobileProfile := preload("res://game/settings/mobile_render_profile.gd")
 const TIMING: ShiftTimingDefinition = preload("res://data/balance/shift_timing.tres")
 
 var session: ShiftSession
@@ -74,10 +75,12 @@ func _ready() -> void:
 	$World.bind_inventory(inventory)
 	interaction.configure(_camera_rig.camera, loaded.catalog)
 	_camera_rig.interaction = interaction
-	var hover_outline := KitchenHoverOutline.new()
-	hover_outline.name = "KitchenHoverOutline"
-	add_child(hover_outline)
-	hover_outline.configure(interaction, _camera_rig)
+	# Touch does not need a cursor-hover silhouette or its second 3D viewport.
+	if not MobileProfile.enabled():
+		var hover_outline := KitchenHoverOutline.new()
+		hover_outline.name = "KitchenHoverOutline"
+		add_child(hover_outline)
+		hover_outline.configure(interaction, _camera_rig)
 	session = ShiftSession.new(TIMING)
 	session.phase_changed.connect(_on_phase_changed)
 	session.pause_changed.connect(_on_pause_changed)

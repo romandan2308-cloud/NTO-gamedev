@@ -8,6 +8,7 @@ const DAY_SUN := Color("#fff0d7")
 const LAMP_COLOR := Color("#ffcc8a")
 
 const Glow := preload("res://game/environment/street_glow.gd")
+const MobileProfile := preload("res://game/settings/mobile_render_profile.gd")
 
 var _lamp_glow := Glow.material(LAMP_COLOR)
 var _window_glass: ShaderMaterial
@@ -24,6 +25,8 @@ func _ready() -> void:
 		child.layers = 2
 	if Engine.is_editor_hint():
 		return
+	if MobileProfile.enabled():
+		_apply_mobile_snow()
 	_window_glass = preload("res://game/environment/apartment_windows.gd").install($PanelHouses)
 	for pole: Node3D in $StreetLamps.get_children():
 		var light: SpotLight3D = pole.get_node("StreetLight")
@@ -38,6 +41,18 @@ func _ready() -> void:
 						_lens = surface.duplicate() as StandardMaterial3D
 						_lens.emission = LAMP_COLOR
 					body.set_surface_override_material(i, _lens)
+
+
+func _apply_mobile_snow() -> void:
+	# Keep all three snow layers, but reduce CPU simulation and transparent overdraw.
+	var near: CPUParticles3D = $SnowNearWindow
+	var road: CPUParticles3D = $SnowOverRoad
+	var houses: CPUParticles3D = $SnowByHouses
+	near.amount = 120
+	road.amount = 150
+	houses.amount = 60
+	for particles: CPUParticles3D in [near, road, houses]:
+		particles.fixed_fps = 30
 
 
 func configure_sky(world: WorldEnvironment) -> void:

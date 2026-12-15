@@ -28,6 +28,7 @@ run_godot_check() {
 
 run_godot_check --headless --path . --editor --quit
 run_godot_check --headless --path . --script tests/integration/winter_street_test.gd
+run_godot_check --headless --path . --script tests/integration/mobile_render_profile_test.gd -- --mobile-profile
 grep -Fxq 'PASS: зимняя улица, снег и рейс автобуса' "$check_log"
 run_godot_check --headless --path . --script tests/integration/playtest_fixes_test.gd -- --fixture-orders
 grep -Eq '^PASS: исправления плейтеста — сгибы и поверхности' "$check_log"

@@ -8,6 +8,7 @@ const MOUNTS := {
 }
 
 const Glow := preload("res://game/environment/street_glow.gd")
+const MobileProfile := preload("res://game/settings/mobile_render_profile.gd")
 var _white_glow := Glow.material(Color("#fff0c9"))
 var _red_glow := Glow.material(Color("#ff3723"))
 var _reflections: Array[ShaderMaterial] = []
@@ -55,6 +56,10 @@ func attach(vehicle: Node3D) -> void:
 			rig.add_child(lens)
 			var outward := Vector3(side * 0.04, 0, 0.048 if end == 0 else -0.048)
 			Glow.add(rig, lens.position + outward, 0.83 if end == 0 else 0.48, _white_glow if end == 0 else _red_glow)
+	# On mobile/web keep the emissive lenses and halos, not extra real-time lights
+	# or transparent road-reflection meshes for each decorative vehicle.
+	if MobileProfile.enabled():
+		return
 	var beam := SpotLight3D.new()
 	beam.name = "LowBeam"
 	var front: Vector3 = mounts[0]

@@ -27,6 +27,7 @@ window/size/viewport_height=720
 window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=0
 
 [editor_plugins]
 
@@ -35,6 +36,10 @@ enabled=PackedStringArray("res://addons/cosmo_tree_gen/plugin.cfg")
 [gui]
 
 theme/custom="res://assets/ui/kitchen_theme.tres"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
 
 [physics]
 
